@@ -26,6 +26,7 @@ namespace MOBWEB_TEST
             Routing.RegisterRoute("DefectScreen", typeof(Screens.DataEntrySubsystems.DefectScreen));
             Routing.RegisterRoute("SummaryScreen", typeof(Screens.DataEntrySubsystems.SummaryScreen));
             Routing.RegisterRoute("DataEntryScreen", typeof(Screens.DataEntryScreen));
+            Routing.RegisterRoute("TreeOutCheck", typeof(Screens.DataEntrySubsystems.TreeOutCheck));
         }
     }
 }

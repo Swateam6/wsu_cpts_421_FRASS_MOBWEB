@@ -103,7 +103,7 @@ public partial class PlotCoordinateSet : ContentPage
             DataService.CurrentPlot.Longitude = selectedDbPlot.Longitude;
             DataService.CurrentPlot.Slope = selectedDbPlot.Slope;
             DataService.CurrentPlot.Aspect = selectedDbPlot.Aspect;
-            DataService.CurrentPlot.size = selectedDbPlot.size > 0 ? selectedDbPlot.size : 20.0;
+            DataService.CurrentStand.plotSize = selectedDbPlot.size > 0 ? selectedDbPlot.size : 20.0;
 
             CoordinatesLabel.Text = $"Target: {selectedDbPlot.Latitude:F5}, {selectedDbPlot.Longitude:F5}";
             StatusLabel.Text = $"Plot #{targetPlotNumber} Locked from Database.";

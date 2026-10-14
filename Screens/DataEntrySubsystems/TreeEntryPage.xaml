@@ -50,6 +50,17 @@
            TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
            ClearButtonVisibility="WhileEditing" />
             </VerticalStackLayout>
+            <Button x:Name="CheckLimitingDistButton"
+                    Text="Borderline Tree? (Check Limiting Distance)" 
+                    Clicked="OnNotSureClicked" 
+                    BackgroundColor="#E65100" 
+                    TextColor="White" 
+                    FontFamily="OpenSansRegular" 
+                    FontSize="15" 
+                    FontAttributes="Bold" 
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    Margin="0,5,0,0" />
 
             <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,20,0,0">
                 <Button x:Name="LogHeightButton"

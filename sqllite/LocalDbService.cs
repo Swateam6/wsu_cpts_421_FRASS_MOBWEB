@@ -29,6 +29,9 @@ namespace MOBWEB_TEST.sqllite
             await _connection.CreateTableAsync<stand_data>();
             await _connection.CreateTableAsync<parcel_data>();
             await _connection.CreateTableAsync<user_data>();
+            await _connection.CreateTableAsync<outtree_data>();
+
+
         }
         public async Task ResetIncrements()
         {
@@ -38,6 +41,7 @@ namespace MOBWEB_TEST.sqllite
             await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='stand_data'");
             await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
             await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
+            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='outtree_data'");
         }
         public string GetCurrentDatabasePath()
         {
@@ -234,6 +238,25 @@ namespace MOBWEB_TEST.sqllite
             await _connection.DeleteAsync(data);
         }
 
+        /// OUT TREE FUNCTIONS (STAND-LEVEL AUDIT DATA) -------------------------
+        public async Task<List<outtree_data>> GetAllOutTreeDataAsync()
+        {
+            return await _connection.Table<outtree_data>().ToListAsync();
+        }
+
+        public async Task<List<outtree_data>> GetOutTreesForStandAsync(int standId)
+        {
+            return await _connection.Table<outtree_data>()
+                                    .Where(t => t.stand_id == standId)
+                                    .ToListAsync();
+        }
+
+        public async Task<int> AddOutTreeDataAsync(outtree_data data)
+        {
+            await _connection.InsertAsync(data);
+            return data.Id;
+        }
+
 
         /// DEMO SEEDER (Kamiak Butte) -----------------------------------
         public async Task SeedKamiakStand()
@@ -377,9 +400,21 @@ namespace MOBWEB_TEST.sqllite
                         standId = standRow.Id;
                     }
 
-                    // 2. Iterate directly over the stand's ObservableCollection<Plot>
+                    // 2. Iterate directly over the stand's ObservableCollection<OutTree>
                     if (stand.PlotList != null)
                     {
+                        foreach(var outTree in stand.outList)
+                        {
+                            var treeRow = new outtree_data
+                            {
+                                Id = outTree.Id,
+                                stand_id = outTree.standID, // Passes -1 through to the SQLite table
+                                speices=outTree.Species,
+                                dbh = (float)outTree.Dbh,
+                            };
+                            tran.Insert(treeRow);
+
+                        }
                         foreach (var plot in stand.PlotList)
                         {
                             int plotId = plot.PlotNumber;
@@ -418,10 +453,11 @@ namespace MOBWEB_TEST.sqllite
                                 {
                                     var treeRow = new tree_data
                                     {
-                                        parentPlotId = plotId,
+                                        Id=tree.Id,
+                                        parentPlotId = tree.plotID, // Passes -1 through to the SQLite table
                                         Species = tree.Species,
                                         DiameterBreastHeight = (float)tree.Dbh,
-                                        Height = tree.Height
+                                        Height = tree.Height,
                                     };
                                     tran.Insert(treeRow);
 

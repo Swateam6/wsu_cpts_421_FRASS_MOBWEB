@@ -36,17 +36,8 @@ public partial class TreeEntryPage : ContentPage
         double.TryParse(DistanceEntry.Text?.Trim(), out double distance);
 
         bool methodIsFixed = DataService.CurrentStand?.IsFixedPlot ?? false;
-        double currentSize = DataService.CurrentPlot?.size ?? 20.00;
+        double currentSize = DataService.CurrentStand.plotSize;
 
-        if (distance > 0)
-        {
-            bool isTreeIn = ForestyMath.IsTreeIn(dbh, distance, currentSize, methodIsFixed);
-            if (!isTreeIn)
-            {
-                await DisplayAlert("Tree OUT", $"At {distance} ft away, a {dbh}\" tree is out of the plot.", "OK");
-                return;
-            }
-        }
 
         // 1. Assign values to active tree
         DataService.CurrentTree.Species = species;
@@ -94,5 +85,19 @@ public partial class TreeEntryPage : ContentPage
         {
             DistanceEntry.Text = string.Empty;
         }
+    }
+    private async void OnNotSureClicked(object sender, EventArgs e)
+    {
+        // Save current draft inputs to DataService before navigating
+        if (DataService.CurrentTree != null)
+        {
+            DataService.CurrentTree.Species = SpeciesEntry.Text?.Trim() ?? string.Empty;
+
+            if (double.TryParse(DbhEntry.Text, out double dbh))
+                DataService.CurrentTree.Dbh = dbh;
+        }
+
+        // Push to your TreeOutCheck page
+        await Shell.Current.GoToAsync("TreeOutCheck");
     }
 }

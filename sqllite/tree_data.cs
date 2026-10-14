@@ -35,7 +35,7 @@ namespace MOBWEB_TEST.sqllite
         [Column("crown_ratio(%)")]
         public float CrownRatio { get; set; }
 
-
+        public bool isIn;
   
 
     }

@@ -13,6 +13,7 @@ namespace MOBWEB_TEST.Services
         public static Plot CurrentPlot { get; set; } = new Plot();
         public static Tree CurrentTree { get; set; } = new Tree();
         public static Defects CurrentDefect { get; set; } = new Defects();
+        public static outtree CurrentOut { get; set; } = new outtree();
 
         /// <summary>
         /// Saves or updates CurrentTree in CurrentPlot.TreeList without resetting it to a new object.
@@ -106,7 +107,17 @@ namespace MOBWEB_TEST.Services
             };
             StartNewTree();
         }
-
+        public static void SaveOutToStand()
+        {
+            CurrentStand.outList.Add(CurrentOut);
+        }
+        public static void newOut()
+        {
+            CurrentOut = new outtree
+            {
+                Id = (CurrentStand.outList?.Count ?? 0) + 1
+            };
+        }
         public static void SaveDefectToTree()
         {
             if (!string.IsNullOrEmpty(CurrentDefect.Description) || CurrentDefect.BaseAngle != 0 || CurrentDefect.TopAngle != 0)

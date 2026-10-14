@@ -10,7 +10,7 @@ public class Stand
     public int? prclID { get; set; }
     public int StandId { get; set; }
     public double? Acres { get; set; }
-
+    public bool isFixed { get; set; }
     public bool IsFixedPlot { get; set; }
 
     public DateTime CruiseDate { get; set; }
@@ -19,4 +19,5 @@ public class Stand
 
     // Holds all the plots you cruise within this stand
     public ObservableCollection<Plot> PlotList { get; set; } = new();
+    public ObservableCollection<outtree> outList { get; set; } = new();
 }

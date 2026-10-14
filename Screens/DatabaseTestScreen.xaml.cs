@@ -1,6 +1,7 @@
 ﻿using MOBWEB_TEST.sqllite;
 using System.Linq;
 using System.Collections.Generic;
+using MOBWEB_TEST.Models;
 
 namespace MOBWEB_TEST.Screens;
 
@@ -195,6 +196,7 @@ public partial class DatabaseTestScreen : ContentPage
         var parcels = await _db.GetAllParcelDataAsync();
         var users = await _db.GetAllUserDataAsync();
         var defects = await _db.GetAllDefectDataAsync();
+        var outs = await _db.GetAllOutTreeDataAsync();
 
         var output = "═══════════════════════════════════════════\n";
         output += "DATABASE CONTENTS\n";
@@ -225,6 +227,12 @@ public partial class DatabaseTestScreen : ContentPage
         foreach (var d in defects)
         {
             output += $"  ID:{d.Id} | TreeFK:{d.parentTreeId} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
+        }
+
+        output += $"\n── Out Trees: ({outs.Count} records) ──\n";
+        foreach (var o in outs)
+        {
+            output += $"  ID:{o.Id} | StandFK:{o.stand_id} | {o.speices} | {o.dbh}\n";
         }
 
         OutputLabel.Text = output;
