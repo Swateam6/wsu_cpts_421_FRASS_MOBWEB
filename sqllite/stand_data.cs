@@ -30,6 +30,5 @@ namespace MOBWEB_TEST.sqllite
         public float Acres { get; set; }
 
 
-        public bool IsFixedPlot { get; set; }
     }
 }

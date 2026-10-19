@@ -24,8 +24,13 @@ public partial class TreeOutCheck : ContentPage
                     slope = parsedSlope;
                     _dbh = dbh;
                     maxDistance = (ForestyMath.IsTreeIn(dbh, DataService.CurrentStand.plotSize, DataService.CurrentStand.isFixed, slope));
+                    MaxDistanceLabel.IsVisible = true;
                     MaxDistanceLabel.Text= $"{maxDistance:F1} FT";
+                    MeasuredDistanceComparisonLabel.IsVisible = true;
+                    double.TryParse(HDEntry.Text, out double horizantalDistance);
+                    MeasuredDistanceComparisonLabel.Text = $"{horizantalDistance:F1} FT";
                     DecisionButtonGrid.IsVisible = true;
+
                 }
             }
         

@@ -46,6 +46,14 @@
                        BackgroundColor="White" />
             </VerticalStackLayout>
 
+            <!-- Horizantal Distance -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Range Finder Distance (%)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
+                <Entry x:Name="HDEntry"
+           Keyboard="Numeric"
+           BackgroundColor="White" />
+            </VerticalStackLayout>
+
             <!-- Calculate Button -->
             <Button x:Name="CalculateDistanceButton"
                     Text="Calculate Limiting Distance"
