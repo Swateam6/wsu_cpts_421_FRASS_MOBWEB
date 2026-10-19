@@ -26,8 +26,8 @@ public partial class TreeOutCheck : ContentPage
                     _dbh = dbh;
                     maxDistance = (ForestyMath.IsTreeIn(dbh, DataService.CurrentStand.plotSize, DataService.CurrentStand.isFixed, slope));
                     MaxDistanceLabel.IsVisible = true;
-                    MaxDistanceLabel.Text= $"{maxDistance:F1} FT";
                     MeasuredDistanceComparisonLabel.IsVisible = true;
+                    MaxDistanceLabel.Text= $"{maxDistance:F1} FT";
                     double.TryParse(HDEntry.Text, out double measuredDistance);
                     MeasuredDistanceComparisonLabel.Text = $"{measuredDistance:F1} FT";
                     DecisionButtonGrid.IsVisible = true;
@@ -58,7 +58,7 @@ public partial class TreeOutCheck : ContentPage
         string speices = SpeciesEntry.Text;
         var outTree = new outtree
         {
-            standID = DataService.CurrentStand.StandId,
+            plotID=DataService.CurrentPlot.PlotNumber,
             Species = speices,
             Dbh = _dbh,
         };

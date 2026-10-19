@@ -244,10 +244,10 @@ namespace MOBWEB_TEST.sqllite
             return await _connection.Table<outtree_data>().ToListAsync();
         }
 
-        public async Task<List<outtree_data>> GetOutTreesForStandAsync(int standId)
+        public async Task<List<outtree_data>> GetOutTreesForPlotAsync(int plotID)
         {
             return await _connection.Table<outtree_data>()
-                                    .Where(t => t.stand_id == standId)
+                                    .Where(t => t.plot_id == plotID)
                                     .ToListAsync();
         }
 
@@ -403,18 +403,7 @@ namespace MOBWEB_TEST.sqllite
                     // 2. Iterate directly over the stand's ObservableCollection<OutTree>
                     if (stand.PlotList != null)
                     {
-                        foreach(var outTree in stand.outList)
-                        {
-                            var treeRow = new outtree_data
-                            {
-                                Id = outTree.Id,
-                                stand_id = outTree.standID, // Passes -1 through to the SQLite table
-                                speices=outTree.Species,
-                                dbh = (float)outTree.Dbh,
-                            };
-                            tran.Insert(treeRow);
-
-                        }
+                        
                         foreach (var plot in stand.PlotList)
                         {
                             int plotId = plot.PlotNumber;
@@ -444,6 +433,18 @@ namespace MOBWEB_TEST.sqllite
                                 };
                                 tran.Insert(plotRow);
                                 plotId = plotRow.Id;
+                            }
+                            foreach (var outTree in plot.outList)
+                            {
+                                var treeRow = new outtree_data
+                                {
+                                    Id = outTree.Id,
+                                    plot_id = outTree.plotID, // Passes -1 through to the SQLite table
+                                    speices = outTree.Species,
+                                    dbh = (float)outTree.Dbh,
+                                };
+                                tran.Insert(treeRow);
+
                             }
 
                             // 3. Save trees to THIS specific plot ID

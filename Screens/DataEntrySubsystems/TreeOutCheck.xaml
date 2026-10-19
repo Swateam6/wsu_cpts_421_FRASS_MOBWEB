@@ -37,6 +37,7 @@
                        BackgroundColor="White" />
             </VerticalStackLayout>
 
+
             <!-- Tree Slope % Entry -->
             <VerticalStackLayout Spacing="4">
                 <Label Text="Tree Slope (Degrees)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />

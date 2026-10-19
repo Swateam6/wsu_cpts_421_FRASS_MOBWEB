@@ -19,5 +19,5 @@ public class Stand
 
     // Holds all the plots you cruise within this stand
     public ObservableCollection<Plot> PlotList { get; set; } = new();
-    public ObservableCollection<outtree> outList { get; set; } = new();
+    
 }

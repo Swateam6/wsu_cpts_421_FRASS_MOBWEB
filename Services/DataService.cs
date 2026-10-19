@@ -109,13 +109,13 @@ namespace MOBWEB_TEST.Services
         }
         public static void SaveOutToStand()
         {
-            CurrentStand.outList.Add(CurrentOut);
+            CurrentPlot.outList.Add(CurrentOut);
         }
         public static void newOut()
         {
             CurrentOut = new outtree
             {
-                Id = (CurrentStand.outList?.Count ?? 0) + 1
+                Id = (CurrentPlot.outList?.Count ?? 0) + 1
             };
         }
         public static void SaveDefectToTree()

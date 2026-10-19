@@ -42,5 +42,6 @@ public class Plot
 
     // The individual tree measurements
     public ObservableCollection<Tree> TreeList { get; set; } = new();
+    public ObservableCollection<outtree> outList { get; set; } = new();
 
 }
