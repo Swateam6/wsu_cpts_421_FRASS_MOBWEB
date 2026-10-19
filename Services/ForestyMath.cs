@@ -13,8 +13,8 @@ namespace MOBWEB_TEST.Services
         {
 
             // plotParameter = The constant radius (e.g., 37.2), BAF
-            double slopeDecimal = slope/ 100.0;
-            double scf = Math.Sqrt(1.0 + (slopeDecimal * slopeDecimal));
+            double radians = slope * (Math.PI / 180.0);
+            double scf = 1.0 / Math.Cos(radians);
 
             double horizontalLimitingDistance;
 

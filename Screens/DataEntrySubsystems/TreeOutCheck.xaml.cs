@@ -9,6 +9,7 @@ public partial class TreeOutCheck : ContentPage
     private double _dbh;
     private double maxDistance;
 
+
     public TreeOutCheck()
 	{
 		InitializeComponent();
@@ -28,6 +29,7 @@ public partial class TreeOutCheck : ContentPage
                     MaxDistanceLabel.Text= $"{maxDistance:F1} FT";
                     MeasuredDistanceComparisonLabel.IsVisible = true;
                     double.TryParse(HDEntry.Text, out double horizantalDistance);
+                    horizantalDistance = horizantalDistance * Math.Cos(slope);
                     MeasuredDistanceComparisonLabel.Text = $"{horizantalDistance:F1} FT";
                     DecisionButtonGrid.IsVisible = true;
 

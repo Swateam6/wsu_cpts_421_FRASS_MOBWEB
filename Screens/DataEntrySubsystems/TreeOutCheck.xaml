@@ -39,7 +39,7 @@
 
             <!-- Tree Slope % Entry -->
             <VerticalStackLayout Spacing="4">
-                <Label Text="Tree Slope (%)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
+                <Label Text="Tree Slope (Degrees)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
                 <Entry x:Name="SlopeEntry"
                        Keyboard="Numeric"
                        Placeholder="e.g. 25 (uses plot slope if left blank)"
@@ -48,7 +48,7 @@
 
             <!-- Horizantal Distance -->
             <VerticalStackLayout Spacing="4">
-                <Label Text="Range Finder Distance (%)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
+                <Label Text="Range Finder Distance (FT)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
                 <Entry x:Name="HDEntry"
            Keyboard="Numeric"
            BackgroundColor="White" />
