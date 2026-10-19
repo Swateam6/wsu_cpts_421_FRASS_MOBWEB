@@ -232,7 +232,7 @@ public partial class DatabaseTestScreen : ContentPage
         output += $"\n── Out Trees: ({outs.Count} records) ──\n";
         foreach (var o in outs)
         {
-            output += $"  ID:{o.Id} | StandFK:{o.stand_id} | {o.speices} | {o.dbh}\n";
+            output += $"  ID:{o.Id} | StandFK:{o.plot_id} | {o.speices} | {o.dbh}\n";
         }
 
         OutputLabel.Text = output;
