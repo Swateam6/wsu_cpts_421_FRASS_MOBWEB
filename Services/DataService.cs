@@ -107,7 +107,7 @@ namespace MOBWEB_TEST.Services
             };
             StartNewTree();
         }
-        public static void SaveOutToStand()
+        public static void SaveOutToPlot()
         {
             CurrentPlot.outList.Add(CurrentOut);
         }

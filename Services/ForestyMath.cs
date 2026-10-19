@@ -35,7 +35,6 @@ namespace MOBWEB_TEST.Services
             double maxSlopeDistance = horizontalLimitingDistance * scf;
 
             return maxSlopeDistance;
-
         }
     }
     

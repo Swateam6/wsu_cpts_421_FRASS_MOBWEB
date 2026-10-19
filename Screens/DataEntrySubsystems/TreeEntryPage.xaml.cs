@@ -33,7 +33,6 @@ public partial class TreeEntryPage : ContentPage
             return;
         }
 
-        double.TryParse(DistanceEntry.Text?.Trim(), out double distance);
 
         bool methodIsFixed = DataService.CurrentStand?.IsFixedPlot ?? false;
         double currentSize = DataService.CurrentStand.plotSize;
@@ -53,13 +52,52 @@ public partial class TreeEntryPage : ContentPage
         // 3. Clear inputs for next tree
         SpeciesEntry.Text = string.Empty;
         DbhEntry.Text = string.Empty;
-        DistanceEntry.Text = string.Empty;
         SpeciesEntry.Focus();
     }
 
-    private async void OnNewTreeClicked(object sender, EventArgs e)
+    private async void OnOutTreeClicked(object sender, EventArgs e)
     {
-        OnSaveTreeData(sender, e);
+        if (DataService.CurrentTree == null)
+        {
+            await DisplayAlert("No Tree Selected", "Please enter tree details first.", "OK");
+            return;
+        }
+
+        string species = SpeciesEntry.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(species))
+        {
+            await DisplayAlert("Missing Species", "Please enter a valid species code.", "OK");
+            SpeciesEntry.Focus();
+            return;
+        }
+
+        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
+        {
+            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
+            DbhEntry.Focus();
+            return;
+        }
+
+
+        bool methodIsFixed = DataService.CurrentStand?.IsFixedPlot ?? false;
+        double currentSize = DataService.CurrentStand.plotSize;
+
+
+        // 1. Assign values to active tree
+        DataService.CurrentOut.Species = species;
+        DataService.CurrentOut.Dbh = dbh;
+        DataService.CurrentOut.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
+
+        // 2. Commit into CurrentPlot.TreeList
+        DataService.SaveOutToPlot();
+
+        await DisplayAlert("Saved", $"Tree #{DataService.CurrentOut.Id} saved to plot.", "OK");
+        DataService.newOut();
+
+        // 3. Clear inputs for next tree
+        SpeciesEntry.Text = string.Empty;
+        DbhEntry.Text = string.Empty;
+        SpeciesEntry.Focus();
     }
 
     private async void OnHeightClicked(object sender, EventArgs e)
@@ -72,20 +110,11 @@ public partial class TreeEntryPage : ContentPage
        
         SpeciesEntry.Text = string.Empty;
         DbhEntry.Text = string.Empty;
-        DistanceEntry.Text = string.Empty;
+        
 
         await Shell.Current.GoToAsync("TreeHeightEntryPage");
     }
 
-    private void UpdateSamplingVisibility(bool isPps)
-    {
-        DistanceLayout.IsVisible = !isPps;
-
-        if (isPps)
-        {
-            DistanceEntry.Text = string.Empty;
-        }
-    }
     private async void OnNotSureClicked(object sender, EventArgs e)
     {
         // Save current draft inputs to DataService before navigating

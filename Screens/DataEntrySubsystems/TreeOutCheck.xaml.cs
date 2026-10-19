@@ -18,18 +18,15 @@ public partial class TreeOutCheck : ContentPage
 	{
         if(SpeciesEntry.Text!=null)
         {
-            if (double.TryParse(DbhEntry.Text, out double dbh) && double.TryParse(DistanceEntry.Text, out double distance))
+            if (double.TryParse(DbhEntry.Text, out double dbh))
             {
                 if (double.TryParse(SlopeEntry.Text, out double parsedSlope))
                 {
                     slope = parsedSlope;
                     _dbh = dbh;
                     maxDistance = (ForestyMath.IsTreeIn(dbh, DataService.CurrentStand.plotSize, DataService.CurrentStand.isFixed, slope));
-                    MaxDistanceLabel.IsVisible = true;
-                    MeasuredDistanceComparisonLabel.IsVisible = true;
+                    MaxDistanceCard.IsVisible = true;
                     MaxDistanceLabel.Text= $"{maxDistance:F1} FT";
-                    double.TryParse(HDEntry.Text, out double measuredDistance);
-                    MeasuredDistanceComparisonLabel.Text = $"{measuredDistance:F1} FT";
                     DecisionButtonGrid.IsVisible = true;
 
                 }
@@ -42,13 +39,13 @@ public partial class TreeOutCheck : ContentPage
     private async void OnTreeInClicked(object sender, EventArgs e)
     {
         string speices = SpeciesEntry.Text;
-        var tree = new Tree
-        {
-            plotID = DataService.CurrentPlot.PlotNumber,
-            Species = speices,
-            Dbh = _dbh,
-        };
-        DataService.CurrentTree = tree;
+
+
+
+        DataService.CurrentTree.Dbh = _dbh;
+        DataService.CurrentTree.Species = speices;
+        DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
+        DataService.CurrentTree.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
         DataService.SaveTreeToPlot();
         DataService.StartNewTree();
         await Shell.Current.GoToAsync("TreeEntryPage");
@@ -56,14 +53,12 @@ public partial class TreeOutCheck : ContentPage
     private async void OnTreeOutClicked(object sender, EventArgs e)
     {
         string speices = SpeciesEntry.Text;
-        var outTree = new outtree
-        {
-            plotID=DataService.CurrentPlot.PlotNumber,
-            Species = speices,
-            Dbh = _dbh,
-        };
-        DataService.CurrentOut = outTree;
-        DataService.SaveOutToStand();
+        DataService.CurrentOut.Dbh = _dbh;
+        DataService.CurrentOut.Species = speices;
+        DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
+        DataService.CurrentOut.Id = (DataService.CurrentPlot.outList?.Count ?? 0) + 1;
+
+        DataService.SaveOutToPlot();
         DataService.newOut();
         await Shell.Current.GoToAsync("TreeEntryPage");
 
