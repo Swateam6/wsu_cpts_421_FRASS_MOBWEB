@@ -48,7 +48,7 @@ public partial class TreeOutCheck : ContentPage
         DataService.CurrentTree.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
         DataService.SaveTreeToPlot();
         DataService.StartNewTree();
-        await Shell.Current.GoToAsync("TreeEntryPage");
+        await Shell.Current.GoToAsync("..");
     }
     private async void OnTreeOutClicked(object sender, EventArgs e)
     {
@@ -60,7 +60,7 @@ public partial class TreeOutCheck : ContentPage
 
         DataService.SaveOutToPlot();
         DataService.newOut();
-        await Shell.Current.GoToAsync("TreeEntryPage");
+        await Shell.Current.GoToAsync("..");
 
     }
 }

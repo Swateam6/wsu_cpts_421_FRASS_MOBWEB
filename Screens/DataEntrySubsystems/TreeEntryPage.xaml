@@ -69,7 +69,7 @@
             CornerRadius="8"
             HeightRequest="48"/>
 
-            <Button x:Name="Out Tree"
+            <Button x:Name="OutTree"
             Grid.Row="0"
             Grid.Column="1"
             Text="Add Tree" 
