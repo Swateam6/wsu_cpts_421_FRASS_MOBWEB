@@ -41,7 +41,7 @@ public partial class TreeOutCheck : ContentPage
         string speices = SpeciesEntry.Text;
 
 
-
+        DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentTree.Dbh = _dbh;
         DataService.CurrentTree.Species = speices;
         DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;

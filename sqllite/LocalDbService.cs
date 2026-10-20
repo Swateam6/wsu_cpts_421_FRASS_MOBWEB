@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using MOBWEB_TEST.Services;
 
 namespace MOBWEB_TEST.sqllite
 {
@@ -238,7 +239,7 @@ namespace MOBWEB_TEST.sqllite
             await _connection.DeleteAsync(data);
         }
 
-        /// OUT TREE FUNCTIONS (STAND-LEVEL AUDIT DATA) -------------------------
+        /// OUT TREE FUNCTIONS (PLOT LEVEL AUDIT DATA) -------------------------
         public async Task<List<outtree_data>> GetAllOutTreeDataAsync()
         {
             return await _connection.Table<outtree_data>().ToListAsync();
@@ -255,6 +256,10 @@ namespace MOBWEB_TEST.sqllite
         {
             await _connection.InsertAsync(data);
             return data.Id;
+        }
+        public async Task DeleteOutDataAsync(outtree_data data)
+        {
+            await _connection.DeleteAsync(data);
         }
 
 

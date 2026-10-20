@@ -60,56 +60,62 @@ public partial class PlotCoordinateSet : ContentPage
     {
         string selectedString = e.CurrentSelection.FirstOrDefault() as string;
 
-        if (selectedString != null && _availablePlots != null)
+    if (selectedString != null && _availablePlots != null)
         {
             int selectedIndex = _plotDisplayNames.IndexOf(selectedString);
-            var selectedDbPlot = _availablePlots[selectedIndex];
+        var selectedDbPlot = _availablePlots[selectedIndex]; 
 
-            // 1. In plot_data, the primary key identifier is 'Id'
-            int targetPlotNumber = selectedDbPlot.Id;
+        // User-facing plot count (1, 2, 3...)
+        int userPlotNumber = selectedIndex + 1;
+            // SQLite database primary key (e.g., 14)
+            int databasePlotId = selectedDbPlot.Id; 
 
-            // 2. Ensure CurrentStand and its PlotList are initialized
-            if (DataService.CurrentStand == null)
-            {
-                DataService.CurrentStand = new Models.Stand();
-            }
+        // 1. Ensure Stand container and list exist
+        if (DataService.CurrentStand == null)
+        {
+                DataService.CurrentStand = new Models.Stand(); 
+        }
 
-            if (DataService.CurrentStand.PlotList == null)
-            {
+            if (DataService.CurrentStand.PlotList == null) 
+        {
                 DataService.CurrentStand.PlotList = new System.Collections.ObjectModel.ObservableCollection<Models.Plot>();
-            }
+        }
 
-            // 3. Look up if this plot is already tracked in the active stand
-            var existingPlot = DataService.CurrentStand.PlotList.FirstOrDefault(p => p.PlotNumber == targetPlotNumber);
+            // 2. Check if this plot is already tracked
+            var existingPlot = DataService.CurrentStand.PlotList.FirstOrDefault(p => p.PlotNumber == userPlotNumber); 
 
-            if (existingPlot != null)
+        if (existingPlot != null) 
+        {
+                DataService.CurrentPlot = existingPlot; 
+        }
+        else
             {
-                DataService.CurrentPlot = existingPlot;
-            }
-            else
-            {
-                // First time selecting this plot: create and track it in CurrentStand
+                // 3. First time selecting this plot: initialize BOTH TreeList and outList
                 DataService.CurrentPlot = new Models.Plot
                 {
-                    PlotNumber = targetPlotNumber,
-                    TreeList = new System.Collections.ObjectModel.ObservableCollection<Models.Tree>()
+                    PlotNumber = userPlotNumber,
+                    TreeList = new System.Collections.ObjectModel.ObservableCollection<Models.Tree>(),
+                    outList = new System.Collections.ObjectModel.ObservableCollection<Models.outtree>()
                 };
-                DataService.CurrentStand.PlotList.Add(DataService.CurrentPlot);
-            }
-
-            // 4. Map the SQLite database columns to the active plot
-            DataService.CurrentStand.StandId = selectedDbPlot.ParentStandId;
-            DataService.CurrentPlot.Latitude = selectedDbPlot.Latitude;
-            DataService.CurrentPlot.Longitude = selectedDbPlot.Longitude;
-            DataService.CurrentPlot.Slope = selectedDbPlot.Slope;
-            DataService.CurrentPlot.Aspect = selectedDbPlot.Aspect;
-            DataService.CurrentStand.plotSize = selectedDbPlot.size > 0 ? selectedDbPlot.size : 20.0;
-
-            CoordinatesLabel.Text = $"Target: {selectedDbPlot.Latitude:F5}, {selectedDbPlot.Longitude:F5}";
-            StatusLabel.Text = $"Plot #{targetPlotNumber} Locked from Database.";
-
-            GoTothePlotCenter.IsEnabled = true;
+                DataService.CurrentStand.PlotList.Add(DataService.CurrentPlot); 
         }
+
+            // 4. Map SQLite columns
+            DataService.CurrentStand.StandId = selectedDbPlot.ParentStandId; 
+        DataService.CurrentPlot.Latitude = selectedDbPlot.Latitude; 
+        DataService.CurrentPlot.Longitude = selectedDbPlot.Longitude; 
+        DataService.CurrentPlot.Slope = selectedDbPlot.Slope; 
+        DataService.CurrentPlot.Aspect = selectedDbPlot.Aspect;
+        DataService.CurrentStand.plotSize = selectedDbPlot.size > 0 ? selectedDbPlot.size : 20.0;
+
+        // If your Models.Plot has an Id property, set it here:
+        // DataService.CurrentPlot.Id = databasePlotId;
+
+        CoordinatesLabel.Text = $"Target: {selectedDbPlot.Latitude:F5}, {selectedDbPlot.Longitude:F5}"; 
+        StatusLabel.Text = $"Plot #{userPlotNumber} (DB #{databasePlotId}) Locked.";
+
+            GoTothePlotCenter.IsEnabled = true; 
+    }
     }
 
     private async void OntoPlotNavClicked(object sender, EventArgs e)

@@ -39,6 +39,7 @@ public partial class TreeEntryPage : ContentPage
 
 
         // 1. Assign values to active tree
+        DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentTree.Species = species;
         DataService.CurrentTree.Dbh = dbh;
         DataService.CurrentTree.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0)+1;
@@ -84,6 +85,7 @@ public partial class TreeEntryPage : ContentPage
 
 
         // 1. Assign values to active tree
+        DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentOut.Species = species;
         DataService.CurrentOut.Dbh = dbh;
         DataService.CurrentOut.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;

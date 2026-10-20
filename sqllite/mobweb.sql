@@ -4,6 +4,7 @@ DROP TABLE IF EXISTS `plot_data`;
 DROP TABLE IF EXISTS `stand_data`;
 DROP TABLE IF EXISTS `parcel_data`;
 DROP TABLE IF EXISTS `user_data`;
+DROP TABLE IF EXISTS `out_tree_data`;
 
 -- 1. USER TABLE (The Top Level)
 CREATE TABLE `user_data` (
@@ -75,3 +76,15 @@ CREATE TABLE `tree_data` (
 );
 
 CREATE INDEX `idx_);
+
+-- 6. OUT TREE TABLE (Child of Plot)
+CREATE TABLE `outtree_data` (
+    `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+    `plot_id` INTEGER NOT NULL,
+    `speices` TEXT,
+    `dbh` REAL NOT NULL,
+    FOREIGN KEY(`plot_id`) REFERENCES `plot_data`(`id`) ON DELETE CASCADE
+);
+
+-- Index for fast foreign-key lookups
+CREATE INDEX `idx_outtree_parent_plot_id` ON `out_tree_data`(`parent_plot_id`);
