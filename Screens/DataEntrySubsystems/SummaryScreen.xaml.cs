@@ -58,7 +58,9 @@ public partial class SummaryScreen : ContentPage
             SaveStandSqlButton.IsEnabled = true;
             return;
         }
+
         var allTrees = new List<(int PlotNum, Tree Tree)>();
+        var allOuts = new List<(int PlotNum, outtree Tree)>();
 
         foreach (var plot in plots)
         {
@@ -69,17 +71,24 @@ public partial class SummaryScreen : ContentPage
                     allTrees.Add((plot.PlotNumber, tree));
                 }
             }
+            if (plot.outList != null)
+            {
+                foreach (var tree in plot.outList)
+                {
+                    allOuts.Add((plot.PlotNumber,tree));
+                }
+            }
         }
 
         bool anyIncomplete = false;
         int totalDefects = 0;
 
+        // 1. Audit IN Trees
         foreach (var item in allTrees)
         {
             var tree = item.Tree;
             totalDefects += tree.DefectList?.Count ?? 0;
 
-            // Audit for missing/empty values
             var missingFields = new List<string>();
             if (string.IsNullOrWhiteSpace(tree.Species)) missingFields.Add("Species");
             if (tree.Dbh <= 0) missingFields.Add("DBH");
@@ -101,11 +110,38 @@ public partial class SummaryScreen : ContentPage
             });
         }
 
+        // 2. Audit OUT Trees
+        foreach (var item in allOuts)
+        {
+            var outTree = item.Tree;
+
+            // Support both naming schemes: speices/Species, dbh/Dbh
+            string speciesVal = outTree.Species;
+            double dbhVal = outTree.Dbh;
+
+            var missingOutFields = new List<string>();
+            if (string.IsNullOrWhiteSpace(speciesVal)) missingOutFields.Add("Species");
+            if (dbhVal <= 0) missingOutFields.Add("DBH");
+
+            bool hasIssues = missingOutFields.Count > 0;
+            if (hasIssues) anyIncomplete = true;
+
+            string details = $"[OUT] Species: {(string.IsNullOrEmpty(speciesVal) ? "None" : speciesVal)} | DBH: {dbhVal:F1}\"";
+
+            _treeItems.Add(new TreeValidationItem
+            {
+                PlotNumber = item.PlotNum,
+                TreeNumber = outTree.Id,
+                DetailsText = details,
+                HasMissingValues = hasIssues,
+                StatusText = hasIssues ? $"OUT - Missing: {string.Join(", ", missingOutFields)}" : "OUT Tree",
+                StatusColor = Color.FromArgb("#B91C1C")
+            });
+        }
+
         DataQualityWarningLabel.IsVisible = anyIncomplete;
 
-     
-
-        StandTotalsLabel.Text = $"Totals: {plots.Count} Plots | {allTrees.Count} Trees | {totalDefects} Defects";
+        StandTotalsLabel.Text = $"Totals: {plots.Count} Plots | {allTrees.Count} Trees | {totalDefects} Defects | {allOuts.Count} Out Trees";
     }
 
     private async void OnSaveStandSqlClicked(object sender, EventArgs e)

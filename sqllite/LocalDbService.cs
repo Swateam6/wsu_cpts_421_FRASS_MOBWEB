@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using MOBWEB_TEST.Services;
 
 namespace MOBWEB_TEST.sqllite
 {
@@ -29,6 +30,9 @@ namespace MOBWEB_TEST.sqllite
             await _connection.CreateTableAsync<stand_data>();
             await _connection.CreateTableAsync<parcel_data>();
             await _connection.CreateTableAsync<user_data>();
+            await _connection.CreateTableAsync<outtree_data>();
+
+
         }
         public async Task ResetIncrements()
         {
@@ -38,6 +42,7 @@ namespace MOBWEB_TEST.sqllite
             await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='stand_data'");
             await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
             await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
+            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='outtree_data'");
         }
         public string GetCurrentDatabasePath()
         {
@@ -234,6 +239,29 @@ namespace MOBWEB_TEST.sqllite
             await _connection.DeleteAsync(data);
         }
 
+        /// OUT TREE FUNCTIONS (PLOT LEVEL AUDIT DATA) -------------------------
+        public async Task<List<outtree_data>> GetAllOutTreeDataAsync()
+        {
+            return await _connection.Table<outtree_data>().ToListAsync();
+        }
+
+        public async Task<List<outtree_data>> GetOutTreesForPlotAsync(int plotID)
+        {
+            return await _connection.Table<outtree_data>()
+                                    .Where(t => t.plot_id == plotID)
+                                    .ToListAsync();
+        }
+
+        public async Task<int> AddOutTreeDataAsync(outtree_data data)
+        {
+            await _connection.InsertAsync(data);
+            return data.Id;
+        }
+        public async Task DeleteOutDataAsync(outtree_data data)
+        {
+            await _connection.DeleteAsync(data);
+        }
+
 
         /// DEMO SEEDER (Kamiak Butte) -----------------------------------
         public async Task SeedKamiakStand()
@@ -377,9 +405,10 @@ namespace MOBWEB_TEST.sqllite
                         standId = standRow.Id;
                     }
 
-                    // 2. Iterate directly over the stand's ObservableCollection<Plot>
+                    // 2. Iterate directly over the stand's ObservableCollection<OutTree>
                     if (stand.PlotList != null)
                     {
+                        
                         foreach (var plot in stand.PlotList)
                         {
                             int plotId = plot.PlotNumber;
@@ -410,6 +439,18 @@ namespace MOBWEB_TEST.sqllite
                                 tran.Insert(plotRow);
                                 plotId = plotRow.Id;
                             }
+                            foreach (var outTree in plot.outList)
+                            {
+                                var treeRow = new outtree_data
+                                {
+                                    Id = outTree.Id,
+                                    plot_id = outTree.plotID, // Passes -1 through to the SQLite table
+                                    speices = outTree.Species,
+                                    dbh = (float)outTree.Dbh,
+                                };
+                                tran.Insert(treeRow);
+
+                            }
 
                             // 3. Save trees to THIS specific plot ID
                             if (plot.TreeList != null)
@@ -418,10 +459,11 @@ namespace MOBWEB_TEST.sqllite
                                 {
                                     var treeRow = new tree_data
                                     {
-                                        parentPlotId = plotId,
+                                        Id=tree.Id,
+                                        parentPlotId = tree.plotID, // Passes -1 through to the SQLite table
                                         Species = tree.Species,
                                         DiameterBreastHeight = (float)tree.Dbh,
-                                        Height = tree.Height
+                                        Height = tree.Height,
                                     };
                                     tran.Insert(treeRow);
 

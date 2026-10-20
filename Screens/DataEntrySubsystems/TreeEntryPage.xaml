@@ -37,54 +37,64 @@
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
                    ClearButtonVisibility="WhileEditing" />
 
-            <VerticalStackLayout x:Name="DistanceLayout">
-                <Label Text="Entry Distance(Feet):" 
-           FontFamily="OpenSansRegular" 
-           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}" 
-           FontAttributes="Bold" />
+            <Button x:Name="CheckLimitingDistButton"
+                    Text="Borderline Tree? (Check Limiting Distance)" 
+                    Clicked="OnNotSureClicked" 
+                    BackgroundColor="Yellow" 
+                    TextColor="Black" 
+                    FontFamily="OpenSansRegular" 
+                    FontSize="15" 
+                    FontAttributes="Bold" 
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    Margin="0,5,0,0" />
 
-                <Entry x:Name="DistanceEntry" 
-           Placeholder="0.0" 
-           Keyboard="Numeric" 
-           FontFamily="OpenSansRegular" 
-           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
-           ClearButtonVisibility="WhileEditing" />
-            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*, *" 
+      RowDefinitions="Auto, Auto" 
+      RowSpacing="12" 
+      ColumnSpacing="15" 
+      Margin="0,20,0,0">
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,20,0,0">
+                <!-- Row 0: Log Height & Add Tree -->
                 <Button x:Name="LogHeightButton"
-                        Grid.Column="0"
-                        Text="Log Height" 
-                        Clicked="OnHeightClicked" 
-                        BackgroundColor="{StaticResource Primary}" 
-                        TextColor="White" 
-                        FontFamily="OpenSansRegular" 
-                        FontSize="16" 
-                        FontAttributes="Bold" 
-                        CornerRadius="8"/>
-                <Button x:Name="AddNewTree"
-                   Grid.Column="1"
-                   Text="Add Tree" 
-                   Clicked="OnNewTreeClicked" 
-                   BackgroundColor="{StaticResource Primary}" 
-                   TextColor="White" 
-                   FontFamily="OpenSansRegular" 
-                   FontSize="16" 
-                   FontAttributes="Bold" 
-                   CornerRadius="8"/>
+            Grid.Row="0"
+            Grid.Column="0"
+            Text="Log Height" 
+            Clicked="OnHeightClicked" 
+            BackgroundColor="{StaticResource Primary}" 
+            TextColor="White" 
+            FontFamily="OpenSansRegular" 
+            FontSize="16" 
+            FontAttributes="Bold" 
+            CornerRadius="8"
+            HeightRequest="48"/>
+
+            <Button x:Name="OutTree"
+            Grid.Row="0"
+            Grid.Column="1"
+            Text="Out Tree" 
+            Clicked="OnOutTreeClicked" 
+            BackgroundColor="#FF0000"
+            TextColor="Black" 
+            FontFamily="OpenSansRegular" 
+            FontSize="16" 
+            FontAttributes="Bold" 
+            CornerRadius="8"
+            HeightRequest="48"/>
+
+                <!-- Row 1: Save Data Spanning Both Columns -->
                 <Button x:Name="SaveTreeData"
-              Grid.Column="1"
-              Text="Save Data" 
-              Clicked="OnSaveTreeData" 
-              BackgroundColor="{StaticResource Primary}" 
-              TextColor="White" 
-              FontFamily="OpenSansRegular" 
-              FontSize="16" 
-              FontAttributes="Bold" 
-              CornerRadius="8"/>
-
-
-
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            Text="Save Data" 
+            Clicked="OnSaveTreeData" 
+            BackgroundColor="#15803D" 
+            TextColor="White" 
+            FontFamily="OpenSansRegular" 
+            FontSize="16" 
+            FontAttributes="Bold" 
+            CornerRadius="8"
+            HeightRequest="48"/>
             </Grid>
 
         </VerticalStackLayout>

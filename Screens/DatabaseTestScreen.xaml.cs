@@ -1,7 +1,8 @@
 ﻿using MOBWEB_TEST.sqllite;
 using System.Linq;
 using System.Collections.Generic;
-
+using MOBWEB_TEST.Models;
+using MOBWEB_TEST.Services;
 namespace MOBWEB_TEST.Screens;
 
 public partial class DatabaseTestScreen : ContentPage
@@ -195,6 +196,7 @@ public partial class DatabaseTestScreen : ContentPage
         var parcels = await _db.GetAllParcelDataAsync();
         var users = await _db.GetAllUserDataAsync();
         var defects = await _db.GetAllDefectDataAsync();
+        var outs = await _db.GetAllOutTreeDataAsync();
 
         var output = "═══════════════════════════════════════════\n";
         output += "DATABASE CONTENTS\n";
@@ -225,6 +227,12 @@ public partial class DatabaseTestScreen : ContentPage
         foreach (var d in defects)
         {
             output += $"  ID:{d.Id} | TreeFK:{d.parentTreeId} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
+        }
+
+        output += $"\n── Out Trees: ({outs.Count} records) ──\n";
+        foreach (var o in outs)
+        {
+            output += $"  ID:{o.Id} | PlotFK:{o.plot_id} | {o.speices} | {o.dbh}\n";
         }
 
         OutputLabel.Text = output;
@@ -278,6 +286,8 @@ public partial class DatabaseTestScreen : ContentPage
         var allDefects = await _db.GetAllDefectDataAsync();
         foreach (var d in allDefects) await _db.DeleteDefectDataAsync(d);
 
+        var allOuts = await _db.GetAllOutTreeDataAsync();
+        foreach (var o in allOuts) await _db.DeleteOutDataAsync(o);
 
         var allTrees = await _db.GetAllTreeDataAsync();
         foreach (var t in allTrees) await _db.DeleteTreeDataAsync(t);
@@ -293,6 +303,7 @@ public partial class DatabaseTestScreen : ContentPage
 
         var allUsers = await _db.GetAllUserDataAsync();
         foreach (var u in allUsers) await _db.DeleteUserDataAsync(u);
+        
 
         await _db.ResetIncrements();
     }

@@ -75,6 +75,7 @@ public partial class StandEntryData : ContentPage
         {
             VariableSection.IsVisible = true;
             FixedSection.IsVisible = false;
+            
         }
         else if (PlotTypePicker.SelectedIndex == 1) // Fixed Radius
         {
@@ -108,7 +109,7 @@ public partial class StandEntryData : ContentPage
                 {
                     DataService.CurrentPlot = new Plot();
                 }
-                DataService.CurrentPlot.size = selectedBaf;
+                DataService.CurrentStand.plotSize = selectedBaf;
             }
         }
         else if (PlotTypePicker.SelectedIndex == 1) // Fixed Radius

@@ -9,18 +9,33 @@ namespace MOBWEB_TEST.Services
     public static class ForestyMath
     {
 
-        private const double EarthRadiusFeet = 20902231.0;
-        public static bool IsTreeIn(double distance, double dbh, double plotParameter, bool isFixedRadius)
+        public static double IsTreeIn(double dbh, double plotParameter, bool isFixedRadius,double slope)
         {
-            if (!isFixedRadius)
-            {
-                // plotParameter = The constant radius (e.g., 37.2)
-                double prf = 8.696 / Math.Sqrt(plotParameter);
-                double limitingDistance = dbh * prf;
 
-                return distance <= limitingDistance;
+            // plotParameter = The constant radius (e.g., 37.2), BAF
+            double radians = slope * (Math.PI / 180.0);
+            double scf = 1.0 / Math.Cos(radians);
+
+            double horizontalLimitingDistance;
+
+            if (isFixedRadius)
+            {
+                // For fixed-radius plots, plotParameter is the fixed radius in feet (e.g., 37.24 ft for 1/10 acre)
+                horizontalLimitingDistance = plotParameter;
             }
-            return true;
+            else
+            {
+                // Variable-radius (BAF point sampling):
+                // PRF = 8.708 / sqrt(BAF) (or 8.696 depending on your agency standard)
+                double prf = 8.708 / Math.Sqrt(plotParameter);
+                horizontalLimitingDistance = dbh * prf;
+            }
+
+            // 2. The maximum allowable ground/slope distance (hypotenuse)
+            double maxSlopeDistance = horizontalLimitingDistance * scf;
+
+            return maxSlopeDistance;
         }
     }
+    
 }
