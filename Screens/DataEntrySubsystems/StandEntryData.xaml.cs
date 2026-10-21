@@ -118,7 +118,7 @@ public partial class StandEntryData : ContentPage
 
             if (double.TryParse(RadiusEntry.Text, out double parsedRadius))
             {
-                DataService.CurrentStand.plotSize = parsedRadius;
+                parsedRadius = Math.Sqrt((parsedRadius*43560)/(Math.PI));
             }
         }
 

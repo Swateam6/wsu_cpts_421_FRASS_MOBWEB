@@ -53,8 +53,10 @@ public partial class TreeOutCheck : ContentPage
         DataService.CurrentStand.isFixed,
         _slope
     );
+
         MaxDistanceLabel.Text = $"{_maxDistance:F1} FT";
         MaxPlotDistanceLabel.Text = maxPlotDistance > 0 ? $"{maxPlotDistance:F1} FT" : $"{_maxDistance:F1} FT";
+        MaxDistanceCard.IsVisible = true;
         DecisionButtonGrid.IsVisible = true;
     }
 

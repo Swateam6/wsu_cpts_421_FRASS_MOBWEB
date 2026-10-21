@@ -72,7 +72,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout x:Name="FixedSection" IsVisible="False" Spacing="10">
-                <Label Text="Plot Radius (Feet):" 
+                <Label Text="Plot Radius (Acre Percentage):" 
                        FontSize="16" 
                        FontAttributes="Bold" 
                        TextColor="#2B5B84" />
@@ -83,7 +83,7 @@
                        TextColor="Black" />
             </VerticalStackLayout>
 
-            <Button Text="Start Plotting" 
+            <Button Text="Start Cruising" 
                     Clicked="OnStartPlottingClicked" 
                     Margin="0,20,0,0"
                     BackgroundColor="{StaticResource Primary}"
