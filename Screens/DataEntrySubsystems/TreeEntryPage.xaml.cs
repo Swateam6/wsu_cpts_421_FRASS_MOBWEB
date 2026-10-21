@@ -9,6 +9,12 @@ public partial class TreeEntryPage : ContentPage
     {
         InitializeComponent();
     }
+    private int GetNextPlotTreeNumber()
+    {
+        int inCount = DataService.CurrentPlot?.TreeList?.Count ?? 0;
+        int outCount = DataService.CurrentPlot?.outList?.Count ?? 0;
+        return inCount + outCount + 1;
+    }
 
     private async void OnSaveTreeData(object sender, EventArgs e)
     {
@@ -42,7 +48,7 @@ public partial class TreeEntryPage : ContentPage
         DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentTree.Species = species;
         DataService.CurrentTree.Dbh = dbh;
-        DataService.CurrentTree.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0)+1;
+        DataService.CurrentTree.Id = GetNextPlotTreeNumber();
 
         // 2. Commit into CurrentPlot.TreeList
         DataService.SaveTreeToPlot();
@@ -88,7 +94,7 @@ public partial class TreeEntryPage : ContentPage
         DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentOut.Species = species;
         DataService.CurrentOut.Dbh = dbh;
-        DataService.CurrentOut.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
+        DataService.CurrentOut.Id = GetNextPlotTreeNumber();
 
         // 2. Commit into CurrentPlot.TreeList
         DataService.SaveOutToPlot();
@@ -105,8 +111,6 @@ public partial class TreeEntryPage : ContentPage
     private async void OnHeightClicked(object sender, EventArgs e)
     {
         int newTreeNumber = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
-
-       
 
         // 4. Alert using the exact number that was assigned
        

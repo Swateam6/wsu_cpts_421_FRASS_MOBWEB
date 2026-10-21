@@ -9,7 +9,7 @@ namespace MOBWEB_TEST.sqllite
         public int plot_id { get; set; }
 
 
-        [Column("id"), PrimaryKey, AutoIncrement]
+        [Column("id"), PrimaryKey]
         public int Id { get; set; }
 
         [Column("speices")]
