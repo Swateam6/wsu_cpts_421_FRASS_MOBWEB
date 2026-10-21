@@ -253,5 +253,12 @@ namespace MOBWEB_TEST.Services
             SelectTreeByCompletionIndex(targetIndex);
         }
 
+        public static int GetNextRotationNumber()
+        {
+            int maxIn = CurrentPlot?.TreeList?.Any() == true ? CurrentPlot.TreeList.Max(t => t.Id) : 0;
+            int maxOut = CurrentPlot?.outList?.Any() == true ? CurrentPlot.outList.Max(o => o.Id) : 0;
+            return Math.Max(maxIn, maxOut) + 1;
+        }
+
     }
 }

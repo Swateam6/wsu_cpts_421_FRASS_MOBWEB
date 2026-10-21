@@ -9,27 +9,31 @@ public partial class TreeEntryPage : ContentPage
     {
         InitializeComponent();
     }
-    public static int GetNextPlotTreeNumber()
+
+    protected override void OnAppearing()
     {
-        if (DataService.CurrentPlot == null) return 1;
+        base.OnAppearing();
 
-        int maxIn = DataService.CurrentPlot.TreeList?.Any() == true
-            ? DataService.CurrentPlot.TreeList.Max(t => t.Id)
-            : 0;
-
-        int maxOut = DataService.CurrentPlot.outList?.Any() == true
-            ? DataService.CurrentPlot.outList.Max(o => o.Id)
-            : 0;
-
-        return Math.Max(maxIn, maxOut) + 1;
+        // If returning from TreeOutCheck or Height entry where a tree was created, clear inputs
+        if (DataService.CurrentTree == null || DataService.CurrentTree.Dbh == 0)
+        {
+            SpeciesEntry.Text = string.Empty;
+            DbhEntry.Text = string.Empty;
+        }
+        else
+        {
+            // Restore draft values if returning without saving
+            SpeciesEntry.Text = DataService.CurrentTree.Species;
+            DbhEntry.Text = DataService.CurrentTree.Dbh > 0 ? DataService.CurrentTree.Dbh.ToString("F1") : string.Empty;
+        }
     }
 
+    
     private async void OnSaveTreeData(object sender, EventArgs e)
     {
         if (DataService.CurrentTree == null)
         {
-            await DisplayAlert("No Tree Selected", "Please enter tree details first.", "OK");
-            return;
+            DataService.StartNewTree();
         }
 
         string species = SpeciesEntry.Text?.Trim();
@@ -47,24 +51,21 @@ public partial class TreeEntryPage : ContentPage
             return;
         }
 
+        int assignedRotationId = DataService.GetNextRotationNumber();
 
-        bool methodIsFixed = DataService.CurrentStand?.IsFixedPlot ?? false;
-        double currentSize = DataService.CurrentStand.plotSize;
-
-
-        // 1. Assign values to active tree
+        // 1. Assign values to active IN tree
         DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentTree.Species = species;
         DataService.CurrentTree.Dbh = dbh;
-        DataService.CurrentTree.Id = GetNextPlotTreeNumber();
+        DataService.CurrentTree.Id = assignedRotationId;
 
         // 2. Commit into CurrentPlot.TreeList
         DataService.SaveTreeToPlot();
-        
-        await DisplayAlert("Saved", $"Tree #{DataService.CurrentTree.Id} saved to plot.", "OK");
+
+        await DisplayAlert("Saved", $"Tree #{assignedRotationId} saved to plot (IN).", "OK");
         DataService.StartNewTree();
 
-        // 3. Clear inputs for next tree
+        // 3. Clear inputs for next stem
         SpeciesEntry.Text = string.Empty;
         DbhEntry.Text = string.Empty;
         SpeciesEntry.Focus();
@@ -72,10 +73,9 @@ public partial class TreeEntryPage : ContentPage
 
     private async void OnOutTreeClicked(object sender, EventArgs e)
     {
-        if (DataService.CurrentTree == null)
+        if (DataService.CurrentOut == null)
         {
-            await DisplayAlert("No Tree Selected", "Please enter tree details first.", "OK");
-            return;
+            DataService.newOut();
         }
 
         string species = SpeciesEntry.Text?.Trim();
@@ -93,24 +93,21 @@ public partial class TreeEntryPage : ContentPage
             return;
         }
 
+        int assignedRotationId = DataService.GetNextRotationNumber();
 
-        bool methodIsFixed = DataService.CurrentStand?.IsFixedPlot ?? false;
-        double currentSize = DataService.CurrentStand.plotSize;
-
-
-        // 1. Assign values to active tree
+        // 1. Assign values to active OUT tree
         DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentOut.Species = species;
         DataService.CurrentOut.Dbh = dbh;
-        DataService.CurrentOut.Id = GetNextPlotTreeNumber();
+        DataService.CurrentOut.Id = assignedRotationId;
 
-        // 2. Commit into CurrentPlot.TreeList
+        // 2. Commit into CurrentPlot.outList
         DataService.SaveOutToPlot();
 
-        await DisplayAlert("Saved", $"Tree #{DataService.CurrentOut.Id} saved to plot.", "OK");
+        await DisplayAlert("Saved", $"Tree #{assignedRotationId} saved to plot (OUT).", "OK");
         DataService.newOut();
 
-        // 3. Clear inputs for next tree
+        // 3. Clear inputs for next stem
         SpeciesEntry.Text = string.Empty;
         DbhEntry.Text = string.Empty;
         SpeciesEntry.Focus();
@@ -118,29 +115,51 @@ public partial class TreeEntryPage : ContentPage
 
     private async void OnHeightClicked(object sender, EventArgs e)
     {
-        int newTreeNumber = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
+        string species = SpeciesEntry.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(species))
+        {
+            await DisplayAlert("Missing Species", "Please enter species before shooting height.", "OK");
+            SpeciesEntry.Focus();
+            return;
+        }
 
-        // 4. Alert using the exact number that was assigned
-       
-        SpeciesEntry.Text = string.Empty;
-        DbhEntry.Text = string.Empty;
+        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
+        {
+            await DisplayAlert("Invalid DBH", "Please enter a valid DBH before shooting height.", "OK");
+            DbhEntry.Focus();
+            return;
+        }
+
+        // Store draft data into CurrentTree and assign its sweep rotation ID
+        if (DataService.CurrentTree == null)
+        {
+            DataService.StartNewTree();
+        }
+
+        DataService.CurrentTree.Id = DataService.GetNextRotationNumber();
+        DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
+        DataService.CurrentTree.Species = species;
+        DataService.CurrentTree.Dbh = dbh;
         
 
+        // Navigate to height calculation screen
         await Shell.Current.GoToAsync("TreeHeightEntryPage");
     }
 
     private async void OnNotSureClicked(object sender, EventArgs e)
     {
-        // Save current draft inputs to DataService before navigating
-        if (DataService.CurrentTree != null)
+        // Cache draft values into CurrentTree so TreeOutCheck can pull them
+        if (DataService.CurrentTree == null)
         {
-            DataService.CurrentTree.Species = SpeciesEntry.Text?.Trim() ?? string.Empty;
-
-            if (double.TryParse(DbhEntry.Text, out double dbh))
-                DataService.CurrentTree.Dbh = dbh;
+            DataService.StartNewTree();
         }
 
-        // Push to your TreeOutCheck page
+        DataService.CurrentTree.Species = SpeciesEntry.Text?.Trim() ?? string.Empty;
+        if (double.TryParse(DbhEntry.Text, out double dbh))
+        {
+            DataService.CurrentTree.Dbh = dbh;
+        }
+
         await Shell.Current.GoToAsync("TreeOutCheck");
     }
 }

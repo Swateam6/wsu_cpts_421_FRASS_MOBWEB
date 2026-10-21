@@ -151,6 +151,6 @@ public partial class FormerOutTreeMeasurements : ContentPage
 
     private async void OnDefectClickClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("FormerOutTreeDefects");
+        await Shell.Current.GoToAsync("FormerTreeOutDefects");
     }
 }

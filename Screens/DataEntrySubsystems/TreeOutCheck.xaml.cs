@@ -3,64 +3,89 @@
 using MOBWEB_TEST.Models;
 using MOBWEB_TEST.Services;
 using MOBWEB_TEST.sqllite;
+
 public partial class TreeOutCheck : ContentPage
 {
-    double slope = 0.0;
-    private double _dbh;
-    private double maxDistance;
-
+    private double _slope = 0.0;
+    private double _dbh = 0.0;
+    private double _maxDistance = 0.0;
 
     public TreeOutCheck()
-	{
-		InitializeComponent();
-	}
+    {
+        InitializeComponent();
+    }
+
     private void OnCalculateClicked(object sender, EventArgs e)
-	{
-        if(SpeciesEntry.Text!=null)
+    {
+        if (string.IsNullOrWhiteSpace(SpeciesEntry.Text))
         {
-            if (double.TryParse(DbhEntry.Text, out double dbh))
-            {
-                if (double.TryParse(SlopeEntry.Text, out double parsedSlope))
-                {
-                    slope = parsedSlope;
-                    _dbh = dbh;
-                    maxDistance = (ForestyMath.IsTreeIn(dbh, DataService.CurrentStand.plotSize, DataService.CurrentStand.isFixed, slope));
-                    MaxDistanceCard.IsVisible = true;
-                    MaxDistanceLabel.Text= $"{maxDistance:F1} FT";
-                    DecisionButtonGrid.IsVisible = true;
-
-                }
-            }
-        
+            DisplayAlert("Validation", "Please enter a species.", "OK");
+            return;
         }
-	}
 
+        if (!double.TryParse(DbhEntry.Text, out double dbh) || dbh <= 0)
+        {
+            DisplayAlert("Validation", "Please enter a valid DBH greater than 0.", "OK");
+            return;
+        }
+
+        // Use 0 degrees slope if left blank
+        double parsedSlope = 0.0;
+        if (!string.IsNullOrWhiteSpace(SlopeEntry.Text) && !double.TryParse(SlopeEntry.Text, out parsedSlope))
+        {
+            DisplayAlert("Validation", "Please enter a valid slope in degrees.", "OK");
+            return;
+        }
+
+        _slope = parsedSlope;
+        _dbh = dbh;
+
+        _maxDistance = ForestyMath.IsTreeIn(
+            _dbh, 
+            DataService.CurrentStand.plotSize, 
+            DataService.CurrentStand.isFixed, 
+            _slope
+        );
+
+        double maxPlotDistance = ForestyMath.GetMaxObservedPlotDistance(
+        DataService.CurrentPlot,
+        DataService.CurrentStand.plotSize,
+        DataService.CurrentStand.isFixed,
+        _slope
+    );
+        MaxDistanceLabel.Text = $"{_maxDistance:F1} FT";
+        MaxPlotDistanceLabel.Text = maxPlotDistance > 0 ? $"{maxPlotDistance:F1} FT" : $"{_maxDistance:F1} FT";
+        DecisionButtonGrid.IsVisible = true;
+    }
 
     private async void OnTreeInClicked(object sender, EventArgs e)
     {
-        string speices = SpeciesEntry.Text;
+        int rotationNum = DataService.GetNextRotationNumber();
 
-
-        DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
-        DataService.CurrentTree.Dbh = _dbh;
-        DataService.CurrentTree.Species = speices;
+        DataService.CurrentTree.Id = rotationNum;
         DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
-        DataService.CurrentTree.Id = (DataService.CurrentPlot.TreeList?.Count ?? 0) + 1;
+        DataService.CurrentTree.Species = SpeciesEntry.Text.Trim();
+        DataService.CurrentTree.Dbh = _dbh;
+        DataService.CurrentTree.Height = 0; // Flags NeedsMeasurement for height entry
+
         DataService.SaveTreeToPlot();
         DataService.StartNewTree();
+
         await Shell.Current.GoToAsync("..");
     }
+
     private async void OnTreeOutClicked(object sender, EventArgs e)
     {
-        string speices = SpeciesEntry.Text;
-        DataService.CurrentOut.Dbh = _dbh;
-        DataService.CurrentOut.Species = speices;
+        int rotationNum = DataService.GetNextRotationNumber();
+
+        DataService.CurrentOut.Id = rotationNum;
         DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
-        DataService.CurrentOut.Id = (DataService.CurrentPlot.outList?.Count ?? 0) + 1;
+        DataService.CurrentOut.Species = SpeciesEntry.Text.Trim();
+        DataService.CurrentOut.Dbh = _dbh;
 
         DataService.SaveOutToPlot();
         DataService.newOut();
-        await Shell.Current.GoToAsync("..");
 
+        await Shell.Current.GoToAsync("..");
     }
 }

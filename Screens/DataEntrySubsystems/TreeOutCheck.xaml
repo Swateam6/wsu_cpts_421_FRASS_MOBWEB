@@ -49,25 +49,40 @@
                     Clicked="OnCalculateClicked" />
 
             <!-- Max Distance Information Card -->
+            <!-- Max Distance Information Card -->
             <Border x:Name="MaxDistanceCard"
-                    Stroke="#CBD5E1"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 8"
-                    BackgroundColor="#F8FAFC"
-                    Padding="16"
-                    IsVisible="False">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Maximum Allowable Limiting Distance:" 
-                           FontSize="12" 
-                           FontAttributes="Bold" 
-                           TextColor="#64748B" />
+        Stroke="#CBD5E1"
+        StrokeThickness="1"
+        StrokeShape="RoundRectangle 8"
+        BackgroundColor="#F8FAFC"
+        Padding="16"
+        IsVisible="False">
+                <VerticalStackLayout Spacing="6">
+                    <!-- Tree Limiting Distance -->
+                    <Label Text="This Tree's Limiting Distance:" 
+               FontSize="12" 
+               FontAttributes="Bold" 
+               TextColor="#64748B" />
                     <Label x:Name="MaxDistanceLabel" 
-                           FontSize="22" 
-                           FontAttributes="Bold" 
-                           TextColor="#0F172A" />
+               FontSize="22" 
+               FontAttributes="Bold" 
+               TextColor="#0F172A" />
+
+                    <BoxView HeightRequest="1" Color="#E2E8F0" Margin="0,4" />
+
+                    <!-- Plot Maximum Reach -->
+                    <Label Text="Max Observed Distance for Current Plot:" 
+               FontSize="12" 
+               FontAttributes="Bold" 
+               TextColor="#64748B" />
+                    <Label x:Name="MaxPlotDistanceLabel" 
+               FontSize="18" 
+               FontAttributes="Bold" 
+               TextColor="#1E293B" />
+
                     <Label x:Name="MeasuredDistanceComparisonLabel" 
-                           FontSize="13" 
-                           TextColor="#475569" />
+               FontSize="13" 
+               TextColor="#475569" />
                 </VerticalStackLayout>
             </Border>
 

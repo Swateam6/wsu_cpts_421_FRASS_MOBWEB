@@ -107,7 +107,7 @@ public partial class TreeHeightEntryPage : ContentPage
         selectedTree.Height = calculatedHeight;
         selectedTree.LiveCrownHeight = crownHeight;
         selectedTree.CrownRatioPercent = crownRatio * 100;
-        DataService.CurrentTree.IsComplete = true;
+        selectedTree.IsComplete = true;
 
         await DisplayAlert("Saved", $"Height of {calculatedHeight:F1}' assigned to Tree #{selectedTree.Id}.", "OK");
 
