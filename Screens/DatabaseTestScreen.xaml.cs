@@ -221,7 +221,7 @@ public partial class DatabaseTestScreen : ContentPage
         output += $"\n── tree_data ({trees.Count} records) ──\n";
         foreach (var t in trees)
             // Added formatting to print the new tree coordinates
-            output += $"  ID:{t.Id} | PlotFK:{t.parentPlotId} | Species:{t.Species} | DBH:{t.DiameterBreastHeight} | Height: {t.Height}\n";
+            output += $"  DbID:{t.Id} | PlotFK:{t.parentPlotId} | Rot#:{t.rotationNumber} | Species:{t.Species} | DBH:{t.DiameterBreastHeight} | Ht:{t.Height}\n";
 
         output += $"\n── defect_data ({defects.Count} records) ──\n";
         foreach (var d in defects)
@@ -232,7 +232,7 @@ public partial class DatabaseTestScreen : ContentPage
         output += $"\n── Out Trees: ({outs.Count} records) ──\n";
         foreach (var o in outs)
         {
-            output += $"  ID:{o.Id} | PlotFK:{o.plot_id} | {o.speices} | {o.dbh}\n";
+            output += $"  DbID:{o.Id} | PlotFK:{o.plot_id} | Rot#:{o.rotationNumber} | Species:{o.speices} | DBH:{o.dbh}\n";
         }
 
         OutputLabel.Text = output;

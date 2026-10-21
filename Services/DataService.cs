@@ -105,6 +105,18 @@ namespace MOBWEB_TEST.Services
         }
 
         /// <summary>
+        /// Selects an existing tree by its 0-based index in CurrentPlot.TreeList as well as tracking incomplete status.
+        /// </summary>
+
+        public static void SelectTreeByCompletionIndex(int index)
+        {
+            if (CurrentPlot.TreeList != null && index >= 0 && index < CurrentPlot.TreeList.Count && CurrentTree.IsComplete==false)
+            {
+                CurrentTree = CurrentPlot.TreeList[index];
+            }
+        }
+
+        /// <summary>
         /// Explicitly resets CurrentTree only when the cruiser decides to start a brand new tree.
         /// </summary>
         public static void StartNewTree()
