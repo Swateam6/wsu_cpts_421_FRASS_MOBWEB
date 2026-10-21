@@ -3,12 +3,14 @@ namespace MOBWEB_TEST.Screens.DataEntrySubsystems;
 using Microsoft.Maui.Controls;
 using MOBWEB_TEST.Models;
 using MOBWEB_TEST.Services;
+using MOBWEB_TEST.sqllite;
 using System.Collections.ObjectModel;
 using System.Linq;
 
 public partial class SummaryScreen : ContentPage
 {
     private readonly ObservableCollection<AuditTreeItem> _auditTrees = new();
+    private readonly LocalDbService _localDbService = new();
 
     public SummaryScreen()
     {
@@ -26,56 +28,65 @@ public partial class SummaryScreen : ContentPage
     {
         _auditTrees.Clear();
 
-        // 1. Fix missing Stand header text
-        string standIdentifier =  DataService.CurrentStand?.StandId.ToString()
-                                 ?? "Plot Audit";
+        string standIdentifier = DataService.CurrentStand?.StandId.ToString() ?? "Plot Audit";
         StandNameLabel.Text = $"Stand: {standIdentifier}";
 
         int inTreeCount = DataService.CurrentPlot?.TreeList?.Count ?? 0;
         int outTreeCount = DataService.CurrentPlot?.outList?.Count ?? 0;
-        int defectCount = DataService.CurrentPlot?.TreeList?
-            .Sum(t => t.DefectList?.Count ?? 0) ?? 0;
+        int defectCount = DataService.CurrentPlot?.TreeList?.Sum(t => t.DefectList?.Count ?? 0) ?? 0;
 
         StandTotalsLabel.Text = $"Totals: 1 Plots | {inTreeCount} Trees | {defectCount} Defects | {outTreeCount} Out Trees";
 
         int plotNum = DataService.CurrentPlot?.PlotNumber ?? 1;
 
-        // 2. Add IN trees (using RotationNumber instead of raw SQLite Id to prevent collision)
+        var mergedSweepList = new List<AuditTreeItem>();
+
+        // 1. Map IN Trees
         if (DataService.CurrentPlot?.TreeList != null)
         {
             foreach (var tree in DataService.CurrentPlot.TreeList)
             {
                 int treeNumber = tree.RotationNumber > 0 ? tree.RotationNumber : tree.Id;
                 int defectsOnTree = tree.DefectList?.Count ?? 0;
+                bool isComplete = tree.Height > 0;
 
-                _auditTrees.Add(new AuditTreeItem
+                mergedSweepList.Add(new AuditTreeItem
                 {
-                    DisplayTitle = $"Plot {plotNum} - Tree #{treeNumber}",
-                    DetailsText = $"Species: {tree.Species} | DBH: {tree.Dbh}\" | Ht: {tree.Height:F0}' | Defects: {defectsOnTree}",
-                    StatusText = tree.IsComplete ? "Complete" : "Incomplete",
-                    StatusColor = tree.IsComplete ? Colors.Green : Colors.OrangeRed
+                    RotationIndex = treeNumber,
+                    DisplayTitle = $"Plot {plotNum} - Stem #{treeNumber} (IN)",
+                    DetailsText = $"Species: {tree.Species} | DBH: {tree.Dbh:F1}\" | Ht: {tree.Height:F0}' | Defects: {defectsOnTree}",
+                    StatusText = isComplete ? "Complete" : "Needs Ht",
+                    StatusColor = isComplete ? Colors.Green : Colors.OrangeRed
                 });
             }
         }
 
-        // 3. Add OUT trees (prefix explicitly as Candidate/OUT to avoid duplicate tree numbers)
+        // 2. Map OUT Trees
         if (DataService.CurrentPlot?.outList != null)
         {
-            int outCounter = 1;
             foreach (var outTree in DataService.CurrentPlot.outList)
             {
-                _auditTrees.Add(new AuditTreeItem
+                int outNumber = outTree.Id;
+
+                mergedSweepList.Add(new AuditTreeItem
                 {
-                    DisplayTitle = $"Plot {plotNum} - Candidate OUT #{outCounter++}",
-                    DetailsText = $"[OUT] Species: {outTree.Species} | DBH: {outTree.Dbh}\"",
-                    StatusText = "OUT Tree",
-                    StatusColor = Colors.OrangeRed
+                    RotationIndex = outNumber,
+                    DisplayTitle = $"Plot {plotNum} - Stem #{outNumber} (OUT)",
+                    DetailsText = $"Species: {outTree.Species} | DBH: {outTree.Dbh:F1}\"",
+                    StatusText = "OUT",
+                    StatusColor = Colors.Gray
                 });
             }
         }
 
-        // Check for any incomplete IN trees across the plot
-        bool hasIncomplete = DataService.CurrentPlot?.TreeList?.Any(t => !t.IsComplete) ?? false;
+        // 3. Render items in continuous clockwise order
+        foreach (var item in mergedSweepList.OrderBy(x => x.RotationIndex))
+        {
+            _auditTrees.Add(item);
+        }
+
+        // Show warning if any IN trees lack heights
+        bool hasIncomplete = DataService.CurrentPlot?.TreeList?.Any(t => t.Height <= 0) ?? false;
         DataQualityWarningLabel.IsVisible = hasIncomplete;
     }
 
@@ -86,7 +97,56 @@ public partial class SummaryScreen : ContentPage
 
     private async void OnSaveStandSqlClicked(object sender, System.EventArgs e)
     {
-        await Shell.Current.GoToAsync("DatabaseTestScreen");
+        if (DataService.CurrentStand == null)
+        {
+            await DisplayAlert("Error", "No stand data found to save.", "OK");
+            return;
+        }
+
+        // Check if any IN trees are unmeasured
+        var unmeasuredTrees = DataService.CurrentPlot?.TreeList?
+            .Where(t => t.Height <= 0)
+            .Select(t => t.Id)
+            .ToList();
+
+        if (unmeasuredTrees != null && unmeasuredTrees.Any())
+        {
+            bool proceedAnyway = await DisplayAlert(
+                "Missing Heights",
+                $"Tree(s) #{string.Join(", #", unmeasuredTrees)} are marked IN but have 0 ft height. Upload anyway?",
+                "Upload Anyway",
+                "Review Stems"
+            );
+
+            if (!proceedAnyway) return;
+        }
+
+        // Ensure CurrentPlot is attached to Stand.PlotList before batching
+        if (DataService.CurrentStand.PlotList == null)
+        {
+            DataService.CurrentStand.PlotList = new ObservableCollection<Plot>();
+        }
+
+        if (DataService.CurrentPlot != null && !DataService.CurrentStand.PlotList.Contains(DataService.CurrentPlot))
+        {
+            DataService.CurrentStand.PlotList.Add(DataService.CurrentPlot);
+        }
+
+        SaveStandSqlButton.IsEnabled = false;
+
+        bool success = await _localDbService.SaveStandBatchAsync(DataService.CurrentStand);
+
+        SaveStandSqlButton.IsEnabled = true;
+
+        if (success)
+        {
+            await DisplayAlert("Database Success", "Stand, plots, and stems committed to SQLite.", "View Tables");
+            await Shell.Current.GoToAsync("DatabaseTestScreen");
+        }
+        else
+        {
+            await DisplayAlert("Database Error", "Failed to commit stand records to SQLite.", "OK");
+        }
     }
 
     private async void OnFinishedPlotClicked(object sender, System.EventArgs e)
@@ -96,6 +156,7 @@ public partial class SummaryScreen : ContentPage
 
     public class AuditTreeItem
     {
+        public int RotationIndex { get; set; }
         public string DisplayTitle { get; set; }
         public string DetailsText { get; set; }
         public string StatusText { get; set; }
