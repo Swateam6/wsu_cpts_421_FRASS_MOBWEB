@@ -10,9 +10,12 @@ namespace MOBWEB_TEST.sqllite
         public int parentPlotId { get; set; }
 
 
-        [PrimaryKey,AutoIncrement]
+        [PrimaryKey, AutoIncrement]
         [Column("id")]
         public int Id { get; set; }
+
+        [Column("plot_tree_num")]
+        public int rotationNumber { get; set; }
 
         [Column("date_last_entry")]
         public DateTime Date { get; set; }

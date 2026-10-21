@@ -3,9 +3,37 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reflection;
 
 namespace MOBWEB_TEST.Services
 {
+    public static class ObjectExtensions
+    {
+        public static TTarget CopyMatchingProperties<TTarget>(this object source) where TTarget : new()
+        {
+            if (source == null) return default;
+
+            var target = new TTarget();
+            var sourceProps = source.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                                    .Where(p => p.CanRead);
+            var targetProps = typeof(TTarget).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                                             .Where(p => p.CanWrite)
+                                             .ToDictionary(p => p.Name, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var srcProp in sourceProps)
+            {
+                if (targetProps.TryGetValue(srcProp.Name, out var targetProp))
+                {
+                    if (targetProp.PropertyType.IsAssignableFrom(srcProp.PropertyType))
+                    {
+                        targetProp.SetValue(target, srcProp.GetValue(source));
+                    }
+                }
+            }
+
+            return target;
+        }
+    }
     public static class DataService
     {
         public static Parcel CurrentParcel { get; set; } = new Parcel();
@@ -140,6 +168,30 @@ namespace MOBWEB_TEST.Services
                 }
             }
         }
-       
+
+        public static void markTreeAsOut(Tree treeToMarkOut)
+        {
+            if (CurrentPlot == null || treeToMarkOut == null) return;
+            CurrentPlot.TreeList.Remove(treeToMarkOut);
+            var outRecord = treeToMarkOut.CopyMatchingProperties<outtree>();
+            var sorted= CurrentPlot.outList.OrderBy(t => t.Id).ToList();
+            foreach ( var item in sorted)
+            {
+                CurrentPlot.outList.Add(outRecord);
+            }
+        }
+        public static void markOutAsIn(outtree treeToMarkIn)
+        {
+            if (CurrentPlot == null || treeToMarkIn == null) return;
+            CurrentPlot.outList.Remove(treeToMarkIn);
+            var inRecord = treeToMarkIn.CopyMatchingProperties<Tree>();
+            var sorted = CurrentPlot.TreeList.OrderBy(t => t.Id).ToList();
+            CurrentPlot.TreeList.Clear();
+            foreach (var tree in sorted)
+            {
+                CurrentPlot.TreeList.Add(tree);
+            }
+        }
+
     }
 }

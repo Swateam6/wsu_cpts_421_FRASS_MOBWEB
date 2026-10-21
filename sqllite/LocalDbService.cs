@@ -443,10 +443,11 @@ namespace MOBWEB_TEST.sqllite
                             {
                                 var treeRow = new outtree_data
                                 {
-                                    Id = outTree.Id,
+                                    Id = 0,
                                     plot_id = outTree.plotID, // Passes -1 through to the SQLite table
                                     speices = outTree.Species,
                                     dbh = (float)outTree.Dbh,
+                                    rotationNumber=outTree.Id,
                                 };
                                 tran.Insert(treeRow);
 
@@ -459,10 +460,11 @@ namespace MOBWEB_TEST.sqllite
                                 {
                                     var treeRow = new tree_data
                                     {
-                                        Id=tree.Id,
+                                        Id = 0,
                                         parentPlotId = tree.plotID, // Passes -1 through to the SQLite table
                                         Species = tree.Species,
                                         DiameterBreastHeight = (float)tree.Dbh,
+                                        rotationNumber= tree.Id,
                                         Height = tree.Height,
                                     };
                                     tran.Insert(treeRow);

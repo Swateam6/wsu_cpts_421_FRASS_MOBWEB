@@ -9,8 +9,12 @@ namespace MOBWEB_TEST.sqllite
         public int plot_id { get; set; }
 
 
-        [Column("id"), PrimaryKey]
+        [Column("id"), PrimaryKey, AutoIncrement]
         public int Id { get; set; }
+
+        [Column("plot_tree_num")]
+        public int rotationNumber { get; set; }
+
 
         [Column("speices")]
         public string speices { get; set; }

@@ -9,11 +9,19 @@ public partial class TreeEntryPage : ContentPage
     {
         InitializeComponent();
     }
-    private int GetNextPlotTreeNumber()
+    public static int GetNextPlotTreeNumber()
     {
-        int inCount = DataService.CurrentPlot?.TreeList?.Count ?? 0;
-        int outCount = DataService.CurrentPlot?.outList?.Count ?? 0;
-        return inCount + outCount + 1;
+        if (DataService.CurrentPlot == null) return 1;
+
+        int maxIn = DataService.CurrentPlot.TreeList?.Any() == true
+            ? DataService.CurrentPlot.TreeList.Max(t => t.Id)
+            : 0;
+
+        int maxOut = DataService.CurrentPlot.outList?.Any() == true
+            ? DataService.CurrentPlot.outList.Max(o => o.Id)
+            : 0;
+
+        return Math.Max(maxIn, maxOut) + 1;
     }
 
     private async void OnSaveTreeData(object sender, EventArgs e)
