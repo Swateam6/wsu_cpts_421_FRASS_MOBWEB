@@ -2,11 +2,78 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.ChangeInOutTree"
-             Title="ChangeInOutTree">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="Change Tree Boundary Status"
+             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="16" Padding="20">
+
+            <Label Text="FRASS - Convert OUT / IN Trees" 
+                   FontSize="24" 
+                   FontFamily="OpenSansRegular" 
+                   TextColor="{StaticResource Primary}" 
+                   FontAttributes="Bold" 
+                   HorizontalOptions="Center" 
+                   Margin="0,0,0,10"/>
+
+            <!-- Combined Tree Picker -->
+            <Label Text="Select Tree from Plot:" 
+                   FontAttributes="Bold" />
+            <Picker x:Name="TreePicker"
+                    Title="Select a tree to review"
+                    SelectedIndexChanged="OnTreeSelected" />
+
+            <!-- Selected Tree Status Display -->
+            <Border StrokeThickness="1"
+                    Stroke="{StaticResource Primary}"
+                    Padding="14"
+                    Margin="0,6,0,6">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="8">
+                    <Label x:Name="SelectedTreeHeaderLabel"
+                           Text="No tree selected"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}" />
+
+                    <Label x:Name="BoundaryStatusLabel"
+                           Text="Boundary Status: --"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" />
+
+                    <Label x:Name="TreeDetailsLabel"
+                           Text="Species: -- | DBH: --"
+                           FontSize="14"
+                           TextColor="Gray" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Conversion Action Button -->
+            <Button x:Name="ConvertBoundaryButton"
+                    Text="Convert OUT Tree to IN Tree"
+                    Clicked="OnConvertBoundaryClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    FontFamily="OpenSansRegular"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    IsEnabled="False"/>
+
+            <!-- Navigation to Enter Converted Measurements -->
+            <Button x:Name="GoToMeasurementsButton"
+                    Text="Proceed to Former OUT Measurements"
+                    Clicked="OnGoToMeasurementsClicked"
+                    BackgroundColor="DarkSlateGray"
+                    TextColor="White"
+                    FontFamily="OpenSansRegular"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="8"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

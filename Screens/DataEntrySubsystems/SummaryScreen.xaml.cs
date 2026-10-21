@@ -47,6 +47,11 @@ public partial class SummaryScreen : ContentPage
         RefreshAuditView();
     }
 
+    private async void OnChangeBoundaryClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("ChangeInOutTree");
+    }
+
     private async void RefreshAuditView()
     {
         _treeItems.Clear();

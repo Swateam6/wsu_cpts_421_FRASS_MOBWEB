@@ -110,9 +110,31 @@ namespace MOBWEB_TEST.Services
 
         public static void SelectTreeByCompletionIndex(int index)
         {
-            if (CurrentPlot.TreeList != null && index >= 0 && index < CurrentPlot.TreeList.Count && CurrentTree.IsComplete==false)
+            if (CurrentPlot?.TreeList != null && index >= 0 && index < CurrentPlot.TreeList.Count)
             {
-                CurrentTree = CurrentPlot.TreeList[index];
+                var targetTree = CurrentPlot.TreeList[index];
+
+                // Ensure we switch to a tree that still needs measurements completed
+                if (!targetTree.IsComplete)
+                {
+                    CurrentTree = targetTree;
+                }
+            }
+        }
+
+        public static void SelectTreeByFormerOutIndex(int pickerIndex)
+        {
+            if (CurrentPlot?.TreeList == null) return;
+
+            // Filter to the list shown in the picker
+            var formerOutTrees = CurrentPlot.TreeList
+                .Where(t => t.IsFormerOutTree && !t.IsComplete)
+                .ToList();
+
+            // Safely index into the filtered former out trees
+            if (pickerIndex >= 0 && pickerIndex < formerOutTrees.Count)
+            {
+                CurrentTree = formerOutTrees[pickerIndex];
             }
         }
 
@@ -181,28 +203,54 @@ namespace MOBWEB_TEST.Services
             }
         }
 
-        public static void markTreeAsOut(Tree treeToMarkOut)
+        public static void MarkTreeAsOut(Tree treeToMarkOut)
         {
-            if (CurrentPlot == null || treeToMarkOut == null) return;
+            if (CurrentPlot?.TreeList == null || CurrentPlot?.outList == null || treeToMarkOut == null) return;
+
+            // 1. Remove from active IN list
             CurrentPlot.TreeList.Remove(treeToMarkOut);
+
+            // 2. Map properties to outtree model
             var outRecord = treeToMarkOut.CopyMatchingProperties<outtree>();
-            var sorted= CurrentPlot.outList.OrderBy(t => t.Id).ToList();
-            foreach ( var item in sorted)
+
+            // Reset or decouple the primary key so SQLite auto-increments cleanly in outtree_data
+            outRecord.Id = 0;
+
+            // 3. Add directly to outList and maintain sort order
+            CurrentPlot.outList.Add(outRecord);
+            var sortedOut = CurrentPlot.outList.OrderBy(t => t.Id).ToList();
+            CurrentPlot.outList.Clear();
+            foreach (var item in sortedOut)
             {
-                CurrentPlot.outList.Add(outRecord);
+                CurrentPlot.outList.Add(item);
             }
         }
-        public static void markOutAsIn(outtree treeToMarkIn)
+
+        public static void MarkOutAsIn(outtree treeToMarkIn)
         {
-            if (CurrentPlot == null || treeToMarkIn == null) return;
+            if (CurrentPlot?.TreeList == null || CurrentPlot?.outList == null || treeToMarkIn == null) return;
+
+            // 1. Remove from OUT list
             CurrentPlot.outList.Remove(treeToMarkIn);
+
+            // 2. Map properties to Tree model
             var inRecord = treeToMarkIn.CopyMatchingProperties<Tree>();
-            var sorted = CurrentPlot.TreeList.OrderBy(t => t.Id).ToList();
-            CurrentPlot.TreeList.Clear();
-            foreach (var tree in sorted)
-            {
-                CurrentPlot.TreeList.Add(tree);
-            }
+            inRecord.Id = 0; // Let SQLite assign a fresh primary key in tree_data
+            inRecord.IsComplete = false; // Mark incomplete so measurements are required
+            inRecord.IsFormerOutTree = true; // Enables filtering for FormerOutTree screens
+
+            // 3. Assign next sequential rotation / tree number for the plot
+            int nextRotation = CurrentPlot.TreeList.Count > 0
+                ? CurrentPlot.TreeList.Max(t => t.RotationNumber) + 1
+                : 1;
+            inRecord.RotationNumber = nextRotation;
+
+            // 4. Append to IN list (remains sorted since nextRotation is strictly the highest)
+            CurrentPlot.TreeList.Add(inRecord);
+
+            // 5. Select the newly added tree directly (it is guaranteed to be at the end)
+            int targetIndex = CurrentPlot.TreeList.Count - 1;
+            SelectTreeByCompletionIndex(targetIndex);
         }
 
     }
