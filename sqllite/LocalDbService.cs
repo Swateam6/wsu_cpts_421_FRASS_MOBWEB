@@ -13,17 +13,19 @@ namespace MOBWEB_TEST.sqllite
         // Mobile-safe file extension
         private const string DB_NAME = "mobweb.sql";
         private readonly SQLiteAsyncConnection _connection;
+        private bool _isInitialized = false;
 
         public LocalDbService()
         {
-            // Guaranteed read/write directory for Android/iOS
             string dbPath = Path.Combine(FileSystem.AppDataDirectory, DB_NAME);
             _connection = new SQLiteAsyncConnection(dbPath);
         }
 
-        // Safe initialization method to call when the app starts
         public async Task InitAsync()
         {
+            if (_isInitialized) return;
+
+            // Creates all 7 tables if they do not already exist
             await _connection.CreateTableAsync<defect_data>();
             await _connection.CreateTableAsync<tree_data>();
             await _connection.CreateTableAsync<plot_data>();
@@ -32,18 +34,27 @@ namespace MOBWEB_TEST.sqllite
             await _connection.CreateTableAsync<user_data>();
             await _connection.CreateTableAsync<outtree_data>();
 
-
+            _isInitialized = true;
         }
         public async Task ResetIncrements()
         {
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='defect_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='tree_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='plot_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='stand_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='outtree_data'");
+            // Check if the SQLite auto-increment table actually exists yet
+            var sequenceTableExists = await _connection.ExecuteScalarAsync<int>(
+                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'");
+
+            if (sequenceTableExists > 0)
+            {
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='defect_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='tree_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='plot_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='stand_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='outtree_data'");
+            }
         }
+
+        
         public string GetCurrentDatabasePath()
         {
             return Path.Combine(FileSystem.AppDataDirectory, DB_NAME);
@@ -376,6 +387,8 @@ namespace MOBWEB_TEST.sqllite
         public async Task<bool> SaveStandBatchAsync(Stand stand)
         {
             if (stand == null) return false;
+
+            await InitAsync();
 
             try
             {

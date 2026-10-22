@@ -281,7 +281,9 @@ public partial class DatabaseTestScreen : ContentPage
 
     private async Task ClearAllTables()
     {
-        // delete from top down (Children first, then parents)
+        // delete from top down (Children first, then parents
+        // 
+        await _db.InitAsync();
 
         var allDefects = await _db.GetAllDefectDataAsync();
         foreach (var d in allDefects) await _db.DeleteDefectDataAsync(d);

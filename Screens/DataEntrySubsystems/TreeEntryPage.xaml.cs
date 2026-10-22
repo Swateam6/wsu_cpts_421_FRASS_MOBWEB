@@ -115,51 +115,13 @@ public partial class TreeEntryPage : ContentPage
 
     private async void OnHeightClicked(object sender, EventArgs e)
     {
-        string species = SpeciesEntry.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(species))
-        {
-            await DisplayAlert("Missing Species", "Please enter species before shooting height.", "OK");
-            SpeciesEntry.Focus();
-            return;
-        }
-
-        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
-        {
-            await DisplayAlert("Invalid DBH", "Please enter a valid DBH before shooting height.", "OK");
-            DbhEntry.Focus();
-            return;
-        }
-
-        // Store draft data into CurrentTree and assign its sweep rotation ID
-        if (DataService.CurrentTree == null)
-        {
-            DataService.StartNewTree();
-        }
-
-        DataService.CurrentTree.Id = DataService.GetNextRotationNumber();
-        DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
-        DataService.CurrentTree.Species = species;
-        DataService.CurrentTree.Dbh = dbh;
-        
-
         // Navigate to height calculation screen
         await Shell.Current.GoToAsync("TreeHeightEntryPage");
     }
 
     private async void OnNotSureClicked(object sender, EventArgs e)
     {
-        // Cache draft values into CurrentTree so TreeOutCheck can pull them
-        if (DataService.CurrentTree == null)
-        {
-            DataService.StartNewTree();
-        }
-
-        DataService.CurrentTree.Species = SpeciesEntry.Text?.Trim() ?? string.Empty;
-        if (double.TryParse(DbhEntry.Text, out double dbh))
-        {
-            DataService.CurrentTree.Dbh = dbh;
-        }
-
+        //
         await Shell.Current.GoToAsync("TreeOutCheck");
     }
 }
