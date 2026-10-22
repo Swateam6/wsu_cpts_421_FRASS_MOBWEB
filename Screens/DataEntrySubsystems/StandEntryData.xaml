@@ -58,7 +58,7 @@
             <Button Text="Start Cruising" 
                     Clicked="OnStartPlottingClicked" 
                     Margin="0,20,0,0"
-                    BackgroundColor="{StaticResource Primary}"
+                    BackgroundColor="Green"
                     TextColor="White"
                     FontFamily="OpenSansRegular"
                     FontSize="18"
