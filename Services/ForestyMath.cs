@@ -37,30 +37,6 @@ namespace MOBWEB_TEST.Services
             return maxSlopeDistance;
         }
 
-        public static double GetMaxObservedPlotDistance(
-        Models.Plot plot,
-         double plotParameter,
-          bool isFixedRadius,
-         double slope)
-        {
-            if (plot == null) return 0.0;
-
-            // 1. Fixed plot: DBH doesn't matter, return fixed cutoff directly
-            if (isFixedRadius)
-            {
-                return IsTreeIn(dbh: 0, plotParameter, isFixedRadius: true, slope);
-            }
-
-            // 2. Variable plot: find the largest DBH on this plot across IN and OUT
-            double maxInDbh = plot.TreeList?.Any() == true ? plot.TreeList.Max(t => t.Dbh) : 0;
-            double maxOutDbh = plot.outList?.Any() == true ? plot.outList.Max(o => o.Dbh) : 0;
-            double maxDbh = Math.Max(maxInDbh, maxOutDbh);
-
-            if (maxDbh <= 0) return 0.0;
-
-            // Pass the largest stem DBH to get the outermost perimeter checked
-            return IsTreeIn(maxDbh, plotParameter, isFixedRadius: false, slope);
-        }
     }
     
 }
