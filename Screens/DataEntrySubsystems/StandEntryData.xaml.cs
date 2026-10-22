@@ -1,4 +1,4 @@
-namespace MOBWEB_TEST.Screens.DataEntrySubsystems;
+﻿namespace MOBWEB_TEST.Screens.DataEntrySubsystems;
 
 using MOBWEB_TEST.Models;
 using MOBWEB_TEST.Services;
@@ -46,7 +46,6 @@ public partial class StandEntryData : ContentPage
             await DisplayAlert("Notice", "No stands found in database. Please run the seeder.", "OK");
         }
     }
-
     private void OnStandPickerSelectedIndexChanged(object sender, EventArgs e)
     {
         if (StandPicker.SelectedIndex < 0 || StandPicker.SelectedIndex >= _availableStands.Count)
@@ -61,6 +60,10 @@ public partial class StandEntryData : ContentPage
         }
 
         DataService.CurrentStand.StandId = selectedDbStand.Id;
+        DataService.CurrentStand.Acres = selectedDbStand.Acres;
+
+        // Populate the entry box directly with the database acreage
+        AcresEntry.Text = selectedDbStand.Acres.ToString("F2");
 
         // Ensure PlotList is initialized and ready
         if (DataService.CurrentStand.PlotList == null)
@@ -71,15 +74,9 @@ public partial class StandEntryData : ContentPage
 
     private void OnPlotTypeSelectedIndexChanged(object sender, EventArgs e)
     {
-        if (PlotTypePicker.SelectedIndex == 0) // Variable Radius (Prism)
+        // If you only support Fixed Radius now, FixedSection is always active
+        if (FixedSection != null)
         {
-            VariableSection.IsVisible = true;
-            FixedSection.IsVisible = false;
-            
-        }
-        else if (PlotTypePicker.SelectedIndex == 1) // Fixed Radius
-        {
-            VariableSection.IsVisible = false;
             FixedSection.IsVisible = true;
         }
     }
@@ -92,37 +89,40 @@ public partial class StandEntryData : ContentPage
             return;
         }
 
-        // 1. Parse Acres
-        if (double.TryParse(AcresEntry.Text, out double acres))
+        // 1. Validate & Parse Stand Acreage
+        if (double.TryParse(AcresEntry.Text?.Trim(), out double acres) && acres > 0)
         {
             DataService.CurrentStand.Acres = acres;
         }
-
-        // 2. Set cruising method
-        if (PlotTypePicker.SelectedIndex == 0) // Variable Radius (Prism)
+        else
         {
-            DataService.CurrentStand.IsFixedPlot = false;
-
-            if (BafPicker.SelectedIndex != -1 && double.TryParse(BafPicker.SelectedItem.ToString(), out double selectedBaf))
-            {
-                if (DataService.CurrentPlot == null)
-                {
-                    DataService.CurrentPlot = new Plot();
-                }
-                DataService.CurrentStand.plotSize = selectedBaf;
-            }
-        }
-        else if (PlotTypePicker.SelectedIndex == 1) // Fixed Radius
-        {
-            DataService.CurrentStand.IsFixedPlot = true;
-
-            if (double.TryParse(RadiusEntry.Text, out double parsedRadius))
-            {
-                parsedRadius = Math.Sqrt((parsedRadius*43560)/(Math.PI));
-            }
+            await DisplayAlert("Invalid Acres", "Please enter or select a valid stand acreage.", "OK");
+            AcresEntry.Focus();
+            return;
         }
 
-        // 3. Navigate to plot setup
+        // 2. Validate & Calculate Fixed Radius Plot Size
+        DataService.CurrentStand.IsFixedPlot = true;
+
+        if (!double.TryParse(RadiusEntry.Text?.Trim(), out double parsedAcreFraction) || parsedAcreFraction <= 0)
+        {
+            DataService.CurrentStand.plotSize = parsedAcreFraction;
+            await DisplayAlert("Missing Plot Size", "Please enter a valid plot size in acres (e.g., 0.10 for 1/10th acre).", "OK");
+            RadiusEntry.Focus();
+            return;
+        }
+
+        // Calculate circular plot radius in feet: r = sqrt((AcreFraction * 43,560) / π)
+        // Example: 0.10 acres -> ~37.24 ft
+
+        if (DataService.CurrentPlot == null)
+        {
+            DataService.CurrentPlot = new Plot();
+        }
+
+       
+
+        // 3. Navigate forward to plot coordinate selection
         await Shell.Current.GoToAsync("PlotCoordinateSet");
     }
 }

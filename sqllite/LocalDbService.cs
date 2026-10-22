@@ -122,6 +122,16 @@ namespace MOBWEB_TEST.sqllite
         }
 
         /// STAND FUNCTIONS -----------------------------------
+        public async Task<float> GetStandSizeByIdAsync(int standId)
+        {
+            await InitAsync();
+
+            var standRecord = await _connection.Table<stand_data>()
+                                               .Where(s => s.Id == standId)
+                                               .FirstOrDefaultAsync();
+
+            return standRecord?.Acres ?? 0f;
+        }
         public async Task<List<stand_data>> GetAllStandDataAsync()
         {
             return await _connection.Table<stand_data>().ToListAsync();
@@ -454,13 +464,14 @@ namespace MOBWEB_TEST.sqllite
                             }
                             foreach (var outTree in plot.outList)
                             {
+                                int rot = outTree.RotationNumber > 0 ? outTree.RotationNumber : outTree.Id;
                                 var treeRow = new outtree_data
                                 {
                                     Id = 0,
                                     plot_id = plotId, // Passes -1 through to the SQLite table
                                     speices = outTree.Species,
                                     dbh = (float)outTree.Dbh,
-                                    rotationNumber=outTree.Id,
+                                    rotationNumber=rot,
                                 };
                                 tran.Insert(treeRow);
 
@@ -471,13 +482,14 @@ namespace MOBWEB_TEST.sqllite
                             {
                                 foreach (var tree in plot.TreeList)
                                 {
+                                    int rot = tree.RotationNumber > 0 ? tree.RotationNumber : tree.Id;
                                     var treeRow = new tree_data
                                     {
                                         Id = 0,
                                         parentPlotId =plotId, // Passes -1 through to the SQLite table
                                         Species = tree.Species,
                                         DiameterBreastHeight = (float)tree.Dbh,
-                                        rotationNumber= tree.Id,
+                                        rotationNumber= rot,
                                         Height = tree.Height,
                                     };
                                     tran.Insert(treeRow);

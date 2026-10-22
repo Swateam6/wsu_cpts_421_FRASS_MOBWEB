@@ -226,39 +226,49 @@ namespace MOBWEB_TEST.Services
             }
         }
 
+        public static int GetNextRotationNumber()
+        {
+            if (CurrentPlot == null) return 1;
+
+            int maxIn = (CurrentPlot.TreeList != null && CurrentPlot.TreeList.Count > 0)
+                ? CurrentPlot.TreeList.Max(t => t.RotationNumber)
+                : 0;
+
+            int maxOut = (CurrentPlot.outList != null && CurrentPlot.outList.Count > 0)
+                ? CurrentPlot.outList.Max(o => o.RotationNumber)
+                : 0;
+
+            // Next chronological sweep position across all stems in the current plot
+            return Math.Max(maxIn, maxOut) + 1;
+        }
+
         public static void MarkOutAsIn(outtree treeToMarkIn)
         {
             if (CurrentPlot?.TreeList == null || CurrentPlot?.outList == null || treeToMarkIn == null) return;
 
-            // 1. Remove from OUT list
+            // 1. Capture the original sweep rotation number before removal
+            int originalRotation = treeToMarkIn.RotationNumber > 0
+                ? treeToMarkIn.RotationNumber
+                : treeToMarkIn.Id;
+
+            // 2. Remove from OUT list
             CurrentPlot.outList.Remove(treeToMarkIn);
 
-            // 2. Map properties to Tree model
+            // 3. Map properties to Tree model
             var inRecord = treeToMarkIn.CopyMatchingProperties<Tree>();
             inRecord.Id = 0; // Let SQLite assign a fresh primary key in tree_data
-            inRecord.IsComplete = false; // Mark incomplete so measurements are required
+            inRecord.IsComplete = false; // Mark incomplete so height/measurements are required
             inRecord.IsFormerOutTree = true; // Enables filtering for FormerOutTree screens
 
-            // 3. Assign next sequential rotation / tree number for the plot
-            int nextRotation = CurrentPlot.TreeList.Count > 0
-                ? CurrentPlot.TreeList.Max(t => t.RotationNumber) + 1
-                : 1;
-            inRecord.RotationNumber = nextRotation;
+            // 4. Retain its true position in the 360° sweep
+            inRecord.RotationNumber = originalRotation;
 
-            // 4. Append to IN list (remains sorted since nextRotation is strictly the highest)
+            // 5. Append to IN list
             CurrentPlot.TreeList.Add(inRecord);
 
-            // 5. Select the newly added tree directly (it is guaranteed to be at the end)
-            int targetIndex = CurrentPlot.TreeList.Count - 1;
+            // 6. Select the newly added tree directly for height entry
+            int targetIndex = CurrentPlot.TreeList.IndexOf(inRecord);
             SelectTreeByCompletionIndex(targetIndex);
         }
-
-        public static int GetNextRotationNumber()
-        {
-            int maxIn = CurrentPlot?.TreeList?.Any() == true ? CurrentPlot.TreeList.Max(t => t.Id) : 0;
-            int maxOut = CurrentPlot?.outList?.Any() == true ? CurrentPlot.outList.Max(o => o.Id) : 0;
-            return Math.Max(maxIn, maxOut) + 1;
-        }
-
     }
 }

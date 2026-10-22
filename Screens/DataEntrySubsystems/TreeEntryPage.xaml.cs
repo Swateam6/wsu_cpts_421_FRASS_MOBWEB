@@ -58,6 +58,7 @@ public partial class TreeEntryPage : ContentPage
         DataService.CurrentTree.Species = species;
         DataService.CurrentTree.Dbh = dbh;
         DataService.CurrentTree.Id = assignedRotationId;
+        DataService.CurrentTree.RotationNumber = assignedRotationId;
 
         // 2. Commit into CurrentPlot.TreeList
         DataService.SaveTreeToPlot();
@@ -100,6 +101,7 @@ public partial class TreeEntryPage : ContentPage
         DataService.CurrentOut.Species = species;
         DataService.CurrentOut.Dbh = dbh;
         DataService.CurrentOut.Id = assignedRotationId;
+        DataService.CurrentOut.RotationNumber = assignedRotationId;
 
         // 2. Commit into CurrentPlot.outList
         DataService.SaveOutToPlot();
