@@ -16,7 +16,7 @@
                    HorizontalOptions="Center" 
                    Margin="0,0,0,10"/>
 
-            <!-- 1. Select Existing Stand (ItemDisplayBinding removed so strings render properly) -->
+            <!-- 1. Select Existing Stand -->
             <Label Text="Select Existing Stand:" 
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
@@ -41,7 +41,25 @@
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}"
                    ClearButtonVisibility="WhileEditing" />
 
-            <!-- 3. Fixed Radius Plot Sampling Factor -->
+            <!-- 3. Sampling Method Selector -->
+            <Label Text="Sampling Method:" 
+                   FontFamily="OpenSansRegular"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
+                   FontAttributes="Bold" />
+
+            <Picker x:Name="SamplingTypePicker"
+                    SelectedIndexChanged="OnPlotTypeSelectedIndexChanged"
+                    BackgroundColor="White"
+                    TextColor="Black">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Fixed-Radius Plot</x:String>
+                        <x:String>Variable-Radius (BAF / PPS)</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <!-- 4A. Fixed-Radius Input Section -->
             <VerticalStackLayout x:Name="FixedSection" IsVisible="True" Spacing="8">
                 <Label Text="Plot Size (Fractional Acres, e.g. 0.10 for 1/10th ac):" 
                        FontSize="16" 
@@ -53,6 +71,28 @@
                        Keyboard="Numeric" 
                        BackgroundColor="White" 
                        TextColor="Black" />
+            </VerticalStackLayout>
+
+            <!-- 4B. Variable-Radius (BAF) Input Section -->
+            <VerticalStackLayout x:Name="VariableSection" IsVisible="False" Spacing="8">
+                <Label Text="Basal Area Factor (BAF):" 
+                       FontSize="16" 
+                       FontAttributes="Bold" 
+                       TextColor="#2B5B84" />
+                <Picker x:Name="BafPicker"
+                        Title="Select BAF..."
+                        BackgroundColor="White"
+                        TextColor="Black">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>10</x:String>
+                            <x:String>20</x:String>
+                            <x:String>30</x:String>
+                            <x:String>40</x:String>
+                            <x:String>60</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
             </VerticalStackLayout>
 
             <Button Text="Start Cruising" 

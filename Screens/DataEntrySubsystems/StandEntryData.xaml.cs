@@ -20,7 +20,13 @@ public partial class StandEntryData : ContentPage
     {
         base.OnAppearing();
 
-        // 1. Fetch stands from SQLite
+        // Default to Fixed-Radius initially
+        if (SamplingTypePicker.SelectedIndex < 0)
+        {
+            SamplingTypePicker.SelectedIndex = 0;
+        }
+
+        // Fetch stands from SQLite
         var dbStands = await _database.GetAllStandDataAsync();
 
         if (dbStands != null && dbStands.Count > 0)
@@ -30,7 +36,6 @@ public partial class StandEntryData : ContentPage
                 .Select(s => $"Stand #{s.Id} - {s.HabitatType}")
                 .ToList();
 
-            // Default to the first stand or match CurrentStand if already chosen
             if (DataService.CurrentStand != null && DataService.CurrentStand.StandId > 0)
             {
                 int matchIndex = _availableStands.FindIndex(s => s.Id == DataService.CurrentStand.StandId);
@@ -46,6 +51,7 @@ public partial class StandEntryData : ContentPage
             await DisplayAlert("Notice", "No stands found in database. Please run the seeder.", "OK");
         }
     }
+
     private void OnStandPickerSelectedIndexChanged(object sender, EventArgs e)
     {
         if (StandPicker.SelectedIndex < 0 || StandPicker.SelectedIndex >= _availableStands.Count)
@@ -53,7 +59,6 @@ public partial class StandEntryData : ContentPage
 
         var selectedDbStand = _availableStands[StandPicker.SelectedIndex];
 
-        // Ensure CurrentStand points to this existing database stand
         if (DataService.CurrentStand == null)
         {
             DataService.CurrentStand = new Stand();
@@ -62,10 +67,8 @@ public partial class StandEntryData : ContentPage
         DataService.CurrentStand.StandId = selectedDbStand.Id;
         DataService.CurrentStand.Acres = selectedDbStand.Acres;
 
-        // Populate the entry box directly with the database acreage
         AcresEntry.Text = selectedDbStand.Acres.ToString("F2");
 
-        // Ensure PlotList is initialized and ready
         if (DataService.CurrentStand.PlotList == null)
         {
             DataService.CurrentStand.PlotList = new ObservableCollection<Plot>();
@@ -74,11 +77,10 @@ public partial class StandEntryData : ContentPage
 
     private void OnPlotTypeSelectedIndexChanged(object sender, EventArgs e)
     {
-        // If you only support Fixed Radius now, FixedSection is always active
-        if (FixedSection != null)
-        {
-            FixedSection.IsVisible = true;
-        }
+        bool isFixed = SamplingTypePicker.SelectedIndex == 0;
+
+        if (FixedSection != null) FixedSection.IsVisible = isFixed;
+        if (VariableSection != null) VariableSection.IsVisible = !isFixed;
     }
 
     private async void OnStartPlottingClicked(object sender, EventArgs e)
@@ -101,28 +103,44 @@ public partial class StandEntryData : ContentPage
             return;
         }
 
-        // 2. Validate & Calculate Fixed Radius Plot Size
-        DataService.CurrentStand.IsFixedPlot = true;
+        // 2. Validate Cruise Sampling Parameters
+        bool isFixed = SamplingTypePicker.SelectedIndex == 0;
+        DataService.CurrentStand.IsFixedPlot = isFixed;
 
-        if (!double.TryParse(RadiusEntry.Text?.Trim(), out double parsedAcreFraction) || parsedAcreFraction <= 0)
+        if (isFixed)
         {
-            DataService.CurrentStand.plotSize = parsedAcreFraction;
-            await DisplayAlert("Missing Plot Size", "Please enter a valid plot size in acres (e.g., 0.10 for 1/10th acre).", "OK");
-            RadiusEntry.Focus();
-            return;
+            if (double.TryParse(RadiusEntry.Text?.Trim(), out double parsedAcreFraction) && parsedAcreFraction > 0)
+            {
+                DataService.CurrentStand.plotSize = parsedAcreFraction; // e.g. 0.10
+            }
+            else
+            {
+                await DisplayAlert("Missing Plot Size", "Please enter a valid plot size in acres (e.g., 0.10 for 1/10th acre).", "OK");
+                RadiusEntry.Focus();
+                return;
+            }
+        }
+        else
+        {
+            if (BafPicker.SelectedItem != null && double.TryParse(BafPicker.SelectedItem.ToString(), out double parsedBaf) && parsedBaf > 0)
+            {
+                DataService.CurrentStand.plotSize = parsedBaf; // e.g. 20.0
+            }
+            else
+            {
+                await DisplayAlert("Missing BAF", "Please select a Basal Area Factor (BAF) for variable-radius sampling.", "OK");
+                BafPicker.Focus();
+                return;
+            }
         }
 
-        // Calculate circular plot radius in feet: r = sqrt((AcreFraction * 43,560) / π)
-        // Example: 0.10 acres -> ~37.24 ft
-
+        // 3. Initialize active Plot model
         if (DataService.CurrentPlot == null)
         {
             DataService.CurrentPlot = new Plot();
         }
 
-       
-
-        // 3. Navigate forward to plot coordinate selection
+        // 4. Navigate forward to plot coordinate selection
         await Shell.Current.GoToAsync("PlotCoordinateSet");
     }
 }
