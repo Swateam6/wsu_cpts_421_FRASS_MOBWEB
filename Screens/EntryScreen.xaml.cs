@@ -21,6 +21,8 @@ namespace MOBWEB_TEST.Screens
                 switch (result)
                 {
                     case AuthService.LoginResult.Success:
+                        // start heartbeat for presence detection on frass, then navigate to the main screen
+                        Presence.Start();
                         await Shell.Current.GoToAsync("DataOverviewScreen");
                         break;
 
