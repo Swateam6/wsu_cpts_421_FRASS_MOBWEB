@@ -15,6 +15,12 @@ namespace MOBWEB_TEST.sqllite
 
         [Indexed]
         public int parentTreeId { get; set; } // Link to the tree
+
+
+        [Indexed]
+        public int PlotId { get; set; }
+
+        public int TreeRotationNumber { get; set; }
         public string? Description { get; set; }
 
         // Raw gyro angles for the math

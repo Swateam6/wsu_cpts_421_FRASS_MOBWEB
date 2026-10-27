@@ -19,6 +19,7 @@ namespace MOBWEB_TEST.Models
         // The final result (no raw distance stored here)
         public double CalculatedHeight { get; set; }
 
+        public int RotationNumber { get; set; } = 0;
         public double topHeight { get; set; }
         public double bottomHeight { get; set; }
     }
