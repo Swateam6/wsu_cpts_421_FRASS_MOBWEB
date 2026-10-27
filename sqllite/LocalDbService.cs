@@ -501,10 +501,13 @@ namespace MOBWEB_TEST.sqllite
                                         {
                                             var defectRow = new defect_data
                                             {
+                                                PlotId=plotId,
                                                 parentTreeId = treeRow.Id,
                                                 Description = defect.Description,
                                                 bottomHeight = (float)defect.BaseAngle,
-                                                TopAngle = (float)defect.TopAngle
+                                                TopAngle = (float)defect.TopAngle,
+                                                TreeRotationNumber=rot,
+                                                
                                             };
                                             tran.Insert(defectRow);
                                         }
