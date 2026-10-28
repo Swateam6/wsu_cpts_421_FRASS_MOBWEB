@@ -56,7 +56,7 @@ public partial class HomeScreen : ContentPage
             await DisplayAlert("Error", $"Could not verify database: {ex.Message}", "OK");
         }
     }
-    }
+    
 
 	private async void OnDatabaseTestClicked(object? sender, EventArgs e)
 	{
