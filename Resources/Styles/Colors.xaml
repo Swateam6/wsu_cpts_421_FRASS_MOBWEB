@@ -6,28 +6,43 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#512BD4</Color>
-    <Color x:Key="PrimaryDark">#ac99ea</Color>
-    <Color x:Key="PrimaryDarkText">#242424</Color>
-    <Color x:Key="Secondary">#DFD8F7</Color>
-    <Color x:Key="SecondaryDarkText">#9880e5</Color>
-    <Color x:Key="Tertiary">#2B0B98</Color>
+    <!-- Primary Forestry Greens -->
+    <Color x:Key="Primary">#2D6A4F</Color>
+    <!-- Lush Evergreen / Pine -->
+    <Color x:Key="PrimaryDark">#52B788</Color>
+    <!-- Sage highlight for dark mode -->
+    <Color x:Key="PrimaryDarkText">#0D1F17</Color>
+    <!-- Deep spruce black -->
+    <Color x:Key="Secondary">#D8F3DC</Color>
+    <!-- Soft lichen mist tint -->
+    <Color x:Key="SecondaryDarkText">#74C69D</Color>
+    <!-- Bright moss for dark accents -->
+    <Color x:Key="Tertiary">#1B4332</Color>
+    <!-- Deep canopy shadow green -->
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D600AA</Color>
-    <Color x:Key="MidnightBlue">#190649</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <!-- Core Canvas & Accent Tones -->
+    <Color x:Key="White">#FAFAF9</Color>
+    <!-- Off-white birch / canvas -->
+    <Color x:Key="Black">#0D1F17</Color>
+    <!-- Deep pine forest night -->
+    <Color x:Key="Magenta">#E76F51</Color>
+    <!-- Warning / Boundary boundary amber-orange -->
+    <Color x:Key="MidnightBlue">#0D1F17</Color>
+    <!-- Replaced deep purple with midnight spruce -->
+    <Color x:Key="OffBlack">#11241C</Color>
+    <!-- Dark hemlock needle -->
 
-    <Color x:Key="Gray100">#E1E1E1</Color>
-    <Color x:Key="Gray200">#C8C8C8</Color>
-    <Color x:Key="Gray300">#ACACAC</Color>
-    <Color x:Key="Gray400">#919191</Color>
-    <Color x:Key="Gray500">#6E6E6E</Color>
-    <Color x:Key="Gray600">#404040</Color>
-    <Color x:Key="Gray900">#212121</Color>
-    <Color x:Key="Gray950">#141414</Color>
+    <!-- Forest Neutral Scale (Slightly warm, earthy stone/bark undertones) -->
+    <Color x:Key="Gray100">#EDF1EE</Color>
+    <Color x:Key="Gray200">#D9E2DC</Color>
+    <Color x:Key="Gray300">#BAC7BE</Color>
+    <Color x:Key="Gray400">#93A398</Color>
+    <Color x:Key="Gray500">#6B7A70</Color>
+    <Color x:Key="Gray600">#47544C</Color>
+    <Color x:Key="Gray900">#1E2E25</Color>
+    <Color x:Key="Gray950">#132019</Color>
 
+    <!-- Standard System Brushes -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
