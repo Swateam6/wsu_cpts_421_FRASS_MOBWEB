@@ -49,7 +49,7 @@ public partial class HomeScreen : ContentPage
             }
 
             // Database is seeded and ready — proceed to Stand Entry
-            await Shell.Current.GoToAsync("StandEntryData"); //[cite: 8]
+            await Shell.Current.GoToAsync("///StandEntryData"); //[cite: 8]
         }
         catch (Exception ex)
         {

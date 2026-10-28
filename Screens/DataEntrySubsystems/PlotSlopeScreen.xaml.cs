@@ -1,7 +1,7 @@
 using MOBWEB_TEST.Services;
 using MOBWEB_TEST.sqllite;
 
-namespace MOBWEB_TEST.Screens;
+namespace MOBWEB_TEST.Screens.DataEntrySubsystems;
 
 public partial class PlotSlopeScreen : ContentPage
 {
