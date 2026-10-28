@@ -6,10 +6,10 @@
              BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
 
     <ScrollView>
-        <VerticalStackLayout Spacing="20" Padding="20">
+        <VerticalStackLayout Spacing="16" Padding="20">
 
             <Label Text="FRASS - Log Tree" 
-                   FontSize="24" 
+                   FontSize="22" 
                    FontFamily="OpenSansRegular" 
                    TextColor="{StaticResource Primary}" 
                    FontAttributes="Bold" 
@@ -40,61 +40,70 @@
             <Button x:Name="CheckLimitingDistButton"
                     Text="Borderline Tree? (Check Limiting Distance)" 
                     Clicked="OnNotSureClicked" 
-                    BackgroundColor="Yellow" 
+                    BackgroundColor="#EAB308" 
                     TextColor="Black" 
                     FontFamily="OpenSansRegular" 
-                    FontSize="15" 
+                    FontSize="14" 
                     FontAttributes="Bold" 
                     CornerRadius="8"
                     HeightRequest="48"
                     Margin="0,5,0,0" />
 
             <Grid ColumnDefinitions="*, *" 
-      RowDefinitions="Auto, Auto" 
-      RowSpacing="12" 
-      ColumnSpacing="15" 
-      Margin="0,20,0,0">
+                  RowDefinitions="Auto, Auto, Auto" 
+                  RowSpacing="12" 
+                  ColumnSpacing="15" 
+                  Margin="0,15,0,0">
 
-                <!-- Row 0: Log Height & Add Tree -->
-                <Button x:Name="LogHeightButton"
-            Grid.Row="0"
-            Grid.Column="0"
-            Text="Log Height/ PRESS ONCE LOGGED ALL TREES" 
-            Clicked="OnHeightClicked" 
-            BackgroundColor="{StaticResource Primary}" 
-            TextColor="White" 
-            FontFamily="OpenSansRegular" 
-            FontSize="16" 
-            FontAttributes="Bold" 
-            CornerRadius="8"
-            HeightRequest="48"/>
-
-            <Button x:Name="OutTree"
-            Grid.Row="0"
-            Grid.Column="1"
-            Text="Out Tree" 
-            Clicked="OnOutTreeClicked" 
-            BackgroundColor="#FF0000"
-            TextColor="Black" 
-            FontFamily="OpenSansRegular" 
-            FontSize="16" 
-            FontAttributes="Bold" 
-            CornerRadius="8"
-            HeightRequest="48"/>
-
-                <!-- Row 1: Save Data Spanning Both Columns -->
+                <!-- Row 0: Primary Tally Actions (Save IN Tree swapped into Column 0) -->
                 <Button x:Name="SaveTreeData"
-            Grid.Row="1"
-            Grid.ColumnSpan="2"
-            Text="Save IN TREE" 
-            Clicked="OnSaveTreeData" 
-            BackgroundColor="#15803D" 
-            TextColor="White" 
-            FontFamily="OpenSansRegular" 
-            FontSize="16" 
-            FontAttributes="Bold" 
-            CornerRadius="8"
-            HeightRequest="48"/>
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Text="Save IN Tree" 
+                        Clicked="OnSaveTreeData" 
+                        BackgroundColor="#2D6A4F" 
+                        TextColor="White" 
+                        FontFamily="OpenSansRegular" 
+                        FontSize="15" 
+                        FontAttributes="Bold" 
+                        CornerRadius="8"
+                        HeightRequest="48"/>
+
+                <Button x:Name="OutTree"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Text="Save OUT Tree" 
+                        Clicked="OnOutTreeClicked" 
+                        BackgroundColor="#DC2626"
+                        TextColor="White" 
+                        FontFamily="OpenSansRegular" 
+                        FontSize="15" 
+                        FontAttributes="Bold" 
+                        CornerRadius="8"
+                        HeightRequest="48"/>
+
+                <!-- Row 1: Workflow Hint Label -->
+                <Label Grid.Row="1"
+                       Grid.ColumnSpan="2"
+                       Text="Only proceed once all plot trees have been tallied:"
+                       FontSize="12"
+                       TextColor="{AppThemeBinding Light=#6B7280, Dark={StaticResource Secondary}}"
+                       HorizontalOptions="Center"
+                       Margin="0,8,0,0"/>
+
+                <!-- Row 2: Secondary Height Transition -->
+                <Button x:Name="LogHeightButton"
+                        Grid.Row="2"
+                        Grid.ColumnSpan="2"
+                        Text="Log Tree Heights (Plot Complete)" 
+                        Clicked="OnHeightClicked" 
+                        BackgroundColor="{StaticResource Tertiary}" 
+                        TextColor="White" 
+                        FontFamily="OpenSansRegular" 
+                        FontSize="15" 
+                        FontAttributes="Bold" 
+                        CornerRadius="8"
+                        HeightRequest="48"/>
             </Grid>
 
         </VerticalStackLayout>

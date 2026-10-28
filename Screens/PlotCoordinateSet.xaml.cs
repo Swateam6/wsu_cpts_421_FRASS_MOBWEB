@@ -101,7 +101,7 @@ public partial class PlotCoordinateSet : ContentPage
         }
 
             // 4. Map SQLite columns
-            DataService.CurrentStand.StandId = selectedDbPlot.ParentStandId; 
+        DataService.CurrentStand.StandId = selectedDbPlot.ParentStandId; 
         DataService.CurrentPlot.Latitude = selectedDbPlot.Latitude; 
         DataService.CurrentPlot.Longitude = selectedDbPlot.Longitude; 
         DataService.CurrentPlot.Slope = selectedDbPlot.Slope; 
