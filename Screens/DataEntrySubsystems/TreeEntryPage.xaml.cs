@@ -28,7 +28,6 @@ public partial class TreeEntryPage : ContentPage
         }
     }
 
-    
     private async void OnSaveTreeData(object sender, EventArgs e)
     {
         if (DataService.CurrentTree == null)
@@ -117,13 +116,25 @@ public partial class TreeEntryPage : ContentPage
 
     private async void OnHeightClicked(object sender, EventArgs e)
     {
+        // Warning confirmation check
+        bool proceed = await DisplayAlert(
+            "Plot Tally Confirmation",
+            "Have you entered all the trees you wanted to for this plot?",
+            "Yes, Log Heights",
+            "No, Stay Here"
+        );
+
+        if (!proceed)
+        {
+            return; // Cruiser chose to remain on the tally page
+        }
+
         // Navigate to height calculation screen
         await Shell.Current.GoToAsync("TreeHeightEntryPage");
     }
 
     private async void OnNotSureClicked(object sender, EventArgs e)
     {
-        //
         await Shell.Current.GoToAsync("TreeOutCheck");
     }
 }
