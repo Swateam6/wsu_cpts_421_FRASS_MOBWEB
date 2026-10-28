@@ -32,8 +32,8 @@
                 HorizontalOptions="Fill"/>
             <Button
                 x:Name="DatabaseTest"
-                Text="Database Test"
-                SemanticProperties.Hint="Test database functionality"
+                Text="Cruise Data Overview"
+                SemanticProperties.Hint="View Cruise Data"
                 Clicked="OnDatabaseTestClicked"
                 HorizontalOptions="Fill"/>
         </VerticalStackLayout>

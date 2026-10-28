@@ -2,12 +2,12 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DatabaseTestScreen"
-             Title="Database Test">
+             Title="Cruise Data Overview">
         <ScrollView>
                 <VerticalStackLayout Spacing="15"
                                 Padding="20">
 
-                        <Label Text="Database Test Suite"
+                        <Label Text="Cruise Data Overview"
                                FontSize="28"
                                FontAttributes="Bold"
                                HorizontalOptions="Center"/>
@@ -15,14 +15,8 @@
                         <Button Text="Populate Database"
                                 Clicked="OnPopulateDatabaseClicked"
                                 HorizontalOptions="Fill"/>
-
                         <Button Text="Print Database Contents"
                                 Clicked="OnPrintContentsClicked"
-                                HorizontalOptions="Fill"/>
-                        <Button Text="Seed 78 Kamiak Plots"
-                                Clicked="OnSeedKamiakPlotsClicked"
-                                BackgroundColor="DarkGreen"
-                                TextColor="White"
                                 HorizontalOptions="Fill"/>
                         <Button Text="Clear Database"
                                 Clicked="OnClearDatabaseClicked"
@@ -35,7 +29,7 @@
                                         HeightRequest="350">
                                 <ScrollView>
                                         <Label x:Name="OutputLabel"
-                                               Text="Output will appear here..."
+                                               Text="Select Print Database..."
                                                FontSize="12"
                                                FontFamily="Courier"
                                                LineBreakMode="WordWrap"/>
