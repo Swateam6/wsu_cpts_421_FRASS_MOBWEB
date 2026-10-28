@@ -11,7 +11,6 @@ namespace MOBWEB_TEST
             // Register routes for all "sub-pages". 
             // Because they are registered here and NOT in the XAML, 
             // they will remain hidden from the main menu but can still be navigated to.
-            Routing.RegisterRoute("StandEntryData", typeof(Screens.DataEntrySubsystems.StandEntryData));
             Routing.RegisterRoute("PlotEntryScreen", typeof(Screens.DataEntrySubsystems.PlotEntry));
             Routing.RegisterRoute("TreeEntryPage", typeof(Screens.DataEntrySubsystems.TreeEntryPage));
             Routing.RegisterRoute("MesicSubsystemScreen", typeof(Screens.DataEntrySubsystems.MesicSubsystemScreen));
@@ -25,7 +24,6 @@ namespace MOBWEB_TEST
             Routing.RegisterRoute("TreeHeightEntryPage",typeof(Screens.DataEntrySubsystems.TreeHeightEntryPage));
             Routing.RegisterRoute("DefectScreen", typeof(Screens.DataEntrySubsystems.DefectScreen));
             Routing.RegisterRoute("SummaryScreen", typeof(Screens.DataEntrySubsystems.SummaryScreen));
-            Routing.RegisterRoute("DataEntryScreen", typeof(Screens.DataEntryScreen));
             Routing.RegisterRoute("TreeOutCheck", typeof(Screens.DataEntrySubsystems.TreeOutCheck));
             Routing.RegisterRoute("FormerOutTreeMeasurements", typeof(Screens.DataEntrySubsystems.FormerOutTreeMeasurements));
             Routing.RegisterRoute("FormerTreeOutDefects", typeof(Screens.DataEntrySubsystems.FormerOutTreeDefects));

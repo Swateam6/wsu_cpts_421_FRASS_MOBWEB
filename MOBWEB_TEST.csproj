@@ -139,9 +139,6 @@
 	  <MauiXaml Update="Screens\DatabaseTestScreen.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Screens\DataEntryScreen.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	  <MauiXaml Update="Screens\DataEntrySubsystems\ChangeInOutTree.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

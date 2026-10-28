@@ -25,7 +25,7 @@ public partial class HomeScreen : ContentPage
 
 	private async void OnDataEntryClicked(object? sender, EventArgs e)
 	{
-		await Shell.Current.GoToAsync("///DataEntryScreen");
+		await Shell.Current.GoToAsync("///StandEntryData");
     }
 
 	private async void OnDatabaseTestClicked(object? sender, EventArgs e)

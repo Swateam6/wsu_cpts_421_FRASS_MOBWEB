@@ -11,17 +11,16 @@
         Title="Home"
         ContentTemplate="{DataTemplate local:Screens.HomeScreen}"
         Route="HomeScreen" />
-    
+
     <ShellContent
      Title="Entry"
      ContentTemplate="{DataTemplate local:Screens.EntryScreen}"
      Route="EntryScreen" />
 
     <ShellContent
-        Title="Data Entry"
-        ContentTemplate="{DataTemplate local:Screens.DataEntryScreen}"
-        Route="DataEntryScreen" />
-
+        Title="StandDataEntry"
+        ContentTemplate="{DataTemplate local:Screens.DataEntrySubsystems.StandEntryData}"
+        Route="StandEntryData" />
     <ShellContent
         Title="Profile"
         ContentTemplate="{DataTemplate local:Screens.ProfileScreen}"
