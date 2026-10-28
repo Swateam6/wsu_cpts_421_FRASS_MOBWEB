@@ -71,6 +71,8 @@
                         <Label Text="Next-most-mesic species"
                                FontSize="20"
                                FontAttributes="Bold" />
+                        <Label Text="These fields will be populated by the backend."
+                               TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
                         <VerticalStackLayout Spacing="4">
                             <Label Text="Next-most-mesic tree species"
