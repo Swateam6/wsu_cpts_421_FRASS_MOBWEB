@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -8,9 +9,13 @@ namespace MOBWEB_TEST.Services
     public class AuthService
     {
         // go to website and back
+        #if DEBUG
+        const string BaseUrl = "http://localhost:62776";
+        #else
         const string BaseUrl = "https://frass.forest-econometrics.com";
+        #endif
         const string CallbackUrl = "frassapp://callback";
-
+        const string ApiPath = "/FlexCruiser";
         static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
         public enum LoginResult { Success, Cancelled, Failed, NetworkError }
@@ -54,7 +59,7 @@ namespace MOBWEB_TEST.Services
             // check and save only if valid then return success
             try
             {
-                var response = await Http.PostAsync($"{BaseUrl}/MobileToken.ashx",
+                var response = await Http.PostAsync($"{BaseUrl}{ApiPath}/MobileToken.ashx",
                     new FormUrlEncodedContent(new Dictionary<string, string>
                     {
                         ["grant_type"] = "authorization_code",
@@ -80,6 +85,70 @@ namespace MOBWEB_TEST.Services
             {
                 return LoginResult.NetworkError;
             }
+        }
+
+        public static async Task<bool> SendHeartbeatAsync()
+        {
+            try
+            {
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    var token = await GetAccessTokenAsync();
+                    if (string.IsNullOrEmpty(token)) return false;
+
+                    var req = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}{ApiPath}/MobileHeartbeat.ashx");
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    req.Headers.Add("X-Device-Model", $"{DeviceInfo.Current.Manufacturer} {DeviceInfo.Current.Model}");
+
+                    var resp = await Http.SendAsync(req);
+                    if (resp.IsSuccessStatusCode) return true;
+
+                    // 401 = access token expired: refresh once and retry
+                    if ((int)resp.StatusCode != 401 || !await RefreshAsync()) return false;
+                }
+            }
+            catch (HttpRequestException) { }
+            catch (TaskCanceledException) { }
+            return false;
+        }
+
+        static async Task<bool> RefreshAsync()
+        {
+            var refresh = await SecureStorage.Default.GetAsync("refresh_token");
+            if (string.IsNullOrEmpty(refresh)) return false;
+
+            var resp = await Http.PostAsync($"{BaseUrl}{ApiPath}/MobileToken.ashx",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["grant_type"] = "refresh_token",
+                    ["refresh_token"] = refresh
+                }));
+            if (!resp.IsSuccessStatusCode) return false;
+
+            var t = await resp.Content.ReadFromJsonAsync<TokenResponse>();
+            if (t?.AccessToken == null) return false;
+
+            await SecureStorage.Default.SetAsync("access_token", t.AccessToken);
+            await SecureStorage.Default.SetAsync("access_expires_utc",
+                DateTime.UtcNow.AddSeconds(t.ExpiresIn).ToString("O"));
+            return true;
+        }
+
+        // Tells the server to revoke this session (so the web indicator goes grey), then clears local storage
+        public static async Task LogoutAsync()
+        {
+            try
+            {
+                var token = await GetAccessTokenAsync();
+                if (!string.IsNullOrEmpty(token))
+                {
+                    var req = new HttpRequestMessage(HttpMethod.Delete, $"{BaseUrl}{ApiPath}/MobileHeartbeat.ashx");
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    await Http.SendAsync(req);
+                }
+            }
+            catch { /* best effort */ }
+            Logout();
         }
 
         static async Task SaveSessionAsync(TokenResponse t)

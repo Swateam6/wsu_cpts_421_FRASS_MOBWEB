@@ -1,4 +1,6 @@
-﻿namespace MOBWEB_TEST
+﻿using MOBWEB_TEST.Services;
+
+namespace MOBWEB_TEST
 {
     public partial class App : Application
     {
@@ -9,7 +11,11 @@
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            var window = new Window(new AppShell());
+            window.Created += async (s, e) => { if (await AuthService.IsLoggedInAsync()) Presence.Start(); };
+            window.Resumed += async (s, e) => { if (await AuthService.IsLoggedInAsync()) Presence.Start(); };
+            window.Stopped += (s, e) => Presence.Stop();
+            return window;
         }
     }
 }
