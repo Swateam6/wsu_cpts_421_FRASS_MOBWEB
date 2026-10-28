@@ -31,7 +31,11 @@
         Title="Database"
         ContentTemplate="{DataTemplate local:Screens.DatabaseTestScreen}"
         Route="DatabaseTestScreen" />
+
+    <ShellContent
+        Title="Habitat Type Summary"
+        ContentTemplate="{DataTemplate local:Screens.HabitatTypeSummaryScreen}"
+        Route="HabitatTypeSummaryScreen" />
 </Shell>
 
        
-

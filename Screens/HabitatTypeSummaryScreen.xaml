@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.HabitatTypeSummaryScreen"
+             Title="Habitat Type Summary">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0"
+                             Padding="24,24,24,12"
+                             Spacing="6">
+            <Label Text="Habitat Type Summary"
+                   FontSize="28"
+                   FontAttributes="Bold" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,12,24,24"
+                                 Spacing="16">
+                <Border Padding="16"
+                        StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Current classification"
+                               FontSize="20"
+                               FontAttributes="Bold" />
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              RowDefinitions="Auto,Auto,Auto"
+                              RowSpacing="12"
+                              ColumnSpacing="12">
+                            <Label Grid.Row="0"
+                                   Text="Most-mesic tree species"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Row="0"
+                                   Grid.Column="1"
+                                   Text="Awaiting backend data"
+                                   HorizontalTextAlignment="End"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+
+                            <Label Grid.Row="1"
+                                   Text="Most-mesic underbrush species"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Row="1"
+                                   Grid.Column="1"
+                                   Text="Awaiting backend data"
+                                   HorizontalTextAlignment="End"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+
+                            <BoxView Grid.Row="2"
+                                     Grid.ColumnSpan="2"
+                                     HeightRequest="1"
+                                     Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Preliminary habitat type"
+                                   FontAttributes="Bold" />
+                            <Border Padding="12"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
+                                    StrokeShape="RoundRectangle 8">
+                                <Label Text="Awaiting backend data"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="16"
+                        StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Next-most-mesic species"
+                               FontSize="20"
+                               FontAttributes="Bold" />
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Next-most-mesic tree species"
+                                   FontAttributes="Bold" />
+                            <Border Padding="12"
+                                    StrokeShape="RoundRectangle 8">
+                                <Label Text="Awaiting backend data"
+                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Next-most-mesic underbrush species"
+                                   FontAttributes="Bold" />
+                            <Border Padding="12"
+                                    StrokeShape="RoundRectangle 8">
+                                <Label Text="Awaiting backend data"
+                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
