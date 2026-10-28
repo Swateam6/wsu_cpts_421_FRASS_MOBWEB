@@ -23,7 +23,6 @@ namespace MOBWEB_TEST
 
             // Register Screens (CRITICAL FOR NAVIGATION)
             builder.Services.AddTransient<EntryScreen>();
-            builder.Services.AddTransient<LocationDemo>(); // Add this!
             builder.Services.AddTransient<PlotCoordinateSet>();
 #if DEBUG
             builder.Logging.AddDebug();

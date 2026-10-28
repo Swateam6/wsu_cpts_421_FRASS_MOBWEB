@@ -18,7 +18,6 @@ namespace MOBWEB_TEST
             Routing.RegisterRoute("DataDownloadScreen", typeof(Screens.DataTransferSubsystems.DataDownloadScreen));
             Routing.RegisterRoute("DataOverviewScreen", typeof(Screens.DataTransferSubsystems.DataOverviewScreen));
             Routing.RegisterRoute("PlotSlopeScreen", typeof(Screens.PlotSlopeScreen));
-            Routing.RegisterRoute("LocationDemo", typeof(Screens.LocationDemo));
             Routing.RegisterRoute("DatabaseTestScreen",typeof(Screens.DatabaseTestScreen));
             Routing.RegisterRoute("PlotCoordinateSet", typeof(Screens.PlotCoordinateSet));
             Routing.RegisterRoute("TreeHeightEntryPage",typeof(Screens.DataEntrySubsystems.TreeHeightEntryPage));

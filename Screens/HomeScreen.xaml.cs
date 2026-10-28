@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Microsoft.Maui.Controls;
 
 namespace MOBWEB_TEST.Screens;
 
@@ -18,11 +19,6 @@ public partial class HomeScreen : ContentPage
 		await Shell.Current.GoToAsync("///DataUploadScreen");
     }
 
-	private async void OnProfileClicked(object? sender, EventArgs e) 
-	{
-		await Shell.Current.GoToAsync("///ProfileScreen");
-    }
-
 	private async void OnDataEntryClicked(object? sender, EventArgs e)
 	{
 		await Shell.Current.GoToAsync("///StandEntryData");
@@ -32,8 +28,4 @@ public partial class HomeScreen : ContentPage
 	{
 		await Shell.Current.GoToAsync("///DatabaseTestScreen");
 	}
-	private async void OnGeolocationDemoClicked(object? sender, EventArgs e)
-	{
-		await Shell.Current.GoToAsync("LocationDemo");
-    }
 }

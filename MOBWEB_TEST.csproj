@@ -187,9 +187,6 @@
 	  <MauiXaml Update="Screens\HomeScreen.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Screens\LocationDemo.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	  <MauiXaml Update="Screens\PlotCoordinateSet.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
