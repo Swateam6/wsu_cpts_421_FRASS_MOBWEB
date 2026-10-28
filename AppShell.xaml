@@ -13,21 +13,17 @@
         Route="HomeScreen" />
 
     <ShellContent
-     Title="Entry"
+     Title="FRASS Data Transfer"
      ContentTemplate="{DataTemplate local:Screens.EntryScreen}"
      Route="EntryScreen" />
 
     <ShellContent
-        Title="StandDataEntry"
+        Title="Stand Selector"
         ContentTemplate="{DataTemplate local:Screens.DataEntrySubsystems.StandEntryData}"
         Route="StandEntryData" />
-    <ShellContent
-        Title="Profile"
-        ContentTemplate="{DataTemplate local:Screens.ProfileScreen}"
-        Route="ProfileScreen" />
 
     <ShellContent
-        Title="Database"
+        Title="Cruise Data Overview"
         ContentTemplate="{DataTemplate local:Screens.DatabaseTestScreen}"
         Route="DatabaseTestScreen" />
 
