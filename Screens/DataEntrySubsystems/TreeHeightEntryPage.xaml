@@ -117,7 +117,7 @@
                     FontAttributes="Bold" 
                     CornerRadius="8"/>
             <Button x:Name="DefectButton"
-         Text="Log some Defects chuvak" 
+         Text="Go to measure some defects" 
          Clicked="OnDefectClickClicked" 
          BackgroundColor="{StaticResource Primary}" 
          TextColor="White" 
