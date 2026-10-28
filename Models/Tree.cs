@@ -28,7 +28,10 @@ public class Tree
     public double LiveCrownBaseAngle { get; set; }
     public double stumpHeight;
     public string DisplaySummary => $"{Species} - {Dbh}\" DBH, {Height}' Tall";
+    public bool IsComplete = false;
+    public bool IsFormerOutTree { get; set; } = false;
 
+    public int RotationNumber { get; set; }
     public ObservableCollection<Defects> DefectList { get; set; } = new();
 
 }

@@ -29,21 +29,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("acres")]
         public float Acres { get; set; }
 
-        [Column("stand_latitude")]
-        public float Latitude { get; set; }
 
-        [Column("stand_longitude")]
-        public float Longitude { get; set; }
-
-        [Column("stand_aspect(degrees)")]
-        public float Aspect { get; set; }
-
-        [Column("stand_slope(degrees)")]
-        public float Slope { get; set; }
-
-        [Column("stand_elevation(ft)")]
-        public float Elevation { get; set; }
-
-        public bool IsFixedPlot { get; set; }
     }
 }

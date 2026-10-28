@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using MOBWEB_TEST.Services;
 
 namespace MOBWEB_TEST.sqllite
 {
@@ -12,33 +13,48 @@ namespace MOBWEB_TEST.sqllite
         // Mobile-safe file extension
         private const string DB_NAME = "mobweb.sql";
         private readonly SQLiteAsyncConnection _connection;
+        private bool _isInitialized = false;
 
         public LocalDbService()
         {
-            // Guaranteed read/write directory for Android/iOS
             string dbPath = Path.Combine(FileSystem.AppDataDirectory, DB_NAME);
             _connection = new SQLiteAsyncConnection(dbPath);
         }
 
-        // Safe initialization method to call when the app starts
         public async Task InitAsync()
         {
+            if (_isInitialized) return;
+
+            // Creates all 7 tables if they do not already exist
             await _connection.CreateTableAsync<defect_data>();
             await _connection.CreateTableAsync<tree_data>();
             await _connection.CreateTableAsync<plot_data>();
             await _connection.CreateTableAsync<stand_data>();
             await _connection.CreateTableAsync<parcel_data>();
             await _connection.CreateTableAsync<user_data>();
+            await _connection.CreateTableAsync<outtree_data>();
+
+            _isInitialized = true;
         }
         public async Task ResetIncrements()
         {
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='defect_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='tree_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='plot_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='stand_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
-            await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
+            // Check if the SQLite auto-increment table actually exists yet
+            var sequenceTableExists = await _connection.ExecuteScalarAsync<int>(
+                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'");
+
+            if (sequenceTableExists > 0)
+            {
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='defect_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='tree_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='plot_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='stand_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='outtree_data'");
+            }
         }
+
+        
         public string GetCurrentDatabasePath()
         {
             return Path.Combine(FileSystem.AppDataDirectory, DB_NAME);
@@ -106,6 +122,16 @@ namespace MOBWEB_TEST.sqllite
         }
 
         /// STAND FUNCTIONS -----------------------------------
+        public async Task<float> GetStandSizeByIdAsync(int standId)
+        {
+            await InitAsync();
+
+            var standRecord = await _connection.Table<stand_data>()
+                                               .Where(s => s.Id == standId)
+                                               .FirstOrDefaultAsync();
+
+            return standRecord?.Acres ?? 0f;
+        }
         public async Task<List<stand_data>> GetAllStandDataAsync()
         {
             return await _connection.Table<stand_data>().ToListAsync();
@@ -234,6 +260,29 @@ namespace MOBWEB_TEST.sqllite
             await _connection.DeleteAsync(data);
         }
 
+        /// OUT TREE FUNCTIONS (PLOT LEVEL AUDIT DATA) -------------------------
+        public async Task<List<outtree_data>> GetAllOutTreeDataAsync()
+        {
+            return await _connection.Table<outtree_data>().ToListAsync();
+        }
+
+        public async Task<List<outtree_data>> GetOutTreesForPlotAsync(int plotID)
+        {
+            return await _connection.Table<outtree_data>()
+                                    .Where(t => t.plot_id == plotID)
+                                    .ToListAsync();
+        }
+
+        public async Task<int> AddOutTreeDataAsync(outtree_data data)
+        {
+            await _connection.InsertAsync(data);
+            return data.Id;
+        }
+        public async Task DeleteOutDataAsync(outtree_data data)
+        {
+            await _connection.DeleteAsync(data);
+        }
+
 
         /// DEMO SEEDER (Kamiak Butte) -----------------------------------
         public async Task SeedKamiakStand()
@@ -349,6 +398,8 @@ namespace MOBWEB_TEST.sqllite
         {
             if (stand == null) return false;
 
+            await InitAsync();
+
             try
             {
                 await _connection.RunInTransactionAsync(tran =>
@@ -377,9 +428,10 @@ namespace MOBWEB_TEST.sqllite
                         standId = standRow.Id;
                     }
 
-                    // 2. Iterate directly over the stand's ObservableCollection<Plot>
+                    // 2. Iterate directly over the stand's ObservableCollection<OutTree>
                     if (stand.PlotList != null)
                     {
+                        
                         foreach (var plot in stand.PlotList)
                         {
                             int plotId = plot.PlotNumber;
@@ -410,18 +462,35 @@ namespace MOBWEB_TEST.sqllite
                                 tran.Insert(plotRow);
                                 plotId = plotRow.Id;
                             }
+                            foreach (var outTree in plot.outList)
+                            {
+                                int rot = outTree.RotationNumber > 0 ? outTree.RotationNumber : outTree.Id;
+                                var treeRow = new outtree_data
+                                {
+                                    Id = 0,
+                                    plot_id = plotId, // Passes -1 through to the SQLite table
+                                    speices = outTree.Species,
+                                    dbh = (float)outTree.Dbh,
+                                    rotationNumber=rot,
+                                };
+                                tran.Insert(treeRow);
+
+                            }
 
                             // 3. Save trees to THIS specific plot ID
                             if (plot.TreeList != null)
                             {
                                 foreach (var tree in plot.TreeList)
                                 {
+                                    int rot = tree.RotationNumber > 0 ? tree.RotationNumber : tree.Id;
                                     var treeRow = new tree_data
                                     {
-                                        parentPlotId = plotId,
+                                        Id = 0,
+                                        parentPlotId =plotId, // Passes -1 through to the SQLite table
                                         Species = tree.Species,
                                         DiameterBreastHeight = (float)tree.Dbh,
-                                        Height = tree.Height
+                                        rotationNumber= rot,
+                                        Height = tree.Height,
                                     };
                                     tran.Insert(treeRow);
 
@@ -432,10 +501,13 @@ namespace MOBWEB_TEST.sqllite
                                         {
                                             var defectRow = new defect_data
                                             {
+                                                PlotId=plotId,
                                                 parentTreeId = treeRow.Id,
                                                 Description = defect.Description,
                                                 bottomHeight = (float)defect.BaseAngle,
-                                                TopAngle = (float)defect.TopAngle
+                                                TopAngle = (float)defect.TopAngle,
+                                                TreeRotationNumber=rot,
+                                                
                                             };
                                             tran.Insert(defectRow);
                                         }

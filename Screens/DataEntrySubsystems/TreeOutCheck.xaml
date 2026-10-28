@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.TreeOutCheck"
+             Title="PPS Limiting Distance Check"
+             BackgroundColor="#F4F6F8">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <!-- Species Selection -->
+            <Label Text="Tree Species (e.g., DF, PP):" 
+                   FontFamily="OpenSansRegular" 
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}" 
+                   FontAttributes="Bold" />
+            <Entry x:Name="SpeciesEntry" 
+                   Placeholder="Enter Species" 
+                   FontFamily="OpenSansRegular" 
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
+                   ClearButtonVisibility="WhileEditing" />
+
+            <!-- DBH Entry -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="DBH (Inches)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
+                <Entry x:Name="DbhEntry"
+                       Keyboard="Numeric"
+                       Placeholder="e.g. 14.5"
+                       BackgroundColor="White" />
+            </VerticalStackLayout>
+
+
+            <!-- Tree Slope % Entry -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Tree Slope (Degrees)" FontAttributes="Bold" FontSize="14" TextColor="#374151" />
+                <Entry x:Name="SlopeEntry"
+                       Keyboard="Numeric"
+                       Placeholder="e.g. 25 (uses plot slope if left blank)"
+                       BackgroundColor="White" />
+            </VerticalStackLayout>
+            <!-- Calculate Button -->
+            <Button x:Name="CalculateDistanceButton"
+                    Text="Calculate Limiting Distance"
+                    BackgroundColor="#0284C7"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="48"
+                    CornerRadius="8"
+                    Margin="0,4,0,0"
+                    Clicked="OnCalculateClicked" />
+
+            <!-- Max Distance Information Card -->
+            <!-- Max Distance Information Card -->
+            <Border x:Name="MaxDistanceCard"
+        Stroke="#CBD5E1"
+        StrokeThickness="1"
+        StrokeShape="RoundRectangle 8"
+        BackgroundColor="#F8FAFC"
+        Padding="16"
+        IsVisible="False">
+                <VerticalStackLayout Spacing="6">
+                    <!-- Tree Limiting Distance -->
+                    <Label Text="This Tree's Limiting Distance:" 
+               FontSize="12" 
+               FontAttributes="Bold" 
+               TextColor="#64748B" />
+                    <Label x:Name="MaxDistanceLabel" 
+               FontSize="22" 
+               FontAttributes="Bold" 
+               TextColor="#0F172A" />
+
+                    <BoxView HeightRequest="1" Color="#E2E8F0" Margin="0,4" />
+
+                    <!-- Plot Maximum Reach -->
+                    <Label Text="Max Observed Distance for Current Plot:" 
+               FontSize="12" 
+               FontAttributes="Bold" 
+               TextColor="#64748B" />
+                    <Label x:Name="MaxPlotDistanceLabel" 
+               FontSize="18" 
+               FontAttributes="Bold" 
+               TextColor="#1E293B" />
+
+                    <Label x:Name="MeasuredDistanceComparisonLabel" 
+               FontSize="13" 
+               TextColor="#475569" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- User Decision Action Buttons -->
+            <Grid x:Name="DecisionButtonGrid"
+                  ColumnDefinitions="*, *" 
+                  ColumnSpacing="12" 
+                  Margin="0,10,0,0"
+                  IsVisible="False">
+
+                <!-- Tree IN Button (Green) -->
+                <Button x:Name="TreeInButton"
+                        Grid.Column="0"
+                        Text="Tree IN"
+                        BackgroundColor="#15803D"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        HeightRequest="52"
+                        CornerRadius="8"
+                        Clicked="OnTreeInClicked" />
+
+                <!-- Tree OUT Button (Red) -->
+                <Button x:Name="TreeOutButton"
+                        Grid.Column="1"
+                        Text="Tree OUT"
+                        BackgroundColor="#B91C1C"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        HeightRequest="52"
+                        CornerRadius="8"
+                        Clicked="OnTreeOutClicked" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

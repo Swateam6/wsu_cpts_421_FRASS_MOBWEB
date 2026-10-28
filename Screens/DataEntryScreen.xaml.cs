@@ -37,10 +37,4 @@ public partial class DataEntryScreen : ContentPage
         await Shell.Current.GoToAsync("TreeEntryPage");
     }
 
-    private async void OnGyroscopeClicked(object? sender, EventArgs e)
-    {
-        // REMOVE slashes
-        await Shell.Current.GoToAsync("GyroscopeScreen");
-    }
-
 }

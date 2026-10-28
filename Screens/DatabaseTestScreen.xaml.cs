@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Maui.Storage;
 using MOBWEB_TEST.sqllite;
 using System.Collections.Generic;
+using MOBWEB_TEST.Models;
+using MOBWEB_TEST.Services;
 using System.Linq;
 
 namespace MOBWEB_TEST.Screens;
@@ -230,6 +232,7 @@ public partial class DatabaseTestScreen : ContentPage
         var parcels = await _db.GetAllParcelDataAsync();
         var users = await _db.GetAllUserDataAsync();
         var defects = await _db.GetAllDefectDataAsync();
+        var outs = await _db.GetAllOutTreeDataAsync();
 
         var output = "═══════════════════════════════════════════\n";
         output += "DATABASE CONTENTS\n";
@@ -254,12 +257,18 @@ public partial class DatabaseTestScreen : ContentPage
         output += $"\n── tree_data ({trees.Count} records) ──\n";
         foreach (var t in trees)
             // Added formatting to print the new tree coordinates
-            output += $"  ID:{t.Id} | PlotFK:{t.parentPlotId} | Species:{t.Species} | DBH:{t.DiameterBreastHeight} | Height: {t.Height}\n";
+            output += $"   PlotID:{t.parentPlotId} | Rot#:{t.rotationNumber} | Species:{t.Species} | DBH:{t.DiameterBreastHeight} | Ht:{t.Height}\n";
 
         output += $"\n── defect_data ({defects.Count} records) ──\n";
         foreach (var d in defects)
         {
-            output += $"  ID:{d.Id} | TreeFK:{d.parentTreeId} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
+            output += $"  PlotID {d.PlotId} | Tree Rotation Number {d.TreeRotationNumber} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
+        }
+
+        output += $"\n── Out Trees: ({outs.Count} records) ──\n";
+        foreach (var o in outs)
+        {
+            output += $" PlotFK:{o.plot_id} | Rot#:{o.rotationNumber} | Species:{o.speices} | DBH:{o.dbh}\n";
         }
 
         OutputLabel.Text = output;
@@ -308,11 +317,15 @@ public partial class DatabaseTestScreen : ContentPage
 
     private async Task ClearAllTables()
     {
-        // delete from top down (Children first, then parents)
+        // delete from top down (Children first, then parents
+        // 
+        await _db.InitAsync();
 
         var allDefects = await _db.GetAllDefectDataAsync();
         foreach (var d in allDefects) await _db.DeleteDefectDataAsync(d);
 
+        var allOuts = await _db.GetAllOutTreeDataAsync();
+        foreach (var o in allOuts) await _db.DeleteOutDataAsync(o);
 
         var allTrees = await _db.GetAllTreeDataAsync();
         foreach (var t in allTrees) await _db.DeleteTreeDataAsync(t);
@@ -328,6 +341,7 @@ public partial class DatabaseTestScreen : ContentPage
 
         var allUsers = await _db.GetAllUserDataAsync();
         foreach (var u in allUsers) await _db.DeleteUserDataAsync(u);
+        
 
         await _db.ResetIncrements();
     }

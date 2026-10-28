@@ -108,6 +108,7 @@ public partial class DefectScreen : ContentPage
         TopAngleEntry.Text = string.Empty;
         BottomAngleEntry.Text = string.Empty;
         DistanceEntry.Text = string.Empty;
+        DataService.CurrentDefect.RotationNumber = DataService.CurrentTree.RotationNumber;
     }
 
     private async void OnDoneRecordingClicked(object sender, EventArgs e)

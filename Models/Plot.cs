@@ -9,6 +9,7 @@ using System.Collections.ObjectModel;
 public class Plot
 {
     public int standNumber { get; set; }
+    
     public int PlotNumber { get; set; }
 
     // --- Mesic Species Subsystem ---
@@ -41,6 +42,6 @@ public class Plot
 
     // The individual tree measurements
     public ObservableCollection<Tree> TreeList { get; set; } = new();
+    public ObservableCollection<outtree> outList { get; set; } = new();
 
-    public double size { get; set; }
 }

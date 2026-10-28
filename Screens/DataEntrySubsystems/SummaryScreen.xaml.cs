@@ -1,186 +1,165 @@
-using System.Collections.ObjectModel;
+namespace MOBWEB_TEST.Screens.DataEntrySubsystems;
+
+using Microsoft.Maui.Controls;
 using MOBWEB_TEST.Models;
 using MOBWEB_TEST.Services;
 using MOBWEB_TEST.sqllite;
-
-namespace MOBWEB_TEST.Screens.DataEntrySubsystems;
+using System.Collections.ObjectModel;
+using System.Linq;
 
 public partial class SummaryScreen : ContentPage
 {
-    private readonly LocalDbService _db;
-    private readonly ObservableCollection<TreeValidationItem> _treeItems = new();
+    private readonly ObservableCollection<AuditTreeItem> _auditTrees = new();
+    private readonly LocalDbService _localDbService = new();
 
-    public class TreeValidationItem
-    {
-        public int PlotNumber { get; set; }
-        public int TreeNumber { get; set; }
-        public string DisplayTitle => $"Plot {PlotNumber} - Tree #{TreeNumber}";
-        public string DetailsText { get; set; } = string.Empty;
-        public string StatusText { get; set; } = string.Empty;
-        public Color StatusColor { get; set; } = Colors.Green;
-        public bool HasMissingValues { get; set; }
-    }
-
-    public SummaryScreen(LocalDbService db)
+    public SummaryScreen()
     {
         InitializeComponent();
-        _db = db;
-        TreesCollectionView.ItemsSource = _treeItems;
+        TreesCollectionView.ItemsSource = _auditTrees;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-
-        // 1. Safety flush: If the cruiser left the final tree or final plot active in memory, flush it now
-        if (DataService.CurrentTree.Dbh > 0 || !string.IsNullOrEmpty(DataService.CurrentTree.Species)) 
-        {
-            DataService.SaveTreeToPlot(); 
-        }
-
-        if (DataService.CurrentPlot.TreeList.Count > 0 || DataService.CurrentPlot.Slope > 0) 
-        {
-            DataService.SavePlotToStand(); 
-        }
-
-        // 2. Populate and audit all trees across the entire finished stand
         RefreshAuditView();
     }
 
-    private async void RefreshAuditView()
+    private void RefreshAuditView()
     {
-        _treeItems.Clear();
+        _auditTrees.Clear();
 
-        var plots = DataService.CurrentStand.PlotList;
-        if (plots == null || plots.Count == 0)
-        {
-            await DisplayAlert("Error", "No plots found in the current stand to save.", "OK");
-            SaveStandSqlButton.IsEnabled = true;
-            return;
-        }
-        var allTrees = new List<(int PlotNum, Tree Tree)>();
+        string standIdentifier = DataService.CurrentStand?.StandId.ToString() ?? "Plot Audit";
+        StandNameLabel.Text = $"Stand: {standIdentifier}";
 
-        foreach (var plot in plots)
+        int inTreeCount = DataService.CurrentPlot?.TreeList?.Count ?? 0;
+        int outTreeCount = DataService.CurrentPlot?.outList?.Count ?? 0;
+        int defectCount = DataService.CurrentPlot?.TreeList?.Sum(t => t.DefectList?.Count ?? 0) ?? 0;
+
+        StandTotalsLabel.Text = $"Totals: 1 Plots | {inTreeCount} Trees | {defectCount} Defects | {outTreeCount} Out Trees";
+
+        int plotNum = DataService.CurrentPlot?.PlotNumber ?? 1;
+
+        var mergedSweepList = new List<AuditTreeItem>();
+
+        // 1. Map IN Trees
+        if (DataService.CurrentPlot?.TreeList != null)
         {
-            if (plot.TreeList != null)
+            foreach (var tree in DataService.CurrentPlot.TreeList)
             {
-                foreach (var tree in plot.TreeList)
+                int treeNumber = tree.RotationNumber > 0 ? tree.RotationNumber : tree.Id;
+                int defectsOnTree = tree.DefectList?.Count ?? 0;
+                bool isComplete = tree.Height > 0;
+
+                mergedSweepList.Add(new AuditTreeItem
                 {
-                    allTrees.Add((plot.PlotNumber, tree));
-                }
+                    RotationIndex = treeNumber,
+                    DisplayTitle = $"Plot {plotNum} - Stem #{treeNumber} (IN)",
+                    DetailsText = $"Species: {tree.Species} | DBH: {tree.Dbh:F1}\" | Ht: {tree.Height:F0}' | Defects: {defectsOnTree}",
+                    StatusText = isComplete ? "Complete" : "Needs Ht",
+                    StatusColor = isComplete ? Colors.Green : Colors.OrangeRed
+                });
             }
         }
 
-        bool anyIncomplete = false;
-        int totalDefects = 0;
-
-        foreach (var item in allTrees)
+        // 2. Map OUT Trees
+        if (DataService.CurrentPlot?.outList != null)
         {
-            var tree = item.Tree;
-            totalDefects += tree.DefectList?.Count ?? 0;
-
-            // Audit for missing/empty values
-            var missingFields = new List<string>();
-            if (string.IsNullOrWhiteSpace(tree.Species)) missingFields.Add("Species");
-            if (tree.Dbh <= 0) missingFields.Add("DBH");
-            if (tree.Height <= 0) missingFields.Add("Height");
-
-            bool hasIssues = missingFields.Count > 0;
-            if (hasIssues) anyIncomplete = true;
-
-            string details = $"Species: {(string.IsNullOrEmpty(tree.Species) ? "None" : tree.Species)} | DBH: {tree.Dbh:F1}\" | Ht: {tree.Height:F0}' | Defects: {tree.DefectList?.Count ?? 0}";
-
-            _treeItems.Add(new TreeValidationItem
+            foreach (var outTree in DataService.CurrentPlot.outList)
             {
-                PlotNumber = item.PlotNum,
-                TreeNumber = tree.Id,
-                DetailsText = details,
-                HasMissingValues = hasIssues,
-                StatusText = hasIssues ? $"Missing: {string.Join(", ", missingFields)}" : "Complete",
-                StatusColor = hasIssues ? Colors.OrangeRed : Colors.Green
-            });
+                int outNumber = outTree.Id;
+
+                mergedSweepList.Add(new AuditTreeItem
+                {
+                    RotationIndex = outNumber,
+                    DisplayTitle = $"Plot {plotNum} - Stem #{outNumber} (OUT)",
+                    DetailsText = $"Species: {outTree.Species} | DBH: {outTree.Dbh:F1}\"",
+                    StatusText = "OUT",
+                    StatusColor = Colors.Gray
+                });
+            }
         }
 
-        DataQualityWarningLabel.IsVisible = anyIncomplete;
+        // 3. Render items in continuous clockwise order
+        foreach (var item in mergedSweepList.OrderBy(x => x.RotationIndex))
+        {
+            _auditTrees.Add(item);
+        }
 
-     
-
-        StandTotalsLabel.Text = $"Totals: {plots.Count} Plots | {allTrees.Count} Trees | {totalDefects} Defects";
+        // Show warning if any IN trees lack heights
+        bool hasIncomplete = DataService.CurrentPlot?.TreeList?.Any(t => t.Height <= 0) ?? false;
+        DataQualityWarningLabel.IsVisible = hasIncomplete;
     }
 
-    private async void OnSaveStandSqlClicked(object sender, EventArgs e)
+    private async void OnChangeBoundaryClicked(object sender, System.EventArgs e)
     {
-        // 1. Data check warnings
-        if (_treeItems.Any(t => t.HasMissingValues))
+        await Shell.Current.GoToAsync("ChangeInOutTree");
+    }
+
+    private async void OnSaveStandSqlClicked(object sender, System.EventArgs e)
+    {
+        if (DataService.CurrentStand == null)
+        {
+            await DisplayAlert("Error", "No stand data found to save.", "OK");
+            return;
+        }
+
+        // Check if any IN trees are unmeasured
+        var unmeasuredTrees = DataService.CurrentPlot?.TreeList?
+            .Where(t => t.Height <= 0)
+            .Select(t => t.Id)
+            .ToList();
+
+        if (unmeasuredTrees != null && unmeasuredTrees.Any())
         {
             bool proceedAnyway = await DisplayAlert(
-                "Missing Data Warning",
-                "Some trees have missing height, DBH, species, or distance values. Do you still want to upload?",
+                "Missing Heights",
+                $"Tree(s) #{string.Join(", #", unmeasuredTrees)} are marked IN but have 0 ft height. Upload anyway?",
                 "Upload Anyway",
-                "Review");
+                "Review Stems"
+            );
 
             if (!proceedAnyway) return;
         }
 
-        bool confirm = await DisplayAlert(
-            "Final Stand Commit",
-            "This will upload the entire stand, all plots, trees, and defects into SQLite. Proceed?",
-            "Upload",
-            "Cancel");
+        // Ensure CurrentPlot is attached to Stand.PlotList before batching
+        if (DataService.CurrentStand.PlotList == null)
+        {
+            DataService.CurrentStand.PlotList = new ObservableCollection<Plot>();
+        }
 
-        if (!confirm) return;
+        if (DataService.CurrentPlot != null && !DataService.CurrentStand.PlotList.Contains(DataService.CurrentPlot))
+        {
+            DataService.CurrentStand.PlotList.Add(DataService.CurrentPlot);
+        }
 
         SaveStandSqlButton.IsEnabled = false;
 
-        // 2. Commit the Stand hierarchy into the local SQLite database
-        var currentStand = DataService.CurrentStand;
-        var plots = currentStand.PlotList;
-
-        bool success = await _db.SaveStandBatchAsync(currentStand);
+        bool success = await _localDbService.SaveStandBatchAsync(DataService.CurrentStand);
 
         SaveStandSqlButton.IsEnabled = true;
 
         if (success)
         {
-            // 3. Move stand into parcel history in memory
-            DataService.SaveStandToParcel(); 
-
-            await DisplayAlert(
-                "Upload Successful",
-                $"Stand saved to database with {plots.Count} plots and {_treeItems.Count} trees.",
-                "OK");
-
-            // 4. Return to the main menu/dashboard
-            await Shell.Current.GoToAsync("//DataEntryScreen");
+            await DisplayAlert("Database Success", "Stand, plots, and stems committed to SQLite.", "View Tables");
+            await Shell.Current.GoToAsync("DatabaseTestScreen");
         }
         else
         {
-            await DisplayAlert("Upload Failed", "An error occurred writing data to SQLite. Please try again.", "OK");
+            await DisplayAlert("Database Error", "Failed to commit stand records to SQLite.", "OK");
         }
     }
-    private async void OnFinishedPlotClicked(object sender, EventArgs e)
+
+    private async void OnFinishedPlotClicked(object sender, System.EventArgs e)
     {
-        bool confirm = await DisplayAlert(
-            "Complete Plot",
-            "Finish this plot and proceed to the next plot setup?",
-            "Yes",
-            "Cancel");
-
-        if (!confirm) return;
-
-        // 1. Flush any uncommitted tree data
-        if (DataService.CurrentTree.Dbh > 0 || !string.IsNullOrEmpty(DataService.CurrentTree.Species))
-        {
-            DataService.SaveTreeToPlot();
-        }
-
-        // 2. Commit plot to stand
-        DataService.SavePlotToStand();
-        DataService.StartNewPlot();
-
-        await DisplayAlert("Plot Added", "Plot saved to stand session.", "OK");
-
-        // 3. Navigate to next plot coordinate setup
         await Shell.Current.GoToAsync("PlotCoordinateSet");
+    }
+
+    public class AuditTreeItem
+    {
+        public int RotationIndex { get; set; }
+        public string DisplayTitle { get; set; }
+        public string DetailsText { get; set; }
+        public string StatusText { get; set; }
+        public Color StatusColor { get; set; }
     }
 }
