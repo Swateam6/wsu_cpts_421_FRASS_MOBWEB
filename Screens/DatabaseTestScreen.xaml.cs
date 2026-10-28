@@ -16,10 +16,19 @@ public partial class DatabaseTestScreen : ContentPage
         InitializeComponent();
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         _db = new LocalDbService();
+        try
+        {
+            await _db.InitAsync();
+            await PrintDatabaseContents();
+        }
+        catch (Exception ex)
+        {
+            OutputLabel.Text = $"Failed to load tables on start:\n{ex.Message}";
+        }
     }
 
     private async void OnPopulateDatabaseClicked(object sender, EventArgs e)
@@ -164,48 +173,6 @@ public partial class DatabaseTestScreen : ContentPage
         };
         await _db.AddPlotDataAsync(plot3);
 
-        // 5. Trees & Their Defects (The Relational Split)
-
-        // --- Tree #1 in Plot 1 ---
-        var tree1 = new tree_data
-        {
-            parentPlotId = plot1.Id,
-            Species = "Douglas Fir",
-            DiameterBreastHeight = 12.5f,
-            Height = 60,
-          
-        };
-        await _db.AddTreeDataAsync(tree1);
-
-        // Link a Defect to Tree #1
-        await _db.AddDefectDataAsync(new defect_data
-        {
-            parentTreeId = tree1.Id,
-            Description = "None",
-            BaseAngle = 0,
-            TopAngle = 0
-        });
-
-        // --- Tree #2 in Plot 1 ---
-        var tree2 = new tree_data
-        {
-            parentPlotId = plot1.Id,
-            Species = "Ponderosa Pine",
-            DiameterBreastHeight = 9.0f,
-            Height = 45,
-           
-        };
-        await _db.AddTreeDataAsync(tree2);
-
-        // Link a Defect to Tree #2
-        await _db.AddDefectDataAsync(new sqllite.defect_data
-        {
-            parentTreeId = tree2.Id,
-            Description = "Basal scar",
-            BaseAngle = 0,
-            TopAngle = 3,
-            CalculatedHeight = 3.5f
-        });
     }
 
     private async Task PrintDatabaseContents()
