@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.SummaryScreen"
              Title="Stand Summary &amp; Review"
-             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
@@ -36,7 +36,7 @@
 
                     <Label x:Name="DataQualityWarningLabel"
                            Text="⚠️ Warning: Some trees have incomplete/null values!"
-                           TextColor="OrangeRed"
+                           TextColor="{StaticResource Magenta}"
                            FontAttributes="Bold"
                            IsVisible="False" />
                 </VerticalStackLayout>
@@ -58,7 +58,7 @@
                 <CollectionView x:Name="TreesCollectionView" HeightRequest="280">
                     <CollectionView.EmptyView>
                         <Label Text="No trees recorded in this stand."
-                               TextColor="Gray"
+                               TextColor="{StaticResource Gray500}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
                     </CollectionView.EmptyView>
@@ -66,7 +66,7 @@
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
                             <Border StrokeThickness="0.5"
-                                    Stroke="LightGray"
+                                    Stroke="{StaticResource Gray300}"
                                     Padding="10"
                                     Margin="0,4">
                                 <Border.StrokeShape>
@@ -81,7 +81,7 @@
                                                FontSize="15" />
                                         <Label Text="{Binding DetailsText}"
                                                FontSize="13"
-                                               TextColor="Gray" />
+                                               TextColor="{StaticResource Gray500}" />
                                     </VerticalStackLayout>
 
                                     <!-- Validation Status -->
@@ -101,8 +101,8 @@
             <Button x:Name="ChangeBoundaryButton"
                     Text="Review / Convert Boundary Trees (OUT ↔ IN)"
                     Clicked="OnChangeBoundaryClicked"
-                    BackgroundColor="DarkSlateGray"
-                    TextColor="White"
+                    BackgroundColor="{StaticResource Gray600}"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -113,8 +113,8 @@
             <Button x:Name="SaveStandSqlButton"
                     Text="Save Stand &amp; Upload to Database"
                     Clicked="OnSaveStandSqlClicked"
-                    BackgroundColor="DarkGreen"
-                    TextColor="White"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -124,8 +124,8 @@
             <Button x:Name="SavePlotButton"
                     Text="Done With Plot"
                     Clicked="OnFinishedPlotClicked"
-                    BackgroundColor="LightGreen"
-                    TextColor="Black"
+                    BackgroundColor="{StaticResource Secondary}"
+                    TextColor="{StaticResource Black}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"

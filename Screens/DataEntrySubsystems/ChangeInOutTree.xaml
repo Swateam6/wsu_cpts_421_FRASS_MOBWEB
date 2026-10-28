@@ -3,21 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.ChangeInOutTree"
              Title="Change Tree Boundary Status"
-             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
 
-            <Label Text="FRASS - Convert OUT / IN Trees" 
-                   FontSize="24" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{StaticResource Primary}" 
-                   FontAttributes="Bold" 
-                   HorizontalOptions="Center" 
+            <Label Text="FRASS - Convert OUT / IN Trees"
+                   FontSize="24"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{StaticResource Primary}"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
 
             <!-- Combined Tree Picker -->
-            <Label Text="Select Tree from Plot:" 
+            <Label Text="Select Tree from Plot:"
                    FontAttributes="Bold" />
             <Picker x:Name="TreePicker"
                     Title="Select a tree to review"
@@ -42,12 +42,12 @@
                            Text="Boundary Status: --"
                            FontSize="16"
                            FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" />
+                           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}" />
 
                     <Label x:Name="TreeDetailsLabel"
                            Text="Species: -- | DBH: --"
                            FontSize="14"
-                           TextColor="Gray" />
+                           TextColor="{StaticResource Gray500}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -56,7 +56,7 @@
                     Text="Convert OUT Tree to IN Tree"
                     Clicked="OnConvertBoundaryClicked"
                     BackgroundColor="{StaticResource Primary}"
-                    TextColor="White"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -67,8 +67,8 @@
             <Button x:Name="GoToMeasurementsButton"
                     Text="Proceed to Former OUT Measurements"
                     Clicked="OnGoToMeasurementsClicked"
-                    BackgroundColor="DarkSlateGray"
-                    TextColor="White"
+                    BackgroundColor="{StaticResource Gray600}"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"

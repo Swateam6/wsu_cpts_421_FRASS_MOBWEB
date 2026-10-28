@@ -86,7 +86,7 @@ public partial class ChangeInOutTree : ContentPage
             var ot = selected.OutTreeRef;
             SelectedTreeHeaderLabel.Text = $"Candidate OUT Tree #{ot.Id}";
             BoundaryStatusLabel.Text = "Boundary Status: OUT";
-            BoundaryStatusLabel.TextColor = Colors.OrangeRed;
+            BoundaryStatusLabel.TextColor = PaletteColor("Magenta");
             TreeDetailsLabel.Text = $"Species: {ot.Species} | DBH: {ot.Dbh}\"";
 
             // Enable conversion to IN
@@ -98,7 +98,7 @@ public partial class ChangeInOutTree : ContentPage
             var it = selected.InTreeRef;
             SelectedTreeHeaderLabel.Text = $"Active IN Tree #{it.RotationNumber}";
             BoundaryStatusLabel.Text = it.IsFormerOutTree ? "Boundary Status: IN (Converted)" : "Boundary Status: IN";
-            BoundaryStatusLabel.TextColor = Colors.Green;
+            BoundaryStatusLabel.TextColor = PaletteColor("Primary");
             TreeDetailsLabel.Text = $"Species: {it.Species} | DBH: {it.Dbh}\" | Height: {it.Height:F1}'";
 
             // Tree is already IN
@@ -144,9 +144,20 @@ public partial class ChangeInOutTree : ContentPage
     {
         SelectedTreeHeaderLabel.Text = "No tree selected";
         BoundaryStatusLabel.Text = "Boundary Status: --";
-        BoundaryStatusLabel.TextColor = Colors.Gray;
+        BoundaryStatusLabel.TextColor = PaletteColor("Gray500");
         TreeDetailsLabel.Text = "Species: -- | DBH: --";
         ConvertBoundaryButton.IsEnabled = false;
+    }
+
+    private static Color PaletteColor(string key)
+    {
+        var resources = Microsoft.Maui.Controls.Application.Current?.Resources
+            ?? throw new InvalidOperationException("Application resources are unavailable.");
+
+        if (resources.TryGetValue(key, out var value) && value is Color color)
+            return color;
+
+        throw new InvalidOperationException($"Palette color '{key}' is not defined.");
     }
 
     private class PlotTreeOption

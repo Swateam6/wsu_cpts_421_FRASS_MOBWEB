@@ -3,73 +3,73 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.TreeHeightEntryPage"
              Title="Tree Height &amp; Crown"
-             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
-            <Label Text="FRASS - Log Tree Height" 
-                   FontSize="24" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{StaticResource Primary}" 
-                   FontAttributes="Bold" 
-                   HorizontalOptions="Center" 
+            <Label Text="FRASS - Log Tree Height"
+                   FontSize="24"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{StaticResource Primary}"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
 
             <!-- Tree Selector -->
-            <Label Text="Select Tree Number" 
+            <Label Text="Select Tree Number"
                    FontAttributes="Bold" />
             <Picker x:Name="TreeNumberPicker"
                     Title="Select a tree"
                     SelectedIndexChanged="OnTreeNumberSelected" />
 
             <!-- Distance Input -->
-            <Label Text="Distance to Tree (Feet):" 
+            <Label Text="Distance to Tree (Feet):"
                    FontAttributes="Bold" />
-            <Entry x:Name="DistanceEntry" 
-                   Placeholder="e.g. 66.0" 
-                   Keyboard="Numeric" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
+            <Entry x:Name="DistanceEntry"
+                   Placeholder="e.g. 66.0"
+                   Keyboard="Numeric"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
             <!-- Tree Top Angle -->
-            <Label Text="Top Angle (Degrees):" 
+            <Label Text="Top Angle (Degrees):"
                    FontAttributes="Bold" />
-            <Entry x:Name="TopAngleEntry" 
-                   Placeholder="e.g. 35.0" 
-                   Keyboard="Numeric" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
+            <Entry x:Name="TopAngleEntry"
+                   Placeholder="e.g. 35.0"
+                   Keyboard="Numeric"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
             <!-- Crown Base Angle -->
-            <Label Text="Crown Base Angle (Degrees):" 
+            <Label Text="Crown Base Angle (Degrees):"
                    FontAttributes="Bold" />
-            <Entry x:Name="CrownAngleEntry" 
-                   Placeholder="e.g. 15.0" 
-                   Keyboard="Numeric" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
+            <Entry x:Name="CrownAngleEntry"
+                   Placeholder="e.g. 15.0"
+                   Keyboard="Numeric"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
             <!-- Bottom / Ground Angle -->
-            <Label Text="Bottom Angle (Degrees):" 
+            <Label Text="Bottom Angle (Degrees):"
                    FontAttributes="Bold" />
-            <Entry x:Name="BottomAngleEntry" 
-                   Placeholder="e.g. -4.0 (negative below eye level)" 
-                   Keyboard="Numeric" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
+            <Entry x:Name="BottomAngleEntry"
+                   Placeholder="e.g. -4.0 (negative below eye level)"
+                   Keyboard="Numeric"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
             <!-- Stump Height -->
-            <Label Text="Stump Height (Feet):" 
+            <Label Text="Stump Height (Feet):"
                    FontAttributes="Bold" />
-            <Entry x:Name="StumpHeightEntry" 
-                   Placeholder="e.g. 1.0" 
-                   Keyboard="Numeric" 
-                   FontFamily="OpenSansRegular" 
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}" 
+            <Entry x:Name="StumpHeightEntry"
+                   Placeholder="e.g. 1.0"
+                   Keyboard="Numeric"
+                   FontFamily="OpenSansRegular"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
             <!-- Display Results -->
@@ -91,39 +91,39 @@
                     <Label x:Name="CalculatedCrownLabel"
                            Text="Live Crown: -- ft (-- %)"
                            FontSize="16"
-                           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}"
+                           TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                            HorizontalOptions="Center" />
                 </VerticalStackLayout>
             </Border>
 
             <!-- Action Buttons -->
             <Button x:Name="CalculateHeightButton"
-                    Text="Calculate" 
-                    Clicked="OnCalculateHeightClicked" 
-                    BackgroundColor="DarkSlateGray" 
-                    TextColor="White" 
-                    FontFamily="OpenSansRegular" 
-                    FontSize="16" 
-                    FontAttributes="Bold" 
+                    Text="Calculate"
+                    Clicked="OnCalculateHeightClicked"
+                    BackgroundColor="{StaticResource Gray600}"
+                    TextColor="{StaticResource White}"
+                    FontFamily="OpenSansRegular"
+                    FontSize="16"
+                    FontAttributes="Bold"
                     CornerRadius="8"/>
 
             <Button x:Name="SaveHeightButton"
-                    Text="Log Height &amp; Crown" 
-                    Clicked="OnSaveHeightClicked" 
-                    BackgroundColor="{StaticResource Primary}" 
-                    TextColor="White" 
-                    FontFamily="OpenSansRegular" 
-                    FontSize="16" 
-                    FontAttributes="Bold" 
+                    Text="Log Height &amp; Crown"
+                    Clicked="OnSaveHeightClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
+                    FontFamily="OpenSansRegular"
+                    FontSize="16"
+                    FontAttributes="Bold"
                     CornerRadius="8"/>
             <Button x:Name="DefectButton"
-         Text="Go to measure some defects" 
-         Clicked="OnDefectClickClicked" 
-         BackgroundColor="{StaticResource Primary}" 
-         TextColor="White" 
-         FontFamily="OpenSansRegular" 
-         FontSize="16" 
-         FontAttributes="Bold" 
+         Text="Go to measure some defects"
+         Clicked="OnDefectClickClicked"
+         BackgroundColor="{StaticResource Primary}"
+         TextColor="{StaticResource White}"
+         FontFamily="OpenSansRegular"
+         FontSize="16"
+         FontAttributes="Bold"
          CornerRadius="8"/>
 
         </VerticalStackLayout>

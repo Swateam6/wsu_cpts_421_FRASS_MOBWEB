@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.PlotSlopeScreen"
              Title="Plot Slope"
-             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
@@ -26,7 +26,7 @@
                    Placeholder="e.g. 12.5"
                    Keyboard="Numeric"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing"
                    TextChanged="OnAngleTextChanged" />
 
@@ -42,7 +42,7 @@
                 <VerticalStackLayout Spacing="5">
                     <Label Text="Calculated Slope"
                            FontSize="14"
-                           TextColor="Gray"
+                           TextColor="{StaticResource Gray500}"
                            HorizontalOptions="Center" />
                     <Label x:Name="SlopeLabel"
                            Text="0.0 %"
@@ -56,8 +56,8 @@
             <!-- Save and Proceed Button -->
             <Button Text="Save Slope &amp; Start Trees"
                     Clicked="OnSaveAndProceedClicked"
-                    BackgroundColor="DarkGreen"
-                    TextColor="White"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
