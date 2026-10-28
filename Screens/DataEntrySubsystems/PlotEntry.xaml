@@ -3,26 +3,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.PlotEntry"
              Title="Plot Initialization"
-             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource MidnightBlue}}">
+             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="15" Padding="20">
-            <Label Text="Aspect (Degrees 0-360):" 
+            <Label Text="Aspect (Degrees 0-360):"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
-            <Entry x:Name="AspectEntry" 
-                   Placeholder="e.g., 180" 
+            <Entry x:Name="AspectEntry"
+                   Placeholder="e.g., 180"
                    Keyboard="Numeric"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark=White}"
+                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
-            <Button Text="Log Plot Slope" 
-                    Clicked="ToPlotSlope" 
+            <Button Text="Log Plot Slope"
+                    Clicked="ToPlotSlope"
                     Margin="0,20,0,0"
                     BackgroundColor="{StaticResource Primary}"
-                    TextColor="White"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="18"
                     FontAttributes="Bold"

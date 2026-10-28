@@ -41,14 +41,14 @@ public partial class TreeOutCheck : ContentPage
         _dbh = dbh;
 
         _maxDistance = ForestyMath.IsTreeIn(
-            _dbh, 
-            DataService.CurrentStand.plotSize, 
-            DataService.CurrentStand.isFixed, 
+            _dbh,
+            DataService.CurrentStand.plotSize,
+            DataService.CurrentStand.isFixed,
             _slope
         );
 
         MaxDistanceLabel.Text = $"{_maxDistance:F1} FT";
-        
+
         MaxDistanceCard.IsVisible = true;
         DecisionButtonGrid.IsVisible = true;
     }

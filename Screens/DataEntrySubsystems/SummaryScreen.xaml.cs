@@ -56,7 +56,7 @@ public partial class SummaryScreen : ContentPage
                     DisplayTitle = $"Plot {plotNum} - Stem #{treeNumber} (IN)",
                     DetailsText = $"Species: {tree.Species} | DBH: {tree.Dbh:F1}\" | Ht: {tree.Height:F0}' | Defects: {defectsOnTree}",
                     StatusText = isComplete ? "Complete" : "Needs Ht",
-                    StatusColor = isComplete ? Colors.Green : Colors.OrangeRed
+                    StatusColor = isComplete ? PaletteColor("Primary") : PaletteColor("Magenta")
                 });
             }
         }
@@ -74,7 +74,7 @@ public partial class SummaryScreen : ContentPage
                     DisplayTitle = $"Plot {plotNum} - Stem #{outNumber} (OUT)",
                     DetailsText = $"Species: {outTree.Species} | DBH: {outTree.Dbh:F1}\"",
                     StatusText = "OUT",
-                    StatusColor = Colors.Gray
+                    StatusColor = PaletteColor("Gray500")
                 });
             }
         }
@@ -161,5 +161,16 @@ public partial class SummaryScreen : ContentPage
         public string DetailsText { get; set; }
         public string StatusText { get; set; }
         public Color StatusColor { get; set; }
+    }
+
+    private static Color PaletteColor(string key)
+    {
+        var resources = Microsoft.Maui.Controls.Application.Current?.Resources
+            ?? throw new InvalidOperationException("Application resources are unavailable.");
+
+        if (resources.TryGetValue(key, out var value) && value is Color color)
+            return color;
+
+        throw new InvalidOperationException($"Palette color '{key}' is not defined.");
     }
 }
