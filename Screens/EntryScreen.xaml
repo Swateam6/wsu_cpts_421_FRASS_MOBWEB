@@ -21,6 +21,7 @@
                     <Label
                         Text="Log In To FRASS Forest Cruiser"
                         Style="{StaticResource Headline}"
+                        FontAttributes="Bold"
                         SemanticProperties.HeadingLevel="Level1" />
                     <Label
                         Text="FRASS Log In Is Required For Data Transfer"

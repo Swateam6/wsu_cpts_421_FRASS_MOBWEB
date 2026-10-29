@@ -18,10 +18,11 @@
                         Aspect="AspectFit"
                         SemanticProperties.Description="Frass Logo" />
                     <Label
-                        Text="Flex Cruiser"
+                        Text="FLEX Cruiser"
                         TextColor="{StaticResource White}"
                         VerticalOptions="Center"
                         FontSize="50"
+                        FontAttributes="Bold"
                         HorizontalOptions="Center"/>
                 </VerticalStackLayout>
             </Border>
