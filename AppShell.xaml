@@ -5,12 +5,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:MOBWEB_TEST"
     xmlns:appmodel="clr-namespace:Microsoft.Maui.ApplicationModel;assembly=Microsoft.Maui.Essentials"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     Title="MOBWEB_TEST"
     FlyoutBackgroundColor="{StaticResource FlyoutTan}">
 
     <Shell.FlyoutHeader>
         <Grid BackgroundColor="{StaticResource Primary}" HeightRequest="120" Padding="20">
-            <Label Text="Forest Cruiser"
+            <Label Text="FLEX Cruiser"
                    TextColor="{StaticResource White}"
                    FontSize="24"
                    FontAttributes="Bold"
@@ -28,7 +29,12 @@
                    HorizontalOptions="Center" />
         </Grid>
     </Shell.FlyoutFooter>
-
+    
+    <Shell.Behaviors>
+        <toolkit:StatusBarBehavior StatusBarColor="{StaticResource Primary}"
+                               StatusBarStyle="LightContent" />
+    </Shell.Behaviors>
+    
     <Shell.ItemTemplate>
         <DataTemplate>
             <Grid ColumnDefinitions="48,*" HeightRequest="52" Padding="4">

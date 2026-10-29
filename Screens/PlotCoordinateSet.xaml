@@ -29,17 +29,18 @@
              Text="Coordinates: Not Set" 
              FontSize="18" 
              FontAttributes="Bold"
-             TextColor="DarkGreen"
+             TextColor="{StaticResource White}"
              HorizontalOptions="Center" />
 
         <Label x:Name="StatusLabel" 
                Text="Please select a plot from the list above." 
                FontSize="14" 
-               TextColor="Gray"
+               TextColor="{StaticResource White}"
                HorizontalOptions="Center" 
                HorizontalTextAlignment="Center" />
 
         <Button x:Name="GoTothePlotCenter"
+                BackgroundColor="{StaticResource Primary}"
                 Text="Select Plot For Navigation"
                 Clicked="OntoPlotNavClicked"
                 Margin="0, 10, 0, 0" 

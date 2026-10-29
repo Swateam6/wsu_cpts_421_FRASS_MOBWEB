@@ -7,20 +7,27 @@
         <VerticalStackLayout
             Padding="30,0"
             Spacing="25">
-            <Image
-                Source="frass_logo.jpg"
-                HeightRequest="185"
-                Aspect="AspectFit"
-                SemanticProperties.Description="FRASS Logo" />
+            <Border BackgroundColor="{StaticResource Primary}"
+                Stroke="Transparent"
+                StrokeShape="RoundRectangle 16"
+                Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Image
+                        Source="frass_logo.jpg"
+                        HeightRequest="185"
+                        Aspect="AspectFit"
+                        SemanticProperties.Description="FRASS Logo" />
 
-            <Label
-                Text="Log In To FRASS Forest Cruiser"
-                Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
-            <Label
-                Text="FRASS Log In Is Required For Data Transfer"
-                SemanticProperties.HeadingLevel="Level2" 
-                HorizontalOptions="Center"/>
+                    <Label
+                        Text="Log In To FRASS Forest Cruiser"
+                        Style="{StaticResource Headline}"
+                        SemanticProperties.HeadingLevel="Level1" />
+                    <Label
+                        Text="FRASS Log In Is Required For Data Transfer"
+                        SemanticProperties.HeadingLevel="Level2" 
+                        HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </Border>
             <Button
                 x:Name="LoginButton"
                 Text="Login Through Frass Webpage" 

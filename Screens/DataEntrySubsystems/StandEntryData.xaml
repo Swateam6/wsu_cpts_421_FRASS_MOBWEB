@@ -11,7 +11,7 @@
             <Label Text="FRASS - Stand Setup"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource Primary}"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
@@ -62,9 +62,8 @@
             <!-- 4A. Fixed-Radius Input Section -->
             <VerticalStackLayout x:Name="FixedSection" IsVisible="True" Spacing="8">
                 <Label Text="Plot Size (Fractional Acres, e.g. 0.10 for 1/10th ac):"
-                       FontSize="16"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource Tertiary}" />
+                       TextColor="{StaticResource White}" />
                 <Entry x:Name="RadiusEntry"
                        Placeholder="0.10"
                        Text="0.10"

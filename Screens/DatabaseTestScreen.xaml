@@ -25,15 +25,16 @@
                                 Clicked="OnDownloadDatabaseClicked"
                                 HorizontalOptions="Fill"/>
 
-                        <Border BackgroundColor="AliceBlue"
-                                        HeightRequest="350">
-                                <ScrollView>
-                                        <Label x:Name="OutputLabel"
-                                               Text="Select Print Database..."
-                                               FontSize="12"
-                                               FontFamily="Courier"
-                                               LineBreakMode="WordWrap"/>
-                                </ScrollView>
+                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray950}}"
+                            HeightRequest="350">
+                            <ScrollView>
+                                <Label x:Name="OutputLabel"
+                                   Text="Select Print Database..."
+                                   TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
+                                   FontSize="12"
+                                   FontFamily="Courier"
+                                   LineBreakMode="WordWrap"/>
+                            </ScrollView>
                         </Border>
 
                         <Button Text="Back to Home"

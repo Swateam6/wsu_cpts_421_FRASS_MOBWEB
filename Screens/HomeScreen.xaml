@@ -7,17 +7,25 @@
         <VerticalStackLayout Spacing="25"
                 Padding="30,0"
                 VerticalOptions="Center">
-            <Image
-                 Source="frass_logo.jpg"
-                 HeightRequest="185"
-                 Aspect="AspectFit"
-                 SemanticProperties.Description="Frass Logo" />
-
-            <Label
-                Text="Forest Cruiser Homepage"
-                VerticalOptions="Center"
-                FontSize="50"
-                HorizontalOptions="Center"/>
+            <Border BackgroundColor="{StaticResource Primary}"
+                Stroke="Transparent"
+                StrokeShape="RoundRectangle 16"
+                Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Image
+                        Source="frass_logo.jpg"
+                        HeightRequest="185"
+                        Aspect="AspectFit"
+                        SemanticProperties.Description="Frass Logo" />
+                    <Label
+                        Text="Flex Cruiser"
+                        TextColor="{StaticResource White}"
+                        VerticalOptions="Center"
+                        FontSize="50"
+                        HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </Border>
+            
             <Button
                 x:Name="SubmitData"
                 Text="Data Upload/Download"
