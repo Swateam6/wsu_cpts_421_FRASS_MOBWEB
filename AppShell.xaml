@@ -4,8 +4,60 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:MOBWEB_TEST"
+    xmlns:appmodel="clr-namespace:Microsoft.Maui.ApplicationModel;assembly=Microsoft.Maui.Essentials"
     Title="MOBWEB_TEST"
-    FlyoutBehavior="Flyout">
+    FlyoutBackgroundColor="{StaticResource FlyoutTan}">
+
+    <Shell.FlyoutHeader>
+        <Grid BackgroundColor="{StaticResource Primary}" HeightRequest="120" Padding="20">
+            <Label Text="Forest Cruiser"
+                   TextColor="{StaticResource White}"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   VerticalOptions="End" />
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <Shell.FlyoutFooter>
+        <Grid BackgroundColor="{StaticResource Primary}" Padding="20">
+            <Label Text="{Binding Source={x:Static appmodel:AppInfo.Current},
+                                  Path=VersionString,
+                                  StringFormat='v{0}'}"
+                   TextColor="{StaticResource White}"
+                   FontSize="12"
+                   HorizontalOptions="Center" />
+        </Grid>
+    </Shell.FlyoutFooter>
+
+    <Shell.ItemTemplate>
+        <DataTemplate>
+            <Grid ColumnDefinitions="48,*" HeightRequest="52" Padding="4">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="Transparent" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Selected">
+                            <VisualState.Setters>
+                                <Setter Property="BackgroundColor" Value="{StaticResource FlyoutTanSelected}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+
+                <Image Source="{Binding FlyoutIcon}"
+                       HeightRequest="22" WidthRequest="22"
+                       VerticalOptions="Center" HorizontalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{Binding Title}"
+                       TextColor="{StaticResource White}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
 
     <ShellContent 
         Title="Home"

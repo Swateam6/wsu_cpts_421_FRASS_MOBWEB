@@ -31,7 +31,9 @@
     <!-- Replaced deep purple with midnight spruce -->
     <Color x:Key="OffBlack">#11241C</Color>
     <!-- Dark hemlock needle -->
-
+    <!-- Flyout Tans -->
+    <Color x:Key="FlyoutTan">#B08D5E</Color>
+    <Color x:Key="FlyoutTanSelected">#8C6E45</Color>
     <!-- Forest Neutral Scale (Slightly warm, earthy stone/bark undertones) -->
     <Color x:Key="Gray100">#EDF1EE</Color>
     <Color x:Key="Gray200">#D9E2DC</Color>
