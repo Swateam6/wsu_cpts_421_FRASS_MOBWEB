@@ -9,13 +9,13 @@
     <!-- Primary Forestry Greens -->
     <Color x:Key="Primary">#004E19</Color>
     <!-- Lush Evergreen / Pine -->
-    <Color x:Key="PrimaryDark">#004E19</Color>
+    <Color x:Key="PrimaryDark">#FF8FDC97</Color>
     <!-- Sage highlight for dark mode -->
     <Color x:Key="PrimaryDarkText">#0D1F17</Color>
     <!-- Deep spruce black -->
     <Color x:Key="Secondary">#D8F3DC</Color>
     <!-- Soft lichen mist tint -->
-    <Color x:Key="SecondaryDarkText">#74C69D</Color>
+    <Color x:Key="SecondaryDarkText">#FF599A7A</Color>
     <!-- Bright moss for dark accents -->
     <Color x:Key="Tertiary">#1B4332</Color>
     <!-- Deep canopy shadow green -->
