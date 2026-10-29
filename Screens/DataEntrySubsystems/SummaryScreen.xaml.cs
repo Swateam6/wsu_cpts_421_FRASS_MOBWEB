@@ -141,7 +141,7 @@ public partial class SummaryScreen : ContentPage
         if (success)
         {
             await DisplayAlert("Database Success", "Stand, plots, and stems committed to SQLite.", "View Tables");
-            await Shell.Current.GoToAsync("DatabaseTestScreen");
+            await Shell.Current.GoToAsync("///DatabaseTestScreen");
         }
         else
         {
