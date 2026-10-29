@@ -440,6 +440,7 @@ namespace MOBWEB_TEST.sqllite
                             var existingPlot = tran.Find<plot_data>(plotId);
                             if (existingPlot != null)
                             {
+
                                 existingPlot.Slope = plot.Slope;
                                 existingPlot.Aspect = plot.Aspect;
                                 existingPlot.Date = DateTime.Now;
@@ -449,18 +450,21 @@ namespace MOBWEB_TEST.sqllite
                                 existingPlot.Longitude = (float)plot.Longitude;
 
                                 tran.Update(existingPlot);
+                                plotId = existingPlot.Id;
                             }
                             else
                             {
                                 var plotRow = new plot_data
                                 {
+
                                     ParentStandId = standId,
                                     Slope = plot.Slope,
                                     Aspect = plot.Aspect,
                                     Date = DateTime.Now
                                 };
-                                tran.Insert(plotRow);
                                 plotId = plotRow.Id;
+                                tran.Insert(plotRow);
+                                
                             }
                             foreach (var outTree in plot.outList)
                             {
