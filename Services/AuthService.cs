@@ -19,7 +19,58 @@ namespace MOBWEB_TEST.Services
         static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
         public enum LoginResult { Success, Cancelled, Failed, NetworkError }
+        public enum UploadResult { Success, NotLoggedIn, Failed, NetworkError }
 
+        // longer time for uploads
+        static readonly HttpClient UploadHttp = new() { Timeout = TimeSpan.FromMinutes(5) };
+        public static async Task<UploadResult> UploadDatabaseAsync(string dbPath)
+        {
+            System.Diagnostics.Debug.WriteLine($"UPLOAD path: {dbPath} exists: {File.Exists(dbPath)}");
+            if (!File.Exists(dbPath)) return UploadResult.Failed;
+
+            // create temp with .db file extension
+            string name = $"FlexCruiser_{DateTime.Now:yyyyMMdd_HHmm}.db";
+            string snapshot = Path.Combine(FileSystem.CacheDirectory, "upload_" + name);
+
+            try
+            {
+                File.Copy(dbPath, snapshot, true);
+
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    var token = await GetAccessTokenAsync();
+                    if (string.IsNullOrEmpty(token)) return UploadResult.NotLoggedIn;
+
+                    
+                    using var req = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}{ApiPath}/MobileUpload.ashx");
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    req.Headers.Add("X-File-Name", Uri.EscapeDataString(name));
+                    req.Content = new StreamContent(File.OpenRead(snapshot));
+                    req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+
+                    using var resp = await UploadHttp.SendAsync(req);
+                    if (resp.IsSuccessStatusCode) return UploadResult.Success;
+
+                    // retry if timeout or network error
+                    if ((int)resp.StatusCode == 401)
+                    {
+                        if (!await RefreshAsync()) return UploadResult.NotLoggedIn;
+                        continue;
+                    }
+                    var body = await resp.Content.ReadAsStringAsync();
+                    System.Diagnostics.Debug.WriteLine($"UPLOAD FAILED: {(int)resp.StatusCode} {body}");
+                    return UploadResult.Failed;
+                }
+                return UploadResult.Failed;
+            }
+            catch (HttpRequestException ex) { System.Diagnostics.Debug.WriteLine($"UPLOAD HTTP ERROR: {ex}"); return UploadResult.NetworkError; }
+            catch (TaskCanceledException ex) { System.Diagnostics.Debug.WriteLine($"UPLOAD TIMEOUT: {ex}"); return UploadResult.NetworkError; }
+            catch (IOException ex) { System.Diagnostics.Debug.WriteLine($"UPLOAD IO ERROR: {ex}"); return UploadResult.Failed; }
+            finally
+            {
+                try { File.Delete(snapshot); } catch { }
+            }
+        }
         public async Task<LoginResult> LoginAsync()
         {
             //generate a random code verifier and challenge for proof key code exchange (used in oauth for login)

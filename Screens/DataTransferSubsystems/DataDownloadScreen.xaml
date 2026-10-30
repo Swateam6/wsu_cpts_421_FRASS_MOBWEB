@@ -17,16 +17,12 @@
              HorizontalTextAlignment="Center"
              SemanticProperties.HeadingLevel="Level1" />
 
-            <Button
-             x:Name="DownloadData"
-             Text="Download Data"
-             SemanticProperties.Hint="Downloads Data from Server"
-             Clicked="OnDownloadDataClicked"
-             HorizontalOptions="Fill"
-             HeightRequest="52"
-             CornerRadius="10"
+            <Label
+             Text="Prepare a cruise on the FRASS website and send it to this phone"
              FontSize="16"
-             FontAttributes="Bold" />
+             HorizontalOptions="Center"
+             HorizontalTextAlignment="Center"
+             SemanticProperties.HeadingLevel="Level2" />
 
             <Label
              Text="Local Database Contents"

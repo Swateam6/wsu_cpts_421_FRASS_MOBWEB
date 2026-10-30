@@ -1,5 +1,5 @@
-﻿using MOBWEB_TEST.sqllite;
-using System.Net.Http.Headers;
+﻿using MOBWEB_TEST.Services;
+using MOBWEB_TEST.sqllite;
 
 namespace MOBWEB_TEST.Screens.DataTransferSubsystems;
 
@@ -8,49 +8,59 @@ public partial class DataUploadScreen : ContentPage
     private readonly LocalDbService _dbService = new LocalDbService();
 
     public DataUploadScreen()
-	{
-		InitializeComponent();
-	}
+    {
+        InitializeComponent();
+    }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         await PrintDatabaseContents();
     }
+
     private async void OnBackToHubClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("DataOverviewScreen");
     }
+
     private async void OnUploadDataClicked(object? sender, EventArgs e)
-	{
-        string dbPath = _dbService.GetCurrentDatabasePath();
-        using var stream = File.OpenRead(dbPath);
-        bool success = await UploadDatabaseFileAsync(stream,Path.GetFileName(dbPath), "https://frass.forest-econometrics.com/App_Data/MobileUploads"); 
-        if (success)
-        {
-            await DisplayAlert("Success", "Database uploaded successfully.", "OK");
-        }
-        else
-        {
-            await DisplayAlert("Error", "Failed to upload database.", "OK");
-        }
-    }
-    public async Task<bool> UploadDatabaseFileAsync(Stream fileStream, string fileName, string uploadUrl)
     {
-        using var client = new HttpClient();
-        client.Timeout = TimeSpan.FromMinutes(5); // db files can be large
+        var button = sender as Button;
+        if (button != null) button.IsEnabled = false;
 
-        using var content = new MultipartFormDataContent();
-        using var streamContent = new StreamContent(fileStream);
+        try
+        {
+            string dbPath = _dbService.GetCurrentDatabasePath();
+            var result = await AuthService.UploadDatabaseAsync(dbPath);
 
-        streamContent.Headers.ContentType =
-            new MediaTypeHeaderValue("application/octet-stream");
+            switch (result)
+            {
+                case AuthService.UploadResult.Success:
+                    await DisplayAlert("Success",
+                        "Your database was uploaded. Reload the Flex Cruiser Data Transfer page on the website to see it.", "OK");
+                    break;
 
-        content.Add(streamContent, "file", fileName);
+                case AuthService.UploadResult.NotLoggedIn:
+                    await DisplayAlert("Login Required",
+                        "Your FRASS session has expired. Please log in again.", "OK");
+                    break;
 
-        var response = await client.PostAsync(uploadUrl, content);
-        return response.IsSuccessStatusCode;
+                case AuthService.UploadResult.NetworkError:
+                    await DisplayAlert("No Connection",
+                        "Could not reach the FRASS server. Check your connection and try again.", "OK");
+                    break;
+
+                default:
+                    await DisplayAlert("Upload Failed",
+                        "The database could not be uploaded.", "OK");
+                    break;
+            }
+        }
+        finally
+        {
+            if (button != null) button.IsEnabled = true;
+        }
     }
-
 
     private async Task PrintDatabaseContents()
     {
