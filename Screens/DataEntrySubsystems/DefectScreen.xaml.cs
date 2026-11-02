@@ -109,6 +109,7 @@ public partial class DefectScreen : ContentPage
         BottomAngleEntry.Text = string.Empty;
         DistanceEntry.Text = string.Empty;
         DataService.CurrentDefect.RotationNumber = DataService.CurrentTree.RotationNumber;
+        DataService.CurrentDefect.CalculatedHeight = (distance * Math.Tan(topAngle)) - (distance * Math.Tan(bottomAngle));
     }
 
     private async void OnDoneRecordingClicked(object sender, EventArgs e)
