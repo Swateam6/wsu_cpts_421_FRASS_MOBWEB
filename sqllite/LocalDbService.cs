@@ -505,6 +505,7 @@ namespace MOBWEB_TEST.sqllite
                                         {
                                             var defectRow = new defect_data
                                             {
+                                                Id= 0,
                                                 PlotId=plotId,
                                                 parentTreeId = treeRow.Id,
                                                 Description = defect.Description,
