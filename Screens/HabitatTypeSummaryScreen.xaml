@@ -53,13 +53,17 @@
                         </Grid>
 
                         <VerticalStackLayout Spacing="8">
-                            <Label Text="Preliminary habitat type"
+                            <Label Text="Manual Selection"
                                    FontAttributes="Bold" />
+                            <Picker x:Name="HabitatTypePicker"
+                                    Title="Select a potential habitat type"
+                                    ItemDisplayBinding="{Binding Code}"
+                                    SelectedIndexChanged="OnHabitatTypeSelectedIndexChanged" />
                             <Border Padding="12"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
                                     StrokeShape="RoundRectangle 8">
                                 <Label x:Name="HabitatTypeLabel"
-                                       Text="No matching habitat type"
+                                       Text="No habitat type selected"
                                        FontSize="20"
                                        FontAttributes="Bold"
                                        HorizontalOptions="Center" />

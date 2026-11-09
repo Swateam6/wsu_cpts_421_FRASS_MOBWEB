@@ -1,4 +1,5 @@
 using MOBWEB_TEST.Services;
+using MOBWEB_TEST.Models.Habitats;
 
 namespace MOBWEB_TEST.Screens;
 
@@ -55,13 +56,13 @@ public partial class HabitatTypeSummaryScreen : ContentPage
         InitializeComponent();
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        RefreshHabitatSummary();
+        await RefreshHabitatSummaryAsync();
     }
 
-    private void RefreshHabitatSummary()
+    private async Task RefreshHabitatSummaryAsync()
     {
         var seenSpecies = HabitatTypeService.SeenSpecies;
         var possibleTypes = HabitatTypeService.PossibleHabitatTypes;
@@ -74,30 +75,56 @@ public partial class HabitatTypeSummaryScreen : ContentPage
             ? string.Join(", ", possibleTypes.Select(type => type.Code))
             : "None";
 
+        HabitatTypePicker.ItemsSource = possibleTypes
+            .OrderBy(type => type.Code)
+            .ToList();
+
         try
         {
-            var habitatType = HabitatTypeService.GetCurrentHabitatType();
-            HabitatTypeLabel.Text = habitatType.Code;
-            IndicatorSpeciesLabel.Text =
-                $"{habitatType.IndicatorCommon} ({habitatType.IndicatorLatin})";
-            habitatTypeImageSource = FindHabitatTypeImage(habitatType.Code);
-            HabitatTypeImage.Source = habitatTypeImageSource;
-            HabitatTypeImageContainer.IsVisible = habitatTypeImageSource is not null;
-            habitatTypePlantImageSource = FindHabitatTypePlantImage(habitatType.Code);
-            HabitatTypePlantImage.Source = habitatTypePlantImageSource;
-            HabitatTypePlantImageContainer.IsVisible = habitatTypePlantImageSource is not null;
+            HabitatTypePicker.SelectedItem = HabitatTypeService.GetCurrentHabitatType();
         }
         catch (InvalidOperationException)
         {
-            HabitatTypeLabel.Text = "No matching habitat type";
-            IndicatorSpeciesLabel.Text = "Add a tree species from the selected habitat variant.";
-            habitatTypeImageSource = null;
-            HabitatTypeImage.Source = null;
-            HabitatTypeImageContainer.IsVisible = false;
-            habitatTypePlantImageSource = null;
-            HabitatTypePlantImage.Source = null;
-            HabitatTypePlantImageContainer.IsVisible = false;
+            HabitatTypePicker.SelectedItem = null;
+            ClearHabitatTypeSelection();
+            await DisplayAlert(
+                "No Habitat Type Found",
+                "No possible habitat type matches the observed species.",
+                "OK");
         }
+    }
+
+    private void OnHabitatTypeSelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (HabitatTypePicker.SelectedItem is HabitatType habitatType)
+            DisplayHabitatType(habitatType);
+        else
+            ClearHabitatTypeSelection();
+    }
+
+    private void DisplayHabitatType(HabitatType habitatType)
+    {
+        HabitatTypeLabel.Text = habitatType.Code;
+        IndicatorSpeciesLabel.Text =
+            $"{habitatType.IndicatorCommon} ({habitatType.IndicatorLatin})";
+        habitatTypeImageSource = FindHabitatTypeImage(habitatType.Code);
+        HabitatTypeImage.Source = habitatTypeImageSource;
+        HabitatTypeImageContainer.IsVisible = habitatTypeImageSource is not null;
+        habitatTypePlantImageSource = FindHabitatTypePlantImage(habitatType.Code);
+        HabitatTypePlantImage.Source = habitatTypePlantImageSource;
+        HabitatTypePlantImageContainer.IsVisible = habitatTypePlantImageSource is not null;
+    }
+
+    private void ClearHabitatTypeSelection()
+    {
+        HabitatTypeLabel.Text = "No matching habitat type";
+        IndicatorSpeciesLabel.Text = "Add a tree species from the selected habitat variant.";
+        habitatTypeImageSource = null;
+        HabitatTypeImage.Source = null;
+        HabitatTypeImageContainer.IsVisible = false;
+        habitatTypePlantImageSource = null;
+        HabitatTypePlantImage.Source = null;
+        HabitatTypePlantImageContainer.IsVisible = false;
     }
 
     private static string? FindHabitatTypeImage(string habitatTypeCode)
