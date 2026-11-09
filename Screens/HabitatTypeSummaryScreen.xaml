@@ -52,7 +52,7 @@
                                      Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
                         </Grid>
 
-                        <VerticalStackLayout Spacing="4">
+                        <VerticalStackLayout Spacing="8">
                             <Label Text="Preliminary habitat type"
                                    FontAttributes="Bold" />
                             <Border Padding="12"
@@ -63,6 +63,18 @@
                                        FontSize="20"
                                        FontAttributes="Bold"
                                        HorizontalOptions="Center" />
+                            </Border>
+                            <Border x:Name="HabitatTypeImageContainer"
+                                    Padding="8"
+                                    IsVisible="False"
+                                    StrokeShape="RoundRectangle 8">
+                                <Image x:Name="HabitatTypeImage"
+                                       Aspect="AspectFit"
+                                       HeightRequest="280">
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnHabitatTypeImageTapped" />
+                                    </Image.GestureRecognizers>
+                                </Image>
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
@@ -85,10 +97,23 @@
                                        Text="No matching habitat type"
                                        TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
                             </Border>
+                            <Border x:Name="HabitatTypePlantImageContainer"
+                                    Padding="8"
+                                    IsVisible="False"
+                                    StrokeShape="RoundRectangle 8">
+                                <Image x:Name="HabitatTypePlantImage"
+                                       Aspect="AspectFit"
+                                       HeightRequest="280">
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnHabitatTypePlantImageTapped" />
+                                    </Image.GestureRecognizers>
+                                </Image>
+                            </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>
         </ScrollView>
+
     </Grid>
 </ContentPage>
