@@ -27,20 +27,22 @@
                               RowSpacing="12"
                               ColumnSpacing="12">
                             <Label Grid.Row="0"
-                                   Text="Most-mesic tree species"
+                                   Text="Observed tree species"
                                    VerticalOptions="Center" />
-                            <Label Grid.Row="0"
+                            <Label x:Name="ObservedSpeciesLabel"
+                                   Grid.Row="0"
                                    Grid.Column="1"
-                                   Text="Awaiting backend data"
+                                   Text="No species recorded"
                                    HorizontalTextAlignment="End"
                                    TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
                             <Label Grid.Row="1"
-                                   Text="Most-mesic underbrush species"
+                                   Text="Candidate habitat types"
                                    VerticalOptions="Center" />
-                            <Label Grid.Row="1"
+                            <Label x:Name="CandidateTypesLabel"
+                                   Grid.Row="1"
                                    Grid.Column="1"
-                                   Text="Awaiting backend data"
+                                   Text="None"
                                    HorizontalTextAlignment="End"
                                    TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
@@ -56,7 +58,8 @@
                             <Border Padding="12"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
                                     StrokeShape="RoundRectangle 8">
-                                <Label Text="Awaiting backend data"
+                                <Label x:Name="HabitatTypeLabel"
+                                       Text="No matching habitat type"
                                        FontSize="20"
                                        FontAttributes="Bold"
                                        HorizontalOptions="Center" />
@@ -68,28 +71,18 @@
                 <Border Padding="16"
                         StrokeShape="RoundRectangle 12">
                     <VerticalStackLayout Spacing="14">
-                        <Label Text="Next-most-mesic species"
+                        <Label Text="Habitat type indicator"
                                FontSize="20"
                                FontAttributes="Bold" />
-                        <Label Text="These fields will be populated by the backend."
+                        <Label Text="Habitat type details from the observed stand species."
                                TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Next-most-mesic tree species"
+                            <Label Text="Indicator species"
                                    FontAttributes="Bold" />
-                            <Border Padding="12"
-                                    StrokeShape="RoundRectangle 8">
-                                <Label Text="Awaiting backend data"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
-                            </Border>
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Next-most-mesic underbrush species"
-                                   FontAttributes="Bold" />
-                            <Border Padding="12"
-                                    StrokeShape="RoundRectangle 8">
-                                <Label Text="Awaiting backend data"
+                            <Border Padding="12">
+                                <Label x:Name="IndicatorSpeciesLabel"
+                                       Text="No matching habitat type"
                                        TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
                             </Border>
                         </VerticalStackLayout>
