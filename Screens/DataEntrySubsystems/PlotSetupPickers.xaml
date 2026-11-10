@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.PlotSetupPickers"
+             Title="Plot Setup"
+             BackgroundColor="{StaticResource Gray950}">
+
+    <ScrollView>
+        <Grid Padding="20"
+              RowSpacing="16"
+              ColumnSpacing="14"
+              RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto"
+              ColumnDefinitions="*, *">
+
+            <!-- ========================================== -->
+            <!-- 1. Active Plot Banner Header               -->
+            <!-- ========================================== -->
+            <Border Grid.Row="0" Grid.ColumnSpan="2"
+                    Stroke="{StaticResource Gray600}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    BackgroundColor="{StaticResource Gray900}"
+                    Padding="14, 10">
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="Configuring Plot:" 
+                           FontSize="16" 
+                           TextColor="{StaticResource Gray300}" 
+                           VerticalOptions="Center" />
+                    <Label x:Name="PlotIdLabel" 
+                           Text="#--" 
+                           FontSize="18" 
+                           FontAttributes="Bold" 
+                           TextColor="{StaticResource SecondaryDarkText}" 
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- ========================================== -->
+            <!-- 2. Plot Topographic Position (Code 58)     -->
+            <!-- ========================================== -->
+            <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="6">
+                <Label Text="Plot Topographic Position"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}" />
+
+                <Border Stroke="{StaticResource Gray600}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        BackgroundColor="{StaticResource Gray900}"
+                        Padding="8, 2">
+                    <Picker x:Name="TopoPositionPicker"
+                            Title="Select topographic position..."
+                            TitleColor="{StaticResource Gray400}"
+                            TextColor="{StaticResource White}"
+                            SelectedIndexChanged="OnTopoPositionChanged">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>1 = bottom</x:String>
+                                <x:String>2 = lower slope</x:String>
+                                <x:String>3 = mid-slope</x:String>
+                                <x:String>4 = upper slope</x:String>
+                                <x:String>5 = ridge top</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ========================================== -->
+            <!-- 3. Plot Site Preparation (Code 59)         -->
+            <!-- ========================================== -->
+            <VerticalStackLayout Grid.Row="2" Grid.ColumnSpan="2" Spacing="6">
+                <Label Text="Plot Site Preparation"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}" />
+
+                <Border Stroke="{StaticResource Gray600}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        BackgroundColor="{StaticResource Gray900}"
+                        Padding="8, 2">
+                    <Picker x:Name="SitePrepPicker"
+                            Title="Select site preparation..."
+                            TitleColor="{StaticResource Gray400}"
+                            TextColor="{StaticResource White}"
+                            SelectedIndexChanged="OnSitePrepChanged">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>1 = none</x:String>
+                                <x:String>2 = mechanical</x:String>
+                                <x:String>3 = burn</x:String>
+                                <x:String>4 = road cuts, road fills, and 'stockable road beds</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </VerticalStackLayout>
+
+            <BoxView Grid.Row="3" Grid.ColumnSpan="2"
+                     HeightRequest="1"
+                     Color="{StaticResource Gray600}"
+                     Margin="0, 2" />
+
+            <!-- ========================================== -->
+            <!-- 4. Slope & Aspect Physical Entries         -->
+            <!-- ========================================== -->
+            <VerticalStackLayout Grid.Row="4" Grid.Column="0" Spacing="4">
+                <Label Text="Slope (%)" FontSize="13" TextColor="{StaticResource Gray300}" />
+                <Border Stroke="{StaticResource Gray600}" 
+                        StrokeShape="RoundRectangle 8" 
+                        BackgroundColor="{StaticResource Gray900}" 
+                        Padding="10, 0">
+                    <Entry x:Name="SlopeEntry"
+                           Keyboard="Numeric"
+                           Placeholder="0"
+                           PlaceholderColor="{StaticResource Gray500}"
+                           TextColor="{StaticResource White}"
+                           TextChanged="OnPlotValuesChanged" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="4" Grid.Column="1" Spacing="4">
+                <Label Text="Aspect (°)" FontSize="13" TextColor="{StaticResource Gray300}" />
+                <Border Stroke="{StaticResource Gray600}" 
+                        StrokeShape="RoundRectangle 8" 
+                        BackgroundColor="{StaticResource Gray900}" 
+                        Padding="10, 0">
+                    <Entry x:Name="AspectEntry"
+                           Keyboard="Numeric"
+                           Placeholder="0 - 360"
+                           PlaceholderColor="{StaticResource Gray500}"
+                           TextColor="{StaticResource White}"
+                           TextChanged="OnPlotValuesChanged" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ========================================== -->
+            <!-- 5. Coordinates (Lat / Lon)                 -->
+            <!-- ========================================== -->
+            <VerticalStackLayout Grid.Row="5" Grid.Column="0" Spacing="4">
+                <Label Text="Latitude" FontSize="13" TextColor="{StaticResource Gray300}" />
+                <Border Stroke="{StaticResource Gray600}" 
+                        StrokeShape="RoundRectangle 8" 
+                        BackgroundColor="{StaticResource Gray900}" 
+                        Padding="10, 0">
+                    <Entry x:Name="LatEntry"
+                           Keyboard="Numeric"
+                           Placeholder="46.000000"
+                           PlaceholderColor="{StaticResource Gray500}"
+                           TextColor="{StaticResource White}"
+                           TextChanged="OnPlotValuesChanged" />
+                </Border>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="5" Grid.Column="1" Spacing="4">
+                <Label Text="Longitude" FontSize="13" TextColor="{StaticResource Gray300}" />
+                <Border Stroke="{StaticResource Gray600}" 
+                        StrokeShape="RoundRectangle 8" 
+                        BackgroundColor="{StaticResource Gray900}" 
+                        Padding="10, 0">
+                    <Entry x:Name="LonEntry"
+                           Keyboard="Numeric"
+                           Placeholder="-117.000000"
+                           PlaceholderColor="{StaticResource Gray500}"
+                           TextColor="{StaticResource White}"
+                           TextChanged="OnPlotValuesChanged" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- ========================================== -->
+            <!-- 6. Single Canopy Photo Capture Hub Button  -->
+            <!-- ========================================== -->
+            <Button Grid.Row="6" Grid.ColumnSpan="2"
+                    Text="📷 Capture Canopy Photos"
+                    Clicked="OnTakePhotosClicked"
+                    BackgroundColor="{StaticResource Tertiary}"
+                    TextColor="{StaticResource White}"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    Margin="0, 4, 0, 0" />
+
+        </Grid>
+    </ScrollView>
+</ContentPage>

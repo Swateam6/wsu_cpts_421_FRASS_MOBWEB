@@ -40,6 +40,9 @@ public class Plot
     public double Latitude { get; set; }
     public double Longitude { get; set; }
 
+
+    public int topoGraphicPosition;
+    public int plotPrep;
     // The individual tree measurements
     public ObservableCollection<Tree> TreeList { get; set; } = new();
     public ObservableCollection<outtree> outList { get; set; } = new();
