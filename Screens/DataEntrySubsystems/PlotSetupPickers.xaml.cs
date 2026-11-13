@@ -15,6 +15,8 @@ public partial class PlotSetupPickers : ContentPage
     private async void OnTakePhotosClicked(object sender, EventArgs e)
     {
         // Prompt for layer choice and navigate to camera screen
+
+        await Shell.Current.GoToAsync("PlotSetupScreen");
     }
     private void OnTopoPositionChanged(object sender,EventArgs e)
     {
