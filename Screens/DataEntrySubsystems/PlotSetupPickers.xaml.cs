@@ -11,12 +11,13 @@ public partial class PlotSetupPickers : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        PlotIdLabel.Text = DataService.CurrentPlot.PlotNumber.ToString();
     }
     private async void OnTakePhotosClicked(object sender, EventArgs e)
     {
         // Prompt for layer choice and navigate to camera screen
 
-        await Shell.Current.GoToAsync("PlotSetupScreen");
+        await Shell.Current.GoToAsync("PlotEntryScreen");
     }
     private void OnTopoPositionChanged(object sender,EventArgs e)
     {

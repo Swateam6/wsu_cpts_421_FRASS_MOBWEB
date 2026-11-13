@@ -10,7 +10,7 @@ namespace MOBWEB_TEST.sqllite
         [Indexed]
         public int ParentStandId { get; set; }
 
-
+         
         [PrimaryKey, AutoIncrement]
         [Column("id")]
         public int Id { get; set; }
@@ -44,6 +44,13 @@ namespace MOBWEB_TEST.sqllite
 
         [Column("Habitat-Type")]
         public string HabitatType { get; set; } = string.Empty;
+
+
+        [Column("plot_top")]
+        public int plotTop { get; set; }
+
+        [Column("plot_prep")]
+        public int prep { get; set; }
 
 
         public double size { get; set; }

@@ -87,6 +87,15 @@
                 </Border>
             </VerticalStackLayout>
 
+            <Button Text="Go To Photos"
+                    Clicked="OnTakePhotosClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    Margin="0, 8, 0, 0" />
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

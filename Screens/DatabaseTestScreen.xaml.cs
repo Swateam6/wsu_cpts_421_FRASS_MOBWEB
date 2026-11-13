@@ -203,7 +203,7 @@ public partial class DatabaseTestScreen : ContentPage
 
         output += $"\n── plot_data ({plots.Count} records) ──\n";
         foreach (var p in plots)
-            output += $"  ID:{p.Id} | StandFK:{p.ParentStandId} | ({p.Latitude:F4},{p.Longitude:F4}) | Elev:{p.Elevation}ft\n";
+            output += $"  ID:{p.Id} | StandFK:{p.ParentStandId} | ({p.Latitude:F4},{p.Longitude:F4}) | Elev:{p.Elevation}ft | Position:{p.plotTop} | Prep:{p.prep}\n";
 
         output += $"\n── tree_data ({trees.Count} records) ──\n";
         foreach (var t in trees)
