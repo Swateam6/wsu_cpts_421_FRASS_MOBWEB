@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.PlotSetupPickers"
+             Title="Plot Setup"
+             BackgroundColor="{StaticResource Gray950}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <!-- 1. Active Plot Banner Header -->
+            <Border Stroke="{StaticResource Gray600}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    BackgroundColor="{StaticResource Gray900}"
+                    Padding="14, 10">
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="Configuring Plot:" 
+                           FontSize="16" 
+                           TextColor="{StaticResource Gray300}" 
+                           VerticalOptions="Center" />
+                    <Label x:Name="PlotIdLabel" 
+                           Text="#--" 
+                           FontSize="18" 
+                           FontAttributes="Bold" 
+                           TextColor="{StaticResource SecondaryDarkText}" 
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- 2. Plot Topographic Position (Code 58) -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Plot Topographic Position"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}" />
+
+                <Border Stroke="{StaticResource Gray600}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        BackgroundColor="{StaticResource Gray900}"
+                        Padding="8, 2">
+                    <Picker x:Name="TopoPositionPicker"
+                            Title="Select topographic position..."
+                            TitleColor="{StaticResource Gray400}"
+                            TextColor="{StaticResource White}"
+                            SelectedIndexChanged="OnTopoPositionChanged">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>1 = bottom</x:String>
+                                <x:String>2 = lower slope</x:String>
+                                <x:String>3 = mid-slope</x:String>
+                                <x:String>4 = upper slope</x:String>
+                                <x:String>5 = ridge top</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- 3. Plot Site Preparation (Code 59) -->
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Plot Site Preparation"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource White}" />
+
+                <Border Stroke="{StaticResource Gray600}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 8"
+                        BackgroundColor="{StaticResource Gray900}"
+                        Padding="8, 2">
+                    <Picker x:Name="SitePrepPicker"
+                            Title="Select site preparation..."
+                            TitleColor="{StaticResource Gray400}"
+                            TextColor="{StaticResource White}"
+                            SelectedIndexChanged="OnSitePrepChanged">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>1 = none</x:String>
+                                <x:String>2 = mechanical</x:String>
+                                <x:String>3 = burn</x:String>
+                                <x:String>4 = road cuts, road fills, and 'stockable road beds</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </VerticalStackLayout>
+
+            <Button Text="Go To Photos"
+                    Clicked="OnTakePhotosClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    Margin="0, 8, 0, 0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

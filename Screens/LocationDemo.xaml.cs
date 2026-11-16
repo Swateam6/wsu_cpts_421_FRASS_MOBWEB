@@ -128,7 +128,7 @@ public partial class LocationDemo : ContentPage
     private async void OnStartPlotClicked(object sender, EventArgs e)
     {
         // Navigate to the data entry screen once the cruiser arrives
-        await Shell.Current.GoToAsync("PlotEntryScreen");
+        await Shell.Current.GoToAsync("PlotSetupPickers");
     }
     private async void OnOverridePlotClicked(object sender, EventArgs e)
     {
@@ -139,7 +139,7 @@ public partial class LocationDemo : ContentPage
             DataService.CurrentPlot.Longitude = _viewModel.Longitude;
         }
 
-        await Shell.Current.GoToAsync("PlotEntryScreen");
+        await Shell.Current.GoToAsync("PlotSetupPickers");
     }
     private double DegreesToRadians(double degrees)
     {

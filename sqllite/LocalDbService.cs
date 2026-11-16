@@ -448,6 +448,8 @@ namespace MOBWEB_TEST.sqllite
                                 // PERSIST THE OVERRIDDEN GPS COORDINATES
                                 existingPlot.Latitude = (float)plot.Latitude;
                                 existingPlot.Longitude = (float)plot.Longitude;
+                                existingPlot.plotTop = plot.topoGraphicPosition;
+                                existingPlot.prep = plot.plotPrep;
 
                                 tran.Update(existingPlot);
                                 plotId = existingPlot.Id;
@@ -460,7 +462,9 @@ namespace MOBWEB_TEST.sqllite
                                     ParentStandId = standId,
                                     Slope = plot.Slope,
                                     Aspect = plot.Aspect,
-                                    Date = DateTime.Now
+                                    Date = DateTime.Now,
+                                    
+                                    
                                 };
                                 plotId = plotRow.Id;
                                 tran.Insert(plotRow);

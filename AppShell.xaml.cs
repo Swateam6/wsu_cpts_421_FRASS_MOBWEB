@@ -27,6 +27,7 @@ namespace MOBWEB_TEST
             Routing.RegisterRoute("FormerOutTreeMeasurements", typeof(Screens.DataEntrySubsystems.FormerOutTreeMeasurements));
             Routing.RegisterRoute("FormerTreeOutDefects", typeof(Screens.DataEntrySubsystems.FormerOutTreeDefects));
             Routing.RegisterRoute("ChangeInOutTree", typeof(Screens.DataEntrySubsystems.ChangeInOutTree));
+            Routing.RegisterRoute("PlotSetupPickers", typeof(Screens.DataEntrySubsystems.PlotSetupPickers));
         }
     }
 }
