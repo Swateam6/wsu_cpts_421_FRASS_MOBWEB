@@ -8,6 +8,17 @@ public partial class HabitatTypeOverrideScreen : ContentPage
     public HabitatTypeOverrideScreen()
     {
         InitializeComponent();
+        LoadSavedPhotos();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        LoadSavedPhotos();
+    }
+
+    private void LoadSavedPhotos()
+    {
         LoadPhoto(OverstoryFileName, OverstoryImage, OverstoryPlaceholder);
         LoadPhoto(UnderstoryFileName, UnderstoryImage, UnderstoryPlaceholder);
     }
@@ -41,7 +52,12 @@ public partial class HabitatTypeOverrideScreen : ContentPage
         {
             await Navigation.PushModalAsync(new HabitatTypePhotoViewerScreen(
                 slotName,
-                photoPath));
+                photoPath,
+                updatedPhotoPath => CommitPhotoChangeAsync(
+                    fileName,
+                    updatedPhotoPath,
+                    image,
+                    placeholder)));
             return;
         }
 
@@ -96,6 +112,41 @@ public partial class HabitatTypeOverrideScreen : ContentPage
         image.IsVisible = hasPhoto;
         placeholder.IsVisible = !hasPhoto;
     }
+
+    private static Task CommitPhotoChangeAsync(
+        string fileName,
+        string? updatedPhotoPath,
+        Image image,
+        Label placeholder)
+    {
+        var currentPhotoPath = GetPhotoPath(fileName);
+        if (updatedPhotoPath is null)
+        {
+            if (File.Exists(currentPhotoPath))
+                File.Delete(currentPhotoPath);
+        }
+        else if (!PathsEqual(updatedPhotoPath, currentPhotoPath))
+        {
+            if (File.Exists(currentPhotoPath))
+            {
+                var previousPhotoPath = Path.Combine(
+                    FileSystem.AppDataDirectory,
+                    $"{Path.GetFileNameWithoutExtension(fileName)}-previous-{Guid.NewGuid():N}.jpg");
+                File.Move(currentPhotoPath, previousPhotoPath);
+            }
+
+            File.Move(updatedPhotoPath, currentPhotoPath);
+        }
+
+        LoadPhoto(fileName, image, placeholder);
+        return Task.CompletedTask;
+    }
+
+    private static bool PathsEqual(string firstPath, string secondPath) =>
+        string.Equals(
+            Path.GetFullPath(firstPath),
+            Path.GetFullPath(secondPath),
+            StringComparison.OrdinalIgnoreCase);
 
     private static string GetPhotoPath(string fileName) =>
         Path.Combine(FileSystem.AppDataDirectory, fileName);

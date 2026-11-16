@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.HabitatTypePhotoViewerScreen"
              Background="Black">
-    <Grid RowDefinitions="Auto,*"
+    <Grid RowDefinitions="Auto,*,Auto"
           Padding="12">
         <Grid Grid.Row="0"
               ColumnDefinitions="*,Auto">
@@ -21,5 +21,17 @@
         <Image x:Name="PhotoImage"
                Grid.Row="1"
                Aspect="AspectFit" />
+        <Grid Grid.Row="2"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="8">
+            <Button Text="Retake"
+                    Clicked="OnRetakeClicked" />
+            <Button Grid.Column="1"
+                    Text="Discard"
+                    Clicked="OnDiscardClicked" />
+            <Button Grid.Column="2"
+                    Text="Done"
+                    Clicked="OnCloseClicked" />
+        </Grid>
     </Grid>
 </ContentPage>
