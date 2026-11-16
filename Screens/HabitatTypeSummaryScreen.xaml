@@ -81,6 +81,9 @@
                                 </Image>
                             </Border>
                         </VerticalStackLayout>
+
+                        <Button Text="Add habitat photos"
+                                Clicked="OnAddHabitatPhotosClicked" />
                     </VerticalStackLayout>
                 </Border>
 

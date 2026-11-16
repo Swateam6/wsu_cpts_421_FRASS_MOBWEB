@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.HabitatTypePhotoViewerScreen"
+             Background="Black">
+    <Grid RowDefinitions="Auto,*"
+          Padding="12">
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto">
+            <Label x:Name="TitleLabel"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center" />
+            <Button Grid.Column="1"
+                    Text="Close"
+                    TextColor="White"
+                    Background="Transparent"
+                    Clicked="OnCloseClicked" />
+        </Grid>
+        <Image x:Name="PhotoImage"
+               Grid.Row="1"
+               Aspect="AspectFit" />
+    </Grid>
+</ContentPage>

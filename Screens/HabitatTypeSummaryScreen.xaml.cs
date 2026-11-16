@@ -151,6 +151,11 @@ public partial class HabitatTypeSummaryScreen : ContentPage
         await OpenImageExternallyAsync(habitatTypePlantImageSource);
     }
 
+    private async void OnAddHabitatPhotosClicked(object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("HabitatTypeOverrideScreen");
+    }
+
     private async Task OpenImageExternallyAsync(string? imageSource)
     {
         if (string.IsNullOrWhiteSpace(imageSource))

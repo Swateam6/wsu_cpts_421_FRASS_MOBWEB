@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.HabitatTypeOverrideScreen"
+             Title="Habitat Type Photos">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.Row="0"
+                             Padding="24,24,24,12"
+                             Spacing="6">
+            <Label Text="Habitat Type Photos"
+                   FontSize="28"
+                   FontAttributes="Bold" />
+            <Label Text="Add photos to document the overstory and understory."
+                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,12,24,24"
+                                 Spacing="20">
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0"
+                                         Spacing="10">
+                        <Label Text="Overstory Photo"
+                               FontSize="18"
+                               FontAttributes="Bold" />
+                        <Border HeightRequest="150"
+                                WidthRequest="150"
+                                HorizontalOptions="Center"
+                                Padding="0"
+                                StrokeShape="RoundRectangle 12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOverstoryTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid>
+                                <Image x:Name="OverstoryImage"
+                                       Aspect="AspectFill"
+                                       IsVisible="False" />
+                                <Label x:Name="OverstoryPlaceholder"
+                                       Text="Tap to take a photo"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalTextAlignment="Center"
+                                       Padding="12" />
+                            </Grid>
+                        </Border>
+                        <Picker Title="Select tree species"
+                                AutomationId="OverstorySpeciesPicker" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1"
+                                         Spacing="10">
+                        <Label Text="Understory photo"
+                               FontSize="18"
+                               FontAttributes="Bold" />
+                        <Border HeightRequest="150"
+                                WidthRequest="150"
+                                HorizontalOptions="Center"
+                                Padding="0"
+                                StrokeShape="RoundRectangle 12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnUnderstoryTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid>
+                                <Image x:Name="UnderstoryImage"
+                                       Aspect="AspectFill"
+                                       IsVisible="False" />
+                                <Label x:Name="UnderstoryPlaceholder"
+                                       Text="Tap to take a photo"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalTextAlignment="Center"
+                                       Padding="12" />
+                            </Grid>
+                        </Border>
+                        <Picker Title="Select understory species"
+                                AutomationId="UnderstorySpeciesPicker" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Border Padding="16"
+                        StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="New habitat type result"
+                               FontSize="20"
+                               FontAttributes="Bold" />
+                        <Label Text="A habitat type based on the submitted photos and labels will appear here."
+                               TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                        <Border Padding="12"
+                                Background="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
+                                StrokeShape="RoundRectangle 8">
+                            <Label Text="No new habitat type result"
+                                   FontSize="20"
+                                   HorizontalOptions="Center"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+                        <Button Text="Override habitat type" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
