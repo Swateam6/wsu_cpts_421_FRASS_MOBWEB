@@ -24,6 +24,7 @@ namespace MOBWEB_TEST
             // Register Screens (CRITICAL FOR NAVIGATION)
             builder.Services.AddTransient<EntryScreen>();
             builder.Services.AddTransient<PlotCoordinateSet>();
+            builder.Services.AddTransient<PlotHabitatTypeScreen>();
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
