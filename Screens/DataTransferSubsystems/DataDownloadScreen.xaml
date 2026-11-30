@@ -24,13 +24,39 @@
              HorizontalTextAlignment="Center"
              SemanticProperties.HeadingLevel="Level2" />
 
-            <Label
-             Text="Local Database Contents"
-             FontSize="13"
-             FontAttributes="Bold"
-             TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
-             Margin="4,8,0,0" />
+            <Button
+                x:Name="DownloadData"
+                Text="Download Cruise From Website"
+                Clicked="OnDownloadDataClicked"
+                HorizontalOptions="Fill"
+                HeightRequest="52"
+                CornerRadius="10"
+                FontSize="16"
+                FontAttributes="Bold" />
 
+            <Label
+                Text="Downloaded Cruise"
+                FontSize="13"
+                FontAttributes="Bold"
+                TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
+                Margin="4,8,0,0" />
+
+            <Border
+                StrokeShape="RoundRectangle 10"
+                Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                StrokeThickness="1"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
+                Padding="12"
+                HeightRequest="360">
+                <ScrollView>
+                    <Label x:Name="PackageLabel"
+                       Text="Press the button to fetch the latest cruise you have already published to the website under this account"
+                       FontSize="12"
+                       FontFamily="Courier"
+                       LineBreakMode="WordWrap" />
+                </ScrollView>
+            </Border>
+            
             <Border
              StrokeShape="RoundRectangle 10"
              Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
