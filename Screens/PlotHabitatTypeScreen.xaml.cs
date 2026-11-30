@@ -1,24 +1,181 @@
-using MOBWEB_TEST.sqllite;
+using MOBWEB_TEST.Models;
+using MOBWEB_TEST.Models.Habitats.Fvs;
+using MOBWEB_TEST.Services;
 
 namespace MOBWEB_TEST.Screens;
 
 public partial class PlotHabitatTypeScreen : ContentPage
 {
-    private readonly LocalDbService _database;
+    // Habitat images are bundled as MauiAssets with this logical-name prefix (see MOBWEB_TEST.csproj).
+    private const string HabitatAssetPrefix = "habitat_";
 
-    public PlotHabitatTypeScreen(LocalDbService database)
+    private List<Plot> _plots = [];
+    private string? _habitatTypeImageSource;
+    private string? _plantImageSource;
+
+    public PlotHabitatTypeScreen()
     {
         InitializeComponent();
-        _database = database;
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
 
-        var plots = await _database.GetAllPlotDataAsync();
-        PlotPicker.ItemsSource = plots
-            .Select((plot, index) => $"Plot {index + 1} ({plot.Latitude:F4}, {plot.Longitude:F4})")
+        // Plots of the stand currently being cruised (in memory, not the SQLite database).
+        _plots = DataService.CurrentStand?.PlotList?.ToList() ?? [];
+        PlotPicker.ItemsSource = _plots
+            .Select(plot => $"Plot {plot.PlotNumber} ({plot.Latitude:F4}, {plot.Longitude:F4})")
             .ToList();
+
+        ClearPlotDetails();
+    }
+
+    private void OnPlotSelectedIndexChanged(object? sender, EventArgs e)
+    {
+        var index = PlotPicker.SelectedIndex;
+        if (index < 0 || index >= _plots.Count)
+        {
+            ClearPlotDetails();
+            return;
+        }
+
+        var species = (_plots[index].TreeList ?? [])
+            .Select(tree => tree.Species?.Trim())
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Select(code => code!.ToUpperInvariant())
+            .Distinct()
+            .OrderBy(code => code)
+            .ToList();
+
+        OverstorySpeciesLabel.Text = species.Count > 0
+            ? string.Join(", ", species)
+            : "No species recorded";
+
+        var habitatTypes = HabitatTypeService.GetPossibleHabitatTypes(species);
+        HabitatTypePicker.ItemsSource = habitatTypes.ToList();
+        HabitatTypePicker.IsEnabled = habitatTypes.Count > 0;
+        NoHabitatTypesLabel.IsVisible = habitatTypes.Count == 0;
+
+        PlotDetailsContainer.IsVisible = true;
+
+        // Default to the pure overstory (series base) type, e.g. ABGR (500).
+        // Setting SelectedItem raises SelectedIndexChanged, which shows the details.
+        HabitatTypePicker.SelectedItem = habitatTypes.FirstOrDefault(type => type.IsSeriesBase);
+        if (HabitatTypePicker.SelectedItem is null)
+            ClearHabitatTypeSelection();
+    }
+
+    private async void OnHabitatTypeSelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
+        {
+            ClearHabitatTypeSelection();
+            return;
+        }
+
+        ConfirmButton.IsEnabled = true;
+        IndicatorSpeciesLabel.Text = $"{habitatType.IndicatorCommon} ({habitatType.IndicatorLatin})";
+        IndicatorContainer.IsVisible = true;
+
+        // Not every catalog code has bundled images; hide the frame when the file is missing.
+        var habitatImage = await ExistingImageOrNull(habitatType.HabitatImage);
+        var plantImage = await ExistingImageOrNull(habitatType.PlantImage);
+
+        // Ignore a stale result if the selection changed while checking assets.
+        if (!ReferenceEquals(HabitatTypePicker.SelectedItem, habitatType))
+            return;
+
+        _habitatTypeImageSource = habitatImage;
+        HabitatTypeImage.Source = habitatImage;
+        HabitatTypeImageContainer.IsVisible = habitatImage is not null;
+
+        _plantImageSource = plantImage;
+        PlantImage.Source = plantImage;
+        PlantImageContainer.IsVisible = plantImage is not null;
+    }
+
+    private void OnConfirmClicked(object? sender, EventArgs e)
+    {
+        // Not yet connected: saving the selected plot habitat type is a later step.
+    }
+
+    private async void OnHabitatTypeImageTapped(object? sender, TappedEventArgs e)
+    {
+        await OpenImageExternallyAsync(_habitatTypeImageSource);
+    }
+
+    private async void OnPlantImageTapped(object? sender, TappedEventArgs e)
+    {
+        await OpenImageExternallyAsync(_plantImageSource);
+    }
+
+    private void ClearPlotDetails()
+    {
+        PlotDetailsContainer.IsVisible = false;
+        OverstorySpeciesLabel.Text = "No species recorded";
+        HabitatTypePicker.ItemsSource = null;
+        HabitatTypePicker.SelectedItem = null;
+        NoHabitatTypesLabel.IsVisible = false;
+        ClearHabitatTypeSelection();
+    }
+
+    private void ClearHabitatTypeSelection()
+    {
+        ConfirmButton.IsEnabled = false;
+        IndicatorContainer.IsVisible = false;
+        IndicatorSpeciesLabel.Text = string.Empty;
+
+        _habitatTypeImageSource = null;
+        HabitatTypeImage.Source = null;
+        HabitatTypeImageContainer.IsVisible = false;
+
+        _plantImageSource = null;
+        PlantImage.Source = null;
+        PlantImageContainer.IsVisible = false;
+    }
+
+    private static async Task<string?> ExistingImageOrNull(string imageName)
+    {
+        try
+        {
+            return await FileSystem.AppPackageFileExistsAsync(HabitatAssetPrefix + imageName)
+                ? imageName
+                : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private async Task OpenImageExternallyAsync(string? imageSource)
+    {
+        if (string.IsNullOrWhiteSpace(imageSource))
+            return;
+
+        try
+        {
+            var cachedImagePath = Path.Combine(FileSystem.CacheDirectory, imageSource);
+
+            if (!File.Exists(cachedImagePath))
+            {
+                await using var source = await FileSystem.OpenAppPackageFileAsync(
+                    HabitatAssetPrefix + imageSource);
+                await using var destination = File.Create(cachedImagePath);
+                await source.CopyToAsync(destination);
+            }
+
+            await Launcher.Default.OpenAsync(new OpenFileRequest(
+                "Open habitat image",
+                new ReadOnlyFile(cachedImagePath)));
+        }
+        catch (Exception exception) when (exception is IOException or FeatureNotSupportedException)
+        {
+            await DisplayAlert(
+                "Unable to open image",
+                $"The habitat image could not be opened: {exception.Message}",
+                "OK");
+        }
     }
 }

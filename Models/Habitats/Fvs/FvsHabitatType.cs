@@ -17,6 +17,9 @@ public sealed record FvsHabitatType(
     string IndicatorLatin)
 {
     /// <summary>True when this entry is the bare series type (for example, ABGR 500).</summary>
+    /// <summary>Picker-friendly label, for example "ABGR/CLUN (520)".</summary>
+    public string DisplayName => $"{Code} ({FvsCode})";
+
     public bool IsSeriesBase => string.Equals(Code, SeriesCode, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Bundled habitat image file name, following the app's asset naming (for example, abgr_clun_520_habtyp.webp).</summary>
