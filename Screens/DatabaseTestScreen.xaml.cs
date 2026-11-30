@@ -219,7 +219,7 @@ public partial class DatabaseTestScreen : ContentPage
         output += $"\n── Out Trees: ({outs.Count} records) ──\n";
         foreach (var o in outs)
         {
-            output += $" PlotFK:{o.plot_id} | Tree In Plot#:{o.rotationNumber} | Species:{o.speices} | DBH:{o.dbh}\n";
+            output += $" PlotFK:{o.plot_id} | Tree In Plot#:{o.rotationNumber} | Species:{o.species} | DBH:{o.dbh}\n";
         }
 
         OutputLabel.Text = output;

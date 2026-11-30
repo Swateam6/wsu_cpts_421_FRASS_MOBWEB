@@ -477,7 +477,7 @@ namespace MOBWEB_TEST.sqllite
                                 {
                                     Id = 0,
                                     plot_id = plotId, // Passes -1 through to the SQLite table
-                                    speices = outTree.Species,
+                                    species = outTree.Species,
                                     dbh = (float)outTree.Dbh,
                                     rotationNumber=rot,
                                 };
