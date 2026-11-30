@@ -16,15 +16,43 @@
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
 
-            <Label Text="Tree Species (e.g., DF, PP):"
+            <Label Text="Tree Species:"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
-            <Entry x:Name="SpeciesEntry"
-                   Placeholder="Enter Species"
-                   FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
-                   ClearButtonVisibility="WhileEditing" />
+            <Picker x:Name="SpeciesPicker"
+                    Title="Select Species"
+                    FontFamily="OpenSansRegular"
+                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                    TitleColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Secondary}}">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>western white pine</x:String>
+                        <x:String>western larch</x:String>
+                        <x:String>Douglas-fir</x:String>
+                        <x:String>grand fir</x:String>
+                        <x:String>western hemlock</x:String>
+                        <x:String>western redcedar</x:String>
+                        <x:String>lodgepole pine</x:String>
+                        <x:String>Engelmann spruce</x:String>
+                        <x:String>subalpine fir</x:String>
+                        <x:String>ponderosa pine</x:String>
+                        <x:String>mountain hemlock</x:String>
+                        <x:String>whitebark pine</x:String>
+                        <x:String>limber pine</x:String>
+                        <x:String>subalpine larch</x:String>
+                        <x:String>pinyon pine</x:String>
+                        <x:String>Rocky Mountain juniper</x:String>
+                        <x:String>Pacific yew</x:String>
+                        <x:String>quaking aspen</x:String>
+                        <x:String>Cottonwood species</x:String>
+                        <x:String>Rocky Mountain maple</x:String>
+                        <x:String>paper birch</x:String>
+                        <x:String>other hardwoods</x:String>
+                        <x:String>other softwoods</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
 
             <Label Text="DBH (Inches):"
                    FontFamily="OpenSansRegular"
@@ -55,7 +83,7 @@
                   ColumnSpacing="15"
                   Margin="0,15,0,0">
 
-                <!-- Row 0: Primary Tally Actions (Save IN Tree swapped into Column 0) -->
+                <!-- Row 0: Primary Tally Actions -->
                 <Button x:Name="SaveTreeData"
                         Grid.Row="0"
                         Grid.Column="0"

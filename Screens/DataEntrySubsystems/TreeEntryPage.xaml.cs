@@ -17,13 +17,11 @@ public partial class TreeEntryPage : ContentPage
         // If returning from TreeOutCheck or Height entry where a tree was created, clear inputs
         if (DataService.CurrentTree == null || DataService.CurrentTree.Dbh == 0)
         {
-            SpeciesEntry.Text = string.Empty;
             DbhEntry.Text = string.Empty;
         }
         else
         {
             // Restore draft values if returning without saving
-            SpeciesEntry.Text = DataService.CurrentTree.Species;
             DbhEntry.Text = DataService.CurrentTree.Dbh > 0 ? DataService.CurrentTree.Dbh.ToString("F1") : string.Empty;
         }
     }
@@ -35,11 +33,10 @@ public partial class TreeEntryPage : ContentPage
             DataService.StartNewTree();
         }
 
-        string species = SpeciesEntry.Text?.Trim();
+        string species = SpeciesPicker.SelectedItem.ToString();
         if (string.IsNullOrWhiteSpace(species))
         {
             await DisplayAlert("Missing Species", "Please enter a valid species code.", "OK");
-            SpeciesEntry.Focus();
             return;
         }
 
@@ -66,9 +63,9 @@ public partial class TreeEntryPage : ContentPage
         DataService.StartNewTree();
 
         // 3. Clear inputs for next stem
-        SpeciesEntry.Text = string.Empty;
+       
         DbhEntry.Text = string.Empty;
-        SpeciesEntry.Focus();
+        
     }
 
     private async void OnOutTreeClicked(object sender, EventArgs e)
@@ -78,11 +75,11 @@ public partial class TreeEntryPage : ContentPage
             DataService.newOut();
         }
 
-        string species = SpeciesEntry.Text?.Trim();
+        string species = SpeciesPicker.SelectedItem.ToString();
         if (string.IsNullOrWhiteSpace(species))
         {
             await DisplayAlert("Missing Species", "Please enter a valid species code.", "OK");
-            SpeciesEntry.Focus();
+            
             return;
         }
 
@@ -109,9 +106,9 @@ public partial class TreeEntryPage : ContentPage
         DataService.newOut();
 
         // 3. Clear inputs for next stem
-        SpeciesEntry.Text = string.Empty;
+       
         DbhEntry.Text = string.Empty;
-        SpeciesEntry.Focus();
+        
     }
 
     private async void OnHeightClicked(object sender, EventArgs e)
