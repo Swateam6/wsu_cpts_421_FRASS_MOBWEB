@@ -54,28 +54,9 @@
                 </Picker.ItemsSource>
             </Picker>
 
-            <Label Text="DBH (Inches):"
-                   FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
-                   FontAttributes="Bold" />
-            <Entry x:Name="DbhEntry"
-                   Placeholder="0.0"
-                   Keyboard="Numeric"
-                   FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
-                   ClearButtonVisibility="WhileEditing" />
+           
 
-            <Button x:Name="CheckLimitingDistButton"
-                    Text="Borderline Tree? (Check Limiting Distance)"
-                    Clicked="OnNotSureClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
-                    FontFamily="OpenSansRegular"
-                    FontSize="14"
-                    FontAttributes="Bold"
-                    CornerRadius="8"
-                    HeightRequest="48"
-                    Margin="0,5,0,0" />
+           
 
             <Grid ColumnDefinitions="*, *"
                   RowDefinitions="Auto, Auto, Auto"

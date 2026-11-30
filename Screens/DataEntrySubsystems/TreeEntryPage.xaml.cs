@@ -14,16 +14,7 @@ public partial class TreeEntryPage : ContentPage
     {
         base.OnAppearing();
 
-        // If returning from TreeOutCheck or Height entry where a tree was created, clear inputs
-        if (DataService.CurrentTree == null || DataService.CurrentTree.Dbh == 0)
-        {
-            DbhEntry.Text = string.Empty;
-        }
-        else
-        {
-            // Restore draft values if returning without saving
-            DbhEntry.Text = DataService.CurrentTree.Dbh > 0 ? DataService.CurrentTree.Dbh.ToString("F1") : string.Empty;
-        }
+        
     }
 
     private async void OnSaveTreeData(object sender, EventArgs e)
@@ -40,19 +31,13 @@ public partial class TreeEntryPage : ContentPage
             return;
         }
 
-        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
-        {
-            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
-            DbhEntry.Focus();
-            return;
-        }
+       
 
         int assignedRotationId = DataService.GetNextRotationNumber();
 
         // 1. Assign values to active IN tree
         DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentTree.Species = species;
-        DataService.CurrentTree.Dbh = dbh;
         DataService.CurrentTree.Id = assignedRotationId;
         DataService.CurrentTree.RotationNumber = assignedRotationId;
 
@@ -64,7 +49,7 @@ public partial class TreeEntryPage : ContentPage
 
         // 3. Clear inputs for next stem
        
-        DbhEntry.Text = string.Empty;
+        
         
     }
 
@@ -83,19 +68,13 @@ public partial class TreeEntryPage : ContentPage
             return;
         }
 
-        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
-        {
-            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
-            DbhEntry.Focus();
-            return;
-        }
+       
 
         int assignedRotationId = DataService.GetNextRotationNumber();
 
         // 1. Assign values to active OUT tree
         DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
         DataService.CurrentOut.Species = species;
-        DataService.CurrentOut.Dbh = dbh;
         DataService.CurrentOut.Id = assignedRotationId;
         DataService.CurrentOut.RotationNumber = assignedRotationId;
 
@@ -107,7 +86,7 @@ public partial class TreeEntryPage : ContentPage
 
         // 3. Clear inputs for next stem
        
-        DbhEntry.Text = string.Empty;
+        
         
     }
 
@@ -130,8 +109,5 @@ public partial class TreeEntryPage : ContentPage
         await Shell.Current.GoToAsync("TreeHeightEntryPage");
     }
 
-    private async void OnNotSureClicked(object sender, EventArgs e)
-    {
-        await Shell.Current.GoToAsync("TreeOutCheck");
-    }
+   
 }
