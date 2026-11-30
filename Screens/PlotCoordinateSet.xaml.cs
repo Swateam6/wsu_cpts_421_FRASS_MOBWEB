@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using MOBWEB_TEST.Models;
 using MOBWEB_TEST.Services;
 using MOBWEB_TEST.sqllite;
 using System;
@@ -25,13 +26,21 @@ public partial class PlotCoordinateSet : ContentPage
         base.OnAppearing();
 
         // 1. Fetch the Kamiak stand from SQLite
-        var stands = await _database.GetAllStandDataAsync();
-        var kamiak = stands.FirstOrDefault(s => s.HabitatType == "Kamiak Butte");
+
+        int activeStandId = DataService.CurrentStand?.StandId ?? 0;
+        _availablePlots = activeStandId > 0
+            ? await _database.GetPlotsForStandAsync(activeStandId)
+            : new List<plot_data>();
+
+        _availablePlots = _availablePlots
+        .Where(p => p.plotTop == 0 && p.prep == 0)
+        .ToList();
+
 
         // THE MISSING STEP: Actually grab the plots from the database!
-        if (kamiak != null)
+        if (activeStandId != 0)
         {
-            _availablePlots = await _database.GetPlotsForStandAsync(kamiak.Id);
+            _availablePlots = await _database.GetPlotsForStandAsync(activeStandId);
         }
         else
         {
