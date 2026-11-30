@@ -1,5 +1,5 @@
 using MOBWEB_TEST.Services;
-using MOBWEB_TEST.Models.Habitats;
+using MOBWEB_TEST.Models.Habitats.Fvs;
 
 namespace MOBWEB_TEST.Screens;
 
@@ -96,13 +96,13 @@ public partial class HabitatTypeSummaryScreen : ContentPage
 
     private void OnHabitatTypeSelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (HabitatTypePicker.SelectedItem is HabitatType habitatType)
+        if (HabitatTypePicker.SelectedItem is FvsHabitatType habitatType)
             DisplayHabitatType(habitatType);
         else
             ClearHabitatTypeSelection();
     }
 
-    private void DisplayHabitatType(HabitatType habitatType)
+    private void DisplayHabitatType(FvsHabitatType habitatType)
     {
         HabitatTypeLabel.Text = habitatType.Code;
         IndicatorSpeciesLabel.Text =

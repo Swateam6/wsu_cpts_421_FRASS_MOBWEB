@@ -1,12 +1,11 @@
-using MOBWEB_TEST.Models.Habitats;
+using MOBWEB_TEST.Models.Habitats.Fvs;
 
 namespace MOBWEB_TEST.Services;
 
 public static class HabitatTypeService
 {
     private static readonly HashSet<string> seenSpecies = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<HabitatType> possibleHabitatTypes = new();
-    private static HabitatVariant habitatVariant = HabitatVariantRegistry.Get("IE");
+    private static readonly List<FvsHabitatType> possibleHabitatTypes = new();
 
     /// <summary>
     /// The tree species currently observed anywhere in the active stand.
@@ -21,24 +20,16 @@ public static class HabitatTypeService
     }
 
     /// <summary>
-    /// The habitat types supported by the observed overstory species.
+    /// The habitat types of the highest-ranked series supported by the observed overstory species,
+    /// ordered by FVS code.
     /// </summary>
-    public static IReadOnlyCollection<HabitatType> PossibleHabitatTypes
+    public static IReadOnlyCollection<FvsHabitatType> PossibleHabitatTypes
     {
         get
         {
             Refresh();
             return possibleHabitatTypes;
         }
-    }
-
-    /// <summary>
-    /// Selects the habitat definitions used for inference.
-    /// </summary>
-    public static void SetVariant(string variantCode)
-    {
-        habitatVariant = HabitatVariantRegistry.Get(variantCode);
-        Refresh();
     }
 
     /// <summary>
@@ -58,46 +49,31 @@ public static class HabitatTypeService
             }
         }
 
-        var matchingSeries = GetHighestMoistureSeries();
+        var series = GetHighestCodeSeries();
 
-        // Flatten the highest-moisture series into its candidate habitat types.
-        foreach (var habitatType in matchingSeries.SelectMany(series => series.Types))
-            possibleHabitatTypes.Add(habitatType);
+        if (series is not null)
+            possibleHabitatTypes.AddRange(series.Types.OrderBy(type => type.FvsCode));
     }
 
     /// <summary>
-    /// Returns the most likely habitat type based on the observed tree species.
+    /// Returns the base habitat type of the highest FVS-code series supported by the observed tree species.
     /// </summary>
-    public static HabitatType GetCurrentHabitatType()
+    public static FvsHabitatType GetCurrentHabitatType()
     {
         Refresh();
 
-        if (possibleHabitatTypes.Count == 0)
-        {
-            throw new InvalidOperationException(
-                $"No habitat type matches the observed species in the {habitatVariant.VariantCode} variant.");
-        }
+        var series = GetHighestCodeSeries()
+            ?? throw new InvalidOperationException(
+                $"No habitat type matches the observed species in the {FvsHabitatCatalog_IE.VariantCode} variant.");
 
-        var matchingSeries = GetHighestMoistureSeries();
-
-        return matchingSeries[0].Types[0];
+        return series.BaseType;
     }
 
-    private static List<HabitatSeries> GetHighestMoistureSeries()
+    private static FvsHabitatSeries? GetHighestCodeSeries()
     {
-        // Find habitat series whose overstory species have been observed.
-        var matchingSeries = habitatVariant.Series
+        // Among the series whose overstory species have been observed, the highest FVS code wins.
+        return FvsHabitatCatalog_IE.Series
             .Where(series => series.OverstorySpecies.Any(seenSpecies.Contains))
-            .ToList();
-
-        if (matchingSeries.Count == 0)
-            return matchingSeries;
-
-        // Identify the greatest moisture rank among the matching series.
-        var highestMoistureRank = matchingSeries.Max(series => series.MoistureRank);
-        // Exclude every matching series below the highest moisture rank.
-        return matchingSeries
-            .Where(series => series.MoistureRank == highestMoistureRank)
-            .ToList();
+            .MaxBy(series => series.Rank);
     }
 }
