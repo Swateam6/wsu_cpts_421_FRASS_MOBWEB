@@ -16,8 +16,8 @@ namespace MOBWEB_TEST.sqllite
         public int rotationNumber { get; set; }
 
 
-        [Column("speices")]
-        public string speices { get; set; }
+        [Column("species")]
+        public string species { get; set; }
 
         [Column("dbh")]
         public float dbh { get; set; }
