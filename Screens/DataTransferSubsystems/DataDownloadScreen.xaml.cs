@@ -2,7 +2,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using MOBWEB_TEST.Services;
-
+using MOBWEB_TEST.Models;
 namespace MOBWEB_TEST.Screens.DataTransferSubsystems;
 
 public partial class DataDownloadScreen : ContentPage
@@ -33,7 +33,8 @@ public partial class DataDownloadScreen : ContentPage
             switch (result)
             {
                 case AuthService.CruiseFetchResult.Success:
-                    ShowPackage(json!);
+                    await HandlePackageAsync(json!);
+                    await PrintDatabaseContents(); // update after download
                     break;
                 case AuthService.CruiseFetchResult.NoCruiseAvailable:
                     PackageLabel.Text = "No cruise has been sent yet. Build one in the Cruise Builder on the FRASS website and press Send Data To Phone with this account.";
@@ -54,27 +55,102 @@ public partial class DataDownloadScreen : ContentPage
             if (button != null) button.IsEnabled = true;
         }
     }
+    private async Task HandlePackageAsync(string json)
+    {
+        CruisePackage? pkg;
+        try { pkg = JsonSerializer.Deserialize<CruisePackage>(json); }
+        catch (JsonException ex) { PackageLabel.Text = $"The cruise could not be read: {ex.Message}"; return; }
 
-    private void ShowPackage(string json)
+        if (pkg == null || pkg.Stands.Count == 0) { PackageLabel.Text = "The cruise package was empty."; return; }
+        if (pkg.SchemaVersion != 1) { PackageLabel.Text = $"Unsupported cruise format version {pkg.SchemaVersion}. Update the app."; return; }
+
+        PackageLabel.Text = CruisePackageFormatter.Format(pkg);   // keep the preview
+
+        // pressing Download again shouldn't wipe a cruise that is already loaded
+        if (pkg.PackageId == await _dbService.GetCurrentPackageIdAsync())
+        {
+            await AuthService.AckCruisePackageAsync(pkg.PackageId);
+            await DisplayAlert("Already Loaded", "This cruise is already on the phone.", "OK");
+            return;
+        }
+
+        if (await _dbService.HasUnsentCruiseDataAsync())
+        {
+            bool replace = await DisplayAlert("Unsent Data",
+                "This phone has cruise data that hasn't been uploaded. Loading this cruise erases it.",
+                "Erase and Load", "Cancel");
+            if (!replace) return;
+        }
+
+        var (ok, message) = await _dbService.ImportCruisePackageAsync(pkg);
+        if (ok)
+        {
+            // drop in-memory objects built from the old database
+            DataService.CurrentParcel = new Parcel();
+            DataService.CurrentStand = new Stand();
+            DataService.CurrentPlot = new Plot();
+            DataService.CurrentTree = new Tree();
+
+            if (!await AuthService.AckCruisePackageAsync(pkg.PackageId))
+                message += "\nThe website couldn't be notified; pressing Download again will retry.";
+        }
+        await DisplayAlert(ok ? "Success" : "Import Failed", message, "OK");
+    }
+
+    private async Task PrintDatabaseContents()
     {
         try
         {
-            var pkg = JsonSerializer.Deserialize<CruisePackage>(json);
-            if (pkg == null || pkg.Stands.Count == 0)
+            await _dbService.InitAsync();   // runs the column additions before any query touches the new columns
+
+            var trees = await _dbService.GetAllTreeDataAsync();
+            var plots = await _dbService.GetAllPlotDataAsync();
+            var stands = await _dbService.GetAllStandDataAsync();
+            var parcels = await _dbService.GetAllParcelDataAsync();
+            var users = await _dbService.GetAllUserDataAsync();
+            var defects = await _dbService.GetAllDefectDataAsync();
+            var cruises = await _dbService.GetAllCruiseDataAsync();
+
+            var output = "═══════════════════════════════════════════\n";
+            output += "DATABASE CONTENTS\n";
+            output += "═══════════════════════════════════════════\n\n";
+
+            output += $"── user_data ({users.Count} records) ──\n";
+            foreach (var u in users)
+                output += $"  ID:{u.Id}\n";
+
+            output += $"── cruise_data ({cruises.Count} records) ──\n";
+            foreach (var c in cruises)
+                output += $"  {c.CruiseName} | {(c.IsFixedPlot ? "radius" : "BAF")} {c.PlotSize} | minDBH {c.MinDbh}\n";
+
+            output += $"\n── parcel_data ({parcels.Count} records) ──\n";
+            foreach (var p in parcels)
+                output += $"  ID:{p.Id} | Acres:{p.Acres}ac\n";
+
+            output += $"\n── stand_data ({stands.Count} records) ──\n";
+            foreach (var s in stands)
+                output += $"  ID:{s.Id} | {s.StandName} | ParcelFK:{s.ParcelID} | {s.Acres}ac | {s.PlotsPerAcre:0.00}/ac\n";
+
+            output += $"\n── plot_data ({plots.Count} records) ──\n";
+            foreach (var p in plots)
+                output += $"  ID:{p.Id} | StandFK:{p.ParentStandId} | Plot {p.PlotNumber} | ({p.Latitude:F4},{p.Longitude:F4}) | size:{p.size}\n";
+
+            output += $"\n── tree_data ({trees.Count} records) ──\n";
+            foreach (var t in trees)
+                output += $"  ID:{t.Id} | PlotFK:{t.parentPlotId} | Species:{t.Species} | DBH:{t.DiameterBreastHeight} | Height: {t.Height}\n";
+
+            output += $"\n── defect_data ({defects.Count} records) ──\n";
+            foreach (var d in defects)
             {
-                PackageLabel.Text = "The cruise package was empty.";
-                return;
+                output += $"  ID:{d.Id} | TreeFK:{d.parentTreeId} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
             }
-            if (pkg.SchemaVersion != 1)
-            {
-                PackageLabel.Text = $"This cruise uses format version {pkg.SchemaVersion}, which this version of the app can't read. Update the app.";
-                return;
-            }
-            PackageLabel.Text = CruisePackageFormatter.Format(pkg);
+
+            OutputLabel.Text = output;
         }
-        catch (JsonException ex)
+        catch (Exception ex)
         {
-            PackageLabel.Text = $"The cruise could not be read: {ex.Message}";
+            OutputLabel.Text = $"Failed to load database contents:\n{ex.Message}";
         }
+
     }
 }

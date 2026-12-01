@@ -29,6 +29,20 @@ namespace MOBWEB_TEST.sqllite
         [Column("acres")]
         public float Acres { get; set; }
 
+        [Column("stand_name")] 
+        public string StandName { get; set; } = "";
+
+        [Column("source_table")] 
+        public string SourceTable { get; set; } = "";
+
+        [Column("source_object_id")] 
+        public string SourceObjectId { get; set; } = "";
+
+        [Column("plots_per_acre")] 
+        public double PlotsPerAcre { get; set; }
+
+        [Column("is_fixed_plot")] 
+        public bool IsFixedPlot { get; set; }
 
     }
 }

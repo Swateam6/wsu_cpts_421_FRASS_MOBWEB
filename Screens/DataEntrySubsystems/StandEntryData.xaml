@@ -77,7 +77,7 @@
                 <Label Text="Basal Area Factor (BAF):"
                        FontSize="16"
                        FontAttributes="Bold"
-                       TextColor="{StaticResource Tertiary}" />
+                       TextColor="{StaticResource White}" />
                 <Picker x:Name="BafPicker"
                         Title="Select BAF..."
                         BackgroundColor="{StaticResource White}"

@@ -120,11 +120,21 @@ namespace MOBWEB_TEST.Services
             catch (HttpRequestException) { return (CruiseFetchResult.NetworkError, null); }
             catch (TaskCanceledException) { return (CruiseFetchResult.NetworkError, null); }
         }
-
+        public static async Task<bool> AckCruisePackageAsync(string packageId)
+        {
+            try
+            {
+                using var resp = await SendAuthorizedAsync(() => new HttpRequestMessage(HttpMethod.Post,
+                    $"{BaseUrl}{ApiPath}{PackagePath}?packageId={Uri.EscapeDataString(packageId)}"));
+                return resp != null && resp.IsSuccessStatusCode;
+            }
+            catch (HttpRequestException) { return false; }
+            catch (TaskCanceledException) { return false; }
+        }
         /// <summary>
         /// LOGIN/LOGOUT
         /// </summary>
-        
+
         public async Task<LoginResult> LoginAsync()
         {
             //generate a random code verifier and challenge for proof key code exchange (used in oauth for login)

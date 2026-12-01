@@ -31,21 +31,6 @@ public partial class DatabaseTestScreen : ContentPage
         }
     }
 
-    private async void OnPopulateDatabaseClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            await _db.InitAsync();
-            OutputLabel.Text = "Populating database...";
-            await PopulateSampleData();
-            OutputLabel.Text = "Database populated successfully!";
-        }
-        catch (Exception ex)
-        {
-            OutputLabel.Text = $"Error: {ex.Message}";
-        }
-    }
-
     private async void OnPrintContentsClicked(object sender, EventArgs e)
     {
         try

@@ -52,6 +52,14 @@ namespace MOBWEB_TEST.sqllite
         [Column("plot_prep")]
         public int prep { get; set; }
 
+        [Column("plot_number")] 
+        public int PlotNumber { get; set; }
+
+        [Column("planned_latitude")]
+        public double PlannedLatitude { get; set; }
+
+        [Column("planned_longitude")]
+        public double PlannedLongitude { get; set; }
 
         public double size { get; set; }
 
