@@ -30,8 +30,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("plot_slope(degrees)")]
         public double Slope { get; set; }
 
-        [Column("plot_elevation(ft)")]
-        public double Elevation { get; set; }
 
         [Column("plot_image_filepath")]
         public string ImagePath { get; set; } = string.Empty;
