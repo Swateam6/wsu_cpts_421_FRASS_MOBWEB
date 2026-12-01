@@ -18,5 +18,8 @@ namespace MOBWEB_TEST.sqllite
 
         [Column("parcel_acres")]
         public float Acres { get; set; }
+
+        [Column("parcel_label")] 
+        public string ParcelLabel { get; set; } = "";
     }
 }

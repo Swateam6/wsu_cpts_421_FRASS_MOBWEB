@@ -45,19 +45,36 @@ namespace MOBWEB_TEST.sqllite
         [Column("Habitat-Type")]
         public string HabitatType { get; set; } = string.Empty;
 
-
         [Column("plot_top")]
         public int plotTop { get; set; }
 
         [Column("plot_prep")]
         public int prep { get; set; }
 
+        [Column("plot_number")] 
+        public int PlotNumber { get; set; }
+
         [Column("elevation")]
         public double elevation { get; set; }
 
 
-        public double size { get; set; }
+        [Column("planned_latitude")]
+        public double PlannedLatitude { get; set; }
 
+        [Column("planned_longitude")]
+        public double PlannedLongitude { get; set; }
+
+        [Column("plot_size")]
+        public double size { get; set; } //baf or radius
+
+        [Column("is_fixed_plot")]
+        public bool IsFixedPlot { get; set; }              // actual
+
+        [Column("planned_size")] 
+        public double PlannedSize { get; set; }             // as sent by the cruise
+
+        [Column("planned_is_fixed_plot")] 
+        public bool PlannedIsFixedPlot { get; set; }
 
     }
 }

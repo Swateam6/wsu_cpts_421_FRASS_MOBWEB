@@ -33,6 +33,7 @@ namespace MOBWEB_TEST.sqllite
             await _connection.CreateTableAsync<parcel_data>();
             await _connection.CreateTableAsync<user_data>();
             await _connection.CreateTableAsync<outtree_data>();
+            await _connection.CreateTableAsync<cruise_data>();
 
             _isInitialized = true;
         }
@@ -51,6 +52,7 @@ namespace MOBWEB_TEST.sqllite
                 await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='parcel_data'");
                 await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='user_data'");
                 await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='outtree_data'");
+                await _connection.ExecuteAsync("DELETE FROM sqlite_sequence WHERE name='cruise_data'");
             }
         }
 
@@ -85,6 +87,166 @@ namespace MOBWEB_TEST.sqllite
         public async Task DeleteUserDataAsync(user_data data)
         {
             await _connection.DeleteAsync(data);
+        }
+
+        /// CRUISE FUNCTIONS -----------------------------------
+        public async Task<string?> GetCurrentPackageIdAsync()
+        {
+            await InitAsync();
+            return (await _connection.Table<cruise_data>().FirstOrDefaultAsync())?.ServerPackageId;
+        }
+
+        public async Task<bool> HasUnsentCruiseDataAsync()
+        {
+            await InitAsync();
+            return await _connection.Table<tree_data>().CountAsync() > 0
+                || await _connection.Table<outtree_data>().CountAsync() > 0
+                || await _connection.Table<defect_data>().CountAsync() > 0;
+        }
+        public async Task<List<cruise_data>> GetAllCruiseDataAsync()
+        {
+            await InitAsync();
+            return await _connection.Table<cruise_data>().ToListAsync();
+        }
+        public async Task<cruise_data?> GetCurrentCruiseAsync()
+        {
+            await InitAsync();
+            return await _connection.Table<cruise_data>().FirstOrDefaultAsync();
+        }
+        public async Task<(bool Success, string Message)> ImportCruisePackageAsync(CruisePackage pkg)
+        {
+            await InitAsync();
+
+            if (pkg.Design == null || !(pkg.Design.PlotSize > 0))
+                return (false, "The cruise has no BAF or plot radius.");
+            if (pkg.Stands.Count == 0 || pkg.Stands.Any(s => s.Plots.Count == 0))
+                return (false, "The cruise has no stands, or a stand with no plots.");
+
+            int.TryParse(await SecureStorage.Default.GetAsync("user_id"), out int userId);
+
+            try
+            {
+                await _connection.RunInTransactionAsync(tran =>
+                {
+                    // children first; this is the "replace what's on the phone" step
+                    tran.DeleteAll<defect_data>();
+                    tran.DeleteAll<outtree_data>();
+                    tran.DeleteAll<tree_data>();
+                    tran.DeleteAll<plot_data>();
+                    tran.DeleteAll<stand_data>();
+                    tran.DeleteAll<parcel_data>();
+                    tran.DeleteAll<cruise_data>();
+                    tran.DeleteAll<user_data>();
+                    tran.Execute("DELETE FROM sqlite_sequence");
+
+                    if (userId > 0) tran.InsertOrReplace(new user_data { Id = userId });
+
+                    var parcelIds = new Dictionary<string, int>();
+                    foreach (var s in pkg.Stands)
+                    {
+                        int parcelId = 0;
+                        if (s.Parcel != null)
+                        {
+                            string key = $"{s.Parcel.Table}:{s.Parcel.ObjectId}";
+                            if (!parcelIds.TryGetValue(key, out parcelId))
+                            {
+                                var parcelRow = new parcel_data { parentUserId = userId, Date = DateTime.Now, ParcelLabel = s.Parcel.Label ?? "" };
+                                tran.Insert(parcelRow);
+                                parcelIds[key] = parcelId = parcelRow.Id;
+                            }
+                        }
+
+                        string? variant = s.Attr("fvs_variant", "variant");
+                        var standRow = new stand_data
+                        {
+                            ParcelID = parcelId,
+                            Date = DateTime.Now,
+                            Acres = (float)s.Acres,
+                            FvsVariant = variant?.Trim().Length == 2 ? variant.Trim().ToUpperInvariant() : string.Empty,
+                            SiteIndex = s.Attr("site_index", "siteindex") ?? string.Empty,
+                            HabitatType = s.Attr("habitat_type", "habitattype") ?? string.Empty,
+                            StandName = s.Name,
+                            SourceTable = s.SourceTable,
+                            SourceObjectId = s.ObjectId,
+                            PlotsPerAcre = s.PlotsPerAcre,
+                            IsFixedPlot = pkg.Design.IsFixedPlot
+                        };
+                        tran.Insert(standRow);
+
+                        foreach (var p in s.Plots.OrderBy(p => p.PlotNo))
+                        {
+                            var c = p.Geom?.Coordinates;   // [longitude, latitude]
+                            if (c == null || c.Length < 2)
+                                throw new InvalidOperationException($"{s.Name} has a plot without a location.");
+
+                            tran.Insert(new plot_data
+                            {
+                                ParentStandId = standRow.Id,
+                                PlotNumber = p.PlotNo,
+                                Date = DateTime.Now,
+                                Longitude = (float)c[0],
+                                Latitude = (float)c[1],
+                                PlannedLongitude = c[0],
+                                PlannedLatitude = c[1],
+                                size = pkg.Design.PlotSize,
+                                IsFixedPlot = pkg.Design.IsFixedPlot,
+                                PlannedSize = pkg.Design.PlotSize,
+                                PlannedIsFixedPlot = pkg.Design.IsFixedPlot
+                            });
+                        }
+                    }
+
+                    tran.Insert(new cruise_data
+                    {
+                        ServerPackageId = pkg.PackageId,
+                        CruiseName = pkg.CruiseName,
+                        Notes = pkg.Notes ?? "",
+                        DateSent = pkg.CreatedUtc?.ToLocalTime() ?? DateTime.Now,
+                        IsFixedPlot = pkg.Design.IsFixedPlot,
+                        PlotSize = pkg.Design.PlotSize,
+                        MinDbh = pkg.Design.MinDbhIn ?? 0
+                    });
+                });
+
+                return (true, $"Loaded \"{pkg.CruiseName}\": {pkg.Stands.Count} stand(s), {pkg.Stands.Sum(s => s.Plots.Count)} plot(s).");
+            }
+            catch (Exception ex)
+            {
+                // RunInTransaction rolls back, so the old data is untouched
+                return (false, $"Import failed, your local data was not changed: {ex.Message}");
+            }
+        }
+
+        // baf changes or plot radius changes will cause the plots to be re-tallied, so we need to know which plots have not yet been tallied
+        public async Task<List<plot_data>> GetUntalliedPlotsForStandAsync(int standId)
+        {
+            await InitAsync();
+            var tallied = (await _connection.QueryScalarsAsync<int>(
+                "SELECT DISTINCT parent_plot_id FROM tree_data UNION SELECT DISTINCT plot_id FROM outtree_data")).ToHashSet();
+            return (await GetPlotsForStandAsync(standId)).Where(p => !tallied.Contains(p.Id)).ToList();
+        }
+
+       
+        public async Task ApplyPlotDesignAsync(int standId, bool isFixed, double size, IEnumerable<int> plotIds)
+        {
+            await InitAsync();
+            var ids = plotIds.ToHashSet();
+            await _connection.RunInTransactionAsync(tran =>
+            {
+                var stand = tran.Find<stand_data>(standId);
+                if (stand != null)
+                {
+                    stand.IsFixedPlot = isFixed;      // the website importer reads the stand's flag first
+                    tran.Update(stand);
+                }
+                foreach (var p in tran.Table<plot_data>().Where(p => p.ParentStandId == standId).ToList())
+                {
+                    if (!ids.Contains(p.Id)) continue;
+                    p.size = size;
+                    p.IsFixedPlot = isFixed;
+                    tran.Update(p);
+                }
+            });
         }
 
         /// PARCEL FUNCTIONS -----------------------------------

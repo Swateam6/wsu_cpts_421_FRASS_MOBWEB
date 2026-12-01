@@ -11,10 +11,6 @@
                                FontSize="28"
                                FontAttributes="Bold"
                                HorizontalOptions="Center"/>
-
-                        <Button Text="Populate Database"
-                                Clicked="OnPopulateDatabaseClicked"
-                                HorizontalOptions="Fill"/>
                         <Button Text="Print Database Contents"
                                 Clicked="OnPrintContentsClicked"
                                 HorizontalOptions="Fill"/>

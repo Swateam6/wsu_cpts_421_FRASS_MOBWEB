@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Net;
 
 namespace MOBWEB_TEST.Services
 {
@@ -21,6 +22,11 @@ namespace MOBWEB_TEST.Services
         public enum LoginResult { Success, Cancelled, Failed, NetworkError }
         public enum UploadResult { Success, NotLoggedIn, Failed, NetworkError }
 
+
+        /// <summary>
+        /// UPLOAD
+        /// </summary>
+        
         // longer time for uploads
         static readonly HttpClient UploadHttp = new() { Timeout = TimeSpan.FromMinutes(5) };
         public static async Task<UploadResult> UploadDatabaseAsync(string dbPath)
@@ -71,6 +77,64 @@ namespace MOBWEB_TEST.Services
                 try { File.Delete(snapshot); } catch { }
             }
         }
+
+        /// <summary>
+        /// DOWNLOAD
+        /// </summary>
+        public enum CruiseFetchResult { Success, NotLoggedIn, NoCruiseAvailable, Failed, NetworkError }
+        const string PackagePath = "/MobilePackage.ashx";
+
+        // bearer token, one 401 -> refresh -> retry; null means not logged in
+        static async Task<HttpResponseMessage?> SendAuthorizedAsync(Func<HttpRequestMessage> build)
+        {
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                var token = await GetAccessTokenAsync();
+                if (string.IsNullOrEmpty(token)) return null;
+
+                var req = build();
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var resp = await Http.SendAsync(req);
+                if (resp.StatusCode != HttpStatusCode.Unauthorized) return resp;
+
+                resp.Dispose();
+                if (!await RefreshAsync()) return null;
+            }
+            return null;
+        }
+
+        public static async Task<(CruiseFetchResult Result, string? Json)> FetchCruisePackageAsync()
+        {
+            try
+            {
+                // no ?new=1: always returns the newest package, even after it was received once,
+                // so the preview can be repeated
+                using var resp = await SendAuthorizedAsync(() =>
+                    new HttpRequestMessage(HttpMethod.Get, $"{BaseUrl}{ApiPath}{PackagePath}"));
+
+                if (resp == null) return (CruiseFetchResult.NotLoggedIn, null);
+                if (resp.StatusCode == HttpStatusCode.NoContent) return (CruiseFetchResult.NoCruiseAvailable, null);
+                if (!resp.IsSuccessStatusCode) return (CruiseFetchResult.Failed, null);
+                return (CruiseFetchResult.Success, await resp.Content.ReadAsStringAsync());
+            }
+            catch (HttpRequestException) { return (CruiseFetchResult.NetworkError, null); }
+            catch (TaskCanceledException) { return (CruiseFetchResult.NetworkError, null); }
+        }
+        public static async Task<bool> AckCruisePackageAsync(string packageId)
+        {
+            try
+            {
+                using var resp = await SendAuthorizedAsync(() => new HttpRequestMessage(HttpMethod.Post,
+                    $"{BaseUrl}{ApiPath}{PackagePath}?packageId={Uri.EscapeDataString(packageId)}"));
+                return resp != null && resp.IsSuccessStatusCode;
+            }
+            catch (HttpRequestException) { return false; }
+            catch (TaskCanceledException) { return false; }
+        }
+        /// <summary>
+        /// LOGIN/LOGOUT
+        /// </summary>
+
         public async Task<LoginResult> LoginAsync()
         {
             //generate a random code verifier and challenge for proof key code exchange (used in oauth for login)
