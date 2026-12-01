@@ -52,6 +52,9 @@ namespace MOBWEB_TEST.sqllite
         [Column("plot_prep")]
         public int prep { get; set; }
 
+        [Column("elevation")]
+        public double elevation { get; set; }
+
 
         public double size { get; set; }
 

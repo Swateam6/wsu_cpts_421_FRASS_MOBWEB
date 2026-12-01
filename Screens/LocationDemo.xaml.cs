@@ -127,6 +127,7 @@ public partial class LocationDemo : ContentPage
 
     private async void OnStartPlotClicked(object sender, EventArgs e)
     {
+        DataService.CurrentPlot.Elevation = _viewModel.Altitude;
         // Navigate to the data entry screen once the cruiser arrives
         await Shell.Current.GoToAsync("PlotSetupPickers");
     }
@@ -137,6 +138,7 @@ public partial class LocationDemo : ContentPage
             // 1. Remove the rogue minus sign so coordinates remain accurate
             DataService.CurrentPlot.Latitude = _viewModel.Latitude;
             DataService.CurrentPlot.Longitude = _viewModel.Longitude;
+            DataService.CurrentPlot.Elevation = _viewModel.Altitude;
         }
 
         await Shell.Current.GoToAsync("PlotSetupPickers");
