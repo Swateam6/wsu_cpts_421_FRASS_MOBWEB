@@ -12,6 +12,17 @@ public partial class TreeHeightEntryPage : ContentPage
     private double crownHeight;
     private double crownRatio;
 
+    private class PlotTreeOption
+    {
+        public int SortId { get; set; }
+        public bool IsIn { get; set; }
+        public string Label { get; set; }
+        public Models.Tree InTree { get; set; }
+        public Models.outtree OutTree { get; set; }
+    }
+
+    private List<PlotTreeOption> _plotTrees = new();
+
     public TreeHeightEntryPage()
     {
         InitializeComponent();
@@ -20,36 +31,136 @@ public partial class TreeHeightEntryPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        PopulatePicker();
+        int previousIndex = TreeNumberPicker.SelectedIndex;
+        PopulatePicker(previousIndex);
     }
 
-    private void PopulatePicker()
+    private void PopulatePicker(int preserveIndex = -1)
     {
+        _plotTrees.Clear();
         TreeNumberPicker.Items.Clear();
 
-        if (DataService.CurrentPlot?.TreeList == null || DataService.CurrentPlot.TreeList.Count == 0)
+        if (DataService.CurrentPlot?.TreeList != null)
+        {
+            foreach (var tree in DataService.CurrentPlot.TreeList)
+            {
+                int id = tree.RotationNumber > 0 ? tree.RotationNumber : tree.Id;
+                string dbhStr = tree.Dbh > 0 ? $" ({tree.Dbh:F1}\")" : "";
+                _plotTrees.Add(new PlotTreeOption
+                {
+                    SortId = id,
+                    IsIn = true,
+                    Label = $"Tree #{id} [IN] - {tree.Species}{dbhStr}",
+                    InTree = tree
+                });
+            }
+        }
+
+        if (DataService.CurrentPlot?.outList != null)
+        {
+            foreach (var outTree in DataService.CurrentPlot.outList)
+            {
+                int id = outTree.RotationNumber > 0 ? outTree.RotationNumber : outTree.Id;
+                string dbhStr = outTree.Dbh > 0 ? $" ({outTree.Dbh:F1}\")" : "";
+                _plotTrees.Add(new PlotTreeOption
+                {
+                    SortId = id,
+                    IsIn = false,
+                    Label = $"Tree #{id} [OUT] - {outTree.Species}{dbhStr}",
+                    OutTree = outTree
+                });
+            }
+        }
+
+        _plotTrees = _plotTrees.OrderBy(t => t.SortId).ToList();
+
+        if (_plotTrees.Count == 0)
         {
             TreeNumberPicker.Title = "No trees found in this plot";
+            HeightAndDefectSection.IsVisible = false;
             return;
         }
 
-        for (int i = 0; i < DataService.CurrentPlot.TreeList.Count; i++)
+        foreach (var item in _plotTrees)
         {
-            var tree = DataService.CurrentPlot.TreeList[i];
-            TreeNumberPicker.Items.Add($"Tree #{tree.Id} - {tree.Species} ({tree.Dbh}\")");
+            TreeNumberPicker.Items.Add(item.Label);
         }
 
-        // Auto-select the last added tree
-        TreeNumberPicker.SelectedIndex = DataService.CurrentPlot.TreeList.Count - 1;
+        if (preserveIndex >= 0 && preserveIndex < _plotTrees.Count)
+            TreeNumberPicker.SelectedIndex = preserveIndex;
+        else
+            TreeNumberPicker.SelectedIndex = 0;
     }
 
     private void OnTreeNumberSelected(object sender, EventArgs e)
     {
         int index = TreeNumberPicker.SelectedIndex;
-        if (index < 0 || DataService.CurrentPlot?.TreeList == null || index >= DataService.CurrentPlot.TreeList.Count)
+        if (index < 0 || index >= _plotTrees.Count)
+        {
+            HeightAndDefectSection.IsVisible = false;
             return;
+        }
 
-        var selectedTree = DataService.CurrentPlot.TreeList[index];
+        var selected = _plotTrees[index];
+
+        if (selected.IsIn && selected.InTree != null)
+        {
+            // IN tree: show height/crown/defect section and pre-fill existing values
+            DataService.CurrentTree = selected.InTree;
+            DbhEntry.Text = selected.InTree.Dbh > 0 ? selected.InTree.Dbh.ToString("F1") : string.Empty;
+
+            calculatedHeight = selected.InTree.Height;
+            crownHeight = selected.InTree.LiveCrownHeight;
+            crownRatio = selected.InTree.CrownRatioPercent / 100.0;
+
+            CalculatedHeightLabel.Text = calculatedHeight > 0
+                ? $"Calculated Height: {calculatedHeight:F1} ft"
+                : "Total Height: -- ft";
+            CalculatedCrownLabel.Text = crownHeight > 0
+                ? $"Live Crown: {crownHeight:F1} ft, Ratio: {selected.InTree.CrownRatioPercent:F0}%"
+                : "Live Crown: -- ft (-- %)";
+
+            HeightAndDefectSection.IsVisible = true;
+            SaveDbhOnlyButton.IsVisible = false; // IN trees use "Log DBH, Height & Crown"
+        }
+        else if (!selected.IsIn && selected.OutTree != null)
+        {
+            // OUT tree: hide all height/crown/defect controls, keep only DBH
+            DbhEntry.Text = selected.OutTree.Dbh > 0 ? selected.OutTree.Dbh.ToString("F1") : string.Empty;
+            HeightAndDefectSection.IsVisible = false;
+            SaveDbhOnlyButton.IsVisible = true;
+        }
+    }
+
+    private async void OnSaveDbhClicked(object sender, EventArgs e)
+    {
+        int index = TreeNumberPicker.SelectedIndex;
+        if (index < 0 || index >= _plotTrees.Count)
+        {
+            await DisplayAlert("Select Tree", "Please select a tree first.", "OK");
+            return;
+        }
+
+        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
+        {
+            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
+            DbhEntry.Focus();
+            return;
+        }
+
+        var selected = _plotTrees[index];
+        if (selected.IsIn && selected.InTree != null)
+        {
+            selected.InTree.Dbh = dbh;
+            await DisplayAlert("Saved", $"DBH of {dbh:F1}\" assigned to Tree #{selected.SortId} [IN].", "OK");
+        }
+        else if (!selected.IsIn && selected.OutTree != null)
+        {
+            selected.OutTree.Dbh = dbh;
+            await DisplayAlert("Saved", $"DBH of {dbh:F1}\" assigned to Tree #{selected.SortId} [OUT].", "OK");
+        }
+
+        PopulatePicker(index);
     }
 
     private async void OnCalculateHeightClicked(object sender, EventArgs e)
@@ -85,7 +196,7 @@ public partial class TreeHeightEntryPage : ContentPage
 
         calculatedHeight = distance * (Math.Tan(topRad) - Math.Tan(bottomRad));
         crownHeight = distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));
-        
+
         if (calculatedHeight < 0) calculatedHeight = 0;
         crownRatio = calculatedHeight > 0 ? (crownHeight / calculatedHeight) : 0;
 
@@ -96,24 +207,64 @@ public partial class TreeHeightEntryPage : ContentPage
     private async void OnSaveHeightClicked(object sender, EventArgs e)
     {
         int index = TreeNumberPicker.SelectedIndex;
-        if (index < 0 || DataService.CurrentPlot?.TreeList == null || index >= DataService.CurrentPlot.TreeList.Count)
+        if (index < 0 || index >= _plotTrees.Count || !_plotTrees[index].IsIn)
         {
-            await DisplayAlert("Select Tree", "Please select a tree to log height for.", "OK");
+            await DisplayAlert("Select IN Tree", "Please select an IN tree to log height for.", "OK");
             return;
         }
 
-        // Apply height values directly to the tree inside the plot list
-        var selectedTree = DataService.CurrentPlot.TreeList[index];
+        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
+        {
+            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
+            DbhEntry.Focus();
+            return;
+        }
+
+        var selectedTree = _plotTrees[index].InTree;
+        selectedTree.Dbh = dbh;
         selectedTree.Height = calculatedHeight;
         selectedTree.LiveCrownHeight = crownHeight;
         selectedTree.CrownRatioPercent = crownRatio * 100;
         selectedTree.IsComplete = true;
 
-        await DisplayAlert("Saved", $"Height of {calculatedHeight:F1}' assigned to Tree #{selectedTree.Id}.", "OK");
-
+        await DisplayAlert("Saved", $"DBH ({dbh:F1}\") and Height ({calculatedHeight:F1}') assigned to Tree #{_plotTrees[index].SortId}.", "OK");
+        PopulatePicker(index);
     }
+
     private async void OnDefectClickClicked(object sender, EventArgs e)
     {
+        int index = TreeNumberPicker.SelectedIndex;
+        if (index >= 0 && index < _plotTrees.Count && _plotTrees[index].IsIn)
+        {
+            DataService.CurrentTree = _plotTrees[index].InTree;
+        }
+
         await Shell.Current.GoToAsync("DefectScreen");
+    }
+
+
+    private async void OnCheckLimitingDistClicked(object sender, EventArgs e)
+    {
+        int index = TreeNumberPicker.SelectedIndex;
+        if (index < 0 || index >= _plotTrees.Count)
+        {
+            await DisplayAlert("Select Tree", "Please select a tree first.", "OK");
+            return;
+        }
+
+        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
+        {
+            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
+            DbhEntry.Focus();
+            return;
+        }
+
+        var selected = _plotTrees[index];
+        if (selected.IsIn && selected.InTree != null)
+            selected.InTree.Dbh = dbh;
+        else if (!selected.IsIn && selected.OutTree != null)
+            selected.OutTree.Dbh = dbh;
+
+        await Shell.Current.GoToAsync("TreeOutCheck");
     }
 }

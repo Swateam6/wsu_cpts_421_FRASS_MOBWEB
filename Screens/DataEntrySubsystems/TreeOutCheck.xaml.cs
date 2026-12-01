@@ -17,9 +17,9 @@ public partial class TreeOutCheck : ContentPage
 
     private void OnCalculateClicked(object sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(SpeciesEntry.Text))
+        if (SpeciesPicker.SelectedIndex == -1)
         {
-            DisplayAlert("Validation", "Please enter a species.", "OK");
+            DisplayAlert("Validation", "Please select a tree species.", "OK");
             return;
         }
 
@@ -55,11 +55,16 @@ public partial class TreeOutCheck : ContentPage
 
     private async void OnTreeInClicked(object sender, EventArgs e)
     {
+        if (DataService.CurrentTree == null)
+            DataService.StartNewTree();
+
         int rotationNum = DataService.GetNextRotationNumber();
+        string species = SpeciesPicker.SelectedItem?.ToString();
 
         DataService.CurrentTree.Id = rotationNum;
+        DataService.CurrentTree.RotationNumber = rotationNum;
         DataService.CurrentTree.plotID = DataService.CurrentPlot.PlotNumber;
-        DataService.CurrentTree.Species = SpeciesEntry.Text.Trim();
+        DataService.CurrentTree.Species = species;
         DataService.CurrentTree.Dbh = _dbh;
         DataService.CurrentTree.Height = 0; // Flags NeedsMeasurement for height entry
 
@@ -71,11 +76,16 @@ public partial class TreeOutCheck : ContentPage
 
     private async void OnTreeOutClicked(object sender, EventArgs e)
     {
+        if (DataService.CurrentOut == null)
+            DataService.newOut();
+
         int rotationNum = DataService.GetNextRotationNumber();
+        string species = SpeciesPicker.SelectedItem?.ToString();
 
         DataService.CurrentOut.Id = rotationNum;
+        DataService.CurrentOut.RotationNumber = rotationNum;
         DataService.CurrentOut.plotID = DataService.CurrentPlot.PlotNumber;
-        DataService.CurrentOut.Species = SpeciesEntry.Text.Trim();
+        DataService.CurrentOut.Species = species;
         DataService.CurrentOut.Dbh = _dbh;
 
         DataService.SaveOutToPlot();

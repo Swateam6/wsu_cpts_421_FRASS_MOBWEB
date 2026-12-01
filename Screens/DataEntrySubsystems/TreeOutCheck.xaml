@@ -9,15 +9,44 @@
         <VerticalStackLayout Padding="20" Spacing="16">
 
             <!-- Species Selection -->
-            <Label Text="Tree Species (e.g., DF, PP):"
+            <Label Text="Tree Species:"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
-            <Entry x:Name="SpeciesEntry"
-                   Placeholder="Enter Species"
-                   FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
-                   ClearButtonVisibility="WhileEditing" />
+            <Picker x:Name="SpeciesPicker"
+                    Title="Select Species"
+                    FontFamily="OpenSansRegular"
+                    BackgroundColor="{StaticResource White}"
+                    TextColor="{StaticResource Black}"
+                    TitleColor="{StaticResource Gray500}">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>western white pine</x:String>
+                        <x:String>western larch</x:String>
+                        <x:String>Douglas-fir</x:String>
+                        <x:String>grand fir</x:String>
+                        <x:String>western hemlock</x:String>
+                        <x:String>western redcedar</x:String>
+                        <x:String>lodgepole pine</x:String>
+                        <x:String>Engelmann spruce</x:String>
+                        <x:String>subalpine fir</x:String>
+                        <x:String>ponderosa pine</x:String>
+                        <x:String>mountain hemlock</x:String>
+                        <x:String>whitebark pine</x:String>
+                        <x:String>limber pine</x:String>
+                        <x:String>subalpine larch</x:String>
+                        <x:String>pinyon pine</x:String>
+                        <x:String>Rocky Mountain juniper</x:String>
+                        <x:String>Pacific yew</x:String>
+                        <x:String>quaking aspen</x:String>
+                        <x:String>Cottonwood species</x:String>
+                        <x:String>Rocky Mountain maple</x:String>
+                        <x:String>paper birch</x:String>
+                        <x:String>other hardwoods</x:String>
+                        <x:String>other softwoods</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
 
             <!-- DBH Entry -->
             <VerticalStackLayout Spacing="4">
@@ -28,7 +57,6 @@
                        BackgroundColor="{StaticResource White}" />
             </VerticalStackLayout>
 
-
             <!-- Tree Slope % Entry -->
             <VerticalStackLayout Spacing="4">
                 <Label Text="Tree Slope (Degrees)" FontAttributes="Bold" FontSize="14" TextColor="{StaticResource Gray600}" />
@@ -37,6 +65,7 @@
                        Placeholder="e.g. 25 (uses plot slope if left blank)"
                        BackgroundColor="{StaticResource White}" />
             </VerticalStackLayout>
+
             <!-- Calculate Button -->
             <Button x:Name="CalculateDistanceButton"
                     Text="Calculate Limiting Distance"
@@ -49,40 +78,37 @@
                     Clicked="OnCalculateClicked" />
 
             <!-- Max Distance Information Card -->
-            <!-- Max Distance Information Card -->
             <Border x:Name="MaxDistanceCard"
-        Stroke="{StaticResource Gray300}"
-        StrokeThickness="1"
-        StrokeShape="RoundRectangle 8"
-        BackgroundColor="{StaticResource Gray100}"
-        Padding="16"
-        IsVisible="False">
+                    Stroke="{StaticResource Gray300}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 8"
+                    BackgroundColor="{StaticResource Gray100}"
+                    Padding="16"
+                    IsVisible="False">
                 <VerticalStackLayout Spacing="6">
-                    <!-- Tree Limiting Distance -->
                     <Label Text="This Tree's Limiting Distance:"
-               FontSize="12"
-               FontAttributes="Bold"
-               TextColor="{StaticResource Gray500}" />
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Gray500}" />
                     <Label x:Name="MaxDistanceLabel"
-               FontSize="22"
-               FontAttributes="Bold"
-               TextColor="{StaticResource Black}" />
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Black}" />
 
                     <BoxView HeightRequest="1" Color="{StaticResource Gray200}" Margin="0,4" />
 
-                    <!-- Plot Maximum Reach -->
                     <Label Text="Max Observed Distance for Current Plot:"
-               FontSize="12"
-               FontAttributes="Bold"
-               TextColor="{StaticResource Gray500}" />
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Gray500}" />
                     <Label x:Name="MaxPlotDistanceLabel"
-               FontSize="18"
-               FontAttributes="Bold"
-               TextColor="{StaticResource Gray900}" />
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Gray900}" />
 
                     <Label x:Name="MeasuredDistanceComparisonLabel"
-               FontSize="13"
-               TextColor="{StaticResource Gray600}" />
+                           FontSize="13"
+                           TextColor="{StaticResource Gray600}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -93,7 +119,6 @@
                   Margin="0,10,0,0"
                   IsVisible="False">
 
-                <!-- Tree IN Button (Green) -->
                 <Button x:Name="TreeInButton"
                         Grid.Column="0"
                         Text="Tree IN"
@@ -104,7 +129,6 @@
                         CornerRadius="8"
                         Clicked="OnTreeInClicked" />
 
-                <!-- Tree OUT Button (Red) -->
                 <Button x:Name="TreeOutButton"
                         Grid.Column="1"
                         Text="Tree OUT"
