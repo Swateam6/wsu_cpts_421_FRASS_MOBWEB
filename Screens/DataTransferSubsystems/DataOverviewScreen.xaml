@@ -67,11 +67,7 @@
                 HeightRequest="52"
                 CornerRadius="10"
                 FontSize="16"
-                Margin="0,20,0,0"
-                BackgroundColor="Transparent"
-                BorderColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
-                BorderWidth="1.5"
-                TextColor="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource White}}" />
+                Margin="0,20,0,0"/>
 
         </VerticalStackLayout>
     </ScrollView>

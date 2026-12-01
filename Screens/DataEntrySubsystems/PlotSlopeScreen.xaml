@@ -11,7 +11,8 @@
             <Label Text="Plot Slope"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource Primary}"
+                   BackgroundColor="{StaticResource Primary}"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10" />
@@ -42,13 +43,13 @@
                 <VerticalStackLayout Spacing="5">
                     <Label Text="Calculated Slope"
                            FontSize="14"
-                           TextColor="{StaticResource Gray500}"
+                           TextColor="{StaticResource White}"
                            HorizontalOptions="Center" />
                     <Label x:Name="SlopeLabel"
                            Text="0.0 %"
                            FontSize="24"
                            FontAttributes="Bold"
-                           TextColor="{StaticResource Primary}"
+                           TextColor="{StaticResource White}"
                            HorizontalOptions="Center" />
                 </VerticalStackLayout>
             </Border>

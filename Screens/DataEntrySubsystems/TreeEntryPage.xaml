@@ -11,7 +11,8 @@
             <Label Text="FRASS - Log Tree"
                    FontSize="22"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource Primary}"
+                   BackgroundColor="{StaticResource Primary}"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>

@@ -3,13 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.TreeHeightEntryPage"
              Title="Tree Height Measurement"
-             BackgroundColor="{StaticResource Primary}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
-            <Label Text="FRASS - Tree Measurements"
+            <Label Text="Tree Measurements"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
+                   BackgroundColor="{StaticResource Primary}"
                    TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
@@ -40,7 +40,7 @@
             <Button x:Name="SaveDbhOnlyButton"
                     Text="Save DBH"
                     Clicked="OnSaveDbhClicked"
-                    BackgroundColor="{StaticResource MidnightBlue}"
+                    BackgroundColor="{StaticResource Primary}"
                     TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
@@ -155,9 +155,9 @@
 
             <!-- Always visible for both IN and OUT trees -->
             <Button x:Name="DefectButton"
-                    Text="Go to measure some defects"
+                    Text="Enter Defects"
                     Clicked="OnDefectClickClicked"
-                    BackgroundColor="{StaticResource MidnightBlue}"
+                    BackgroundColor="{StaticResource Primary}"
                     TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"

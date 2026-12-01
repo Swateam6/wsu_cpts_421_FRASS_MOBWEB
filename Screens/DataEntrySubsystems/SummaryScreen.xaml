@@ -8,10 +8,11 @@
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
 
-            <Label Text="FRASS - Stand Complete"
+            <Label Text="Stand Complete"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource Primary}"
+                   BackgroundColor="{StaticResource Primary}"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,5" />
@@ -19,6 +20,7 @@
             <!-- Stand Totals Card -->
             <Border StrokeThickness="1"
                     Stroke="{StaticResource Primary}"
+                    BackgroundColor="{StaticResource Primary}"
                     Padding="14">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="8" />
@@ -101,7 +103,7 @@
             <Button x:Name="ChangeBoundaryButton"
                     Text="Review / Convert Boundary Trees (OUT ↔ IN)"
                     Clicked="OnChangeBoundaryClicked"
-                    BackgroundColor="{StaticResource Gray600}"
+                    BackgroundColor="{StaticResource Primary}"
                     TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
@@ -124,8 +126,8 @@
             <Button x:Name="SavePlotButton"
                     Text="Done With Plot"
                     Clicked="OnFinishedPlotClicked"
-                    BackgroundColor="{StaticResource Secondary}"
-                    TextColor="{StaticResource Black}"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
