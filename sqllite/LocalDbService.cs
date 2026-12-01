@@ -108,6 +108,11 @@ namespace MOBWEB_TEST.sqllite
             await InitAsync();
             return await _connection.Table<cruise_data>().ToListAsync();
         }
+        public async Task<cruise_data?> GetCurrentCruiseAsync()
+        {
+            await InitAsync();
+            return await _connection.Table<cruise_data>().FirstOrDefaultAsync();
+        }
         public async Task<(bool Success, string Message)> ImportCruisePackageAsync(CruisePackage pkg)
         {
             await InitAsync();
@@ -183,7 +188,10 @@ namespace MOBWEB_TEST.sqllite
                                 Latitude = (float)c[1],
                                 PlannedLongitude = c[0],
                                 PlannedLatitude = c[1],
-                                size = pkg.Design.PlotSize
+                                size = pkg.Design.PlotSize,
+                                IsFixedPlot = pkg.Design.IsFixedPlot,
+                                PlannedSize = pkg.Design.PlotSize,
+                                PlannedIsFixedPlot = pkg.Design.IsFixedPlot
                             });
                         }
                     }
@@ -207,6 +215,38 @@ namespace MOBWEB_TEST.sqllite
                 // RunInTransaction rolls back, so the old data is untouched
                 return (false, $"Import failed, your local data was not changed: {ex.Message}");
             }
+        }
+
+        // baf changes or plot radius changes will cause the plots to be re-tallied, so we need to know which plots have not yet been tallied
+        public async Task<List<plot_data>> GetUntalliedPlotsForStandAsync(int standId)
+        {
+            await InitAsync();
+            var tallied = (await _connection.QueryScalarsAsync<int>(
+                "SELECT DISTINCT parent_plot_id FROM tree_data UNION SELECT DISTINCT plot_id FROM outtree_data")).ToHashSet();
+            return (await GetPlotsForStandAsync(standId)).Where(p => !tallied.Contains(p.Id)).ToList();
+        }
+
+       
+        public async Task ApplyPlotDesignAsync(int standId, bool isFixed, double size, IEnumerable<int> plotIds)
+        {
+            await InitAsync();
+            var ids = plotIds.ToHashSet();
+            await _connection.RunInTransactionAsync(tran =>
+            {
+                var stand = tran.Find<stand_data>(standId);
+                if (stand != null)
+                {
+                    stand.IsFixedPlot = isFixed;      // the website importer reads the stand's flag first
+                    tran.Update(stand);
+                }
+                foreach (var p in tran.Table<plot_data>().Where(p => p.ParentStandId == standId).ToList())
+                {
+                    if (!ids.Contains(p.Id)) continue;
+                    p.size = size;
+                    p.IsFixedPlot = isFixed;
+                    tran.Update(p);
+                }
+            });
         }
 
         /// PARCEL FUNCTIONS -----------------------------------

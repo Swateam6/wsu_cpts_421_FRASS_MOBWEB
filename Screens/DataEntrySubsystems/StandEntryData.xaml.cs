@@ -9,7 +9,7 @@ public partial class StandEntryData : ContentPage
 {
     private readonly LocalDbService _database;
     private List<stand_data> _availableStands = new();
-
+    private cruise_data? _cruise;
     public StandEntryData(LocalDbService database)
     {
         InitializeComponent();
@@ -25,6 +25,9 @@ public partial class StandEntryData : ContentPage
         {
             SamplingTypePicker.SelectedIndex = 0;
         }
+        // get cruise data
+        _cruise = await _database.GetCurrentCruiseAsync();
+        ShowCruiseBanner();
 
         // Fetch stands from SQLite
         var dbStands = await _database.GetAllStandDataAsync();
@@ -52,7 +55,7 @@ public partial class StandEntryData : ContentPage
         }
     }
 
-    private void OnStandPickerSelectedIndexChanged(object sender, EventArgs e)
+    async void OnStandPickerSelectedIndexChanged(object sender, EventArgs e)
     {
         if (StandPicker.SelectedIndex < 0 || StandPicker.SelectedIndex >= _availableStands.Count)
             return;
@@ -73,6 +76,7 @@ public partial class StandEntryData : ContentPage
         {
             DataService.CurrentStand.PlotList = new ObservableCollection<Plot>();
         }
+        await PrefillSamplingAsync(selectedDbStand);
     }
 
     private void OnPlotTypeSelectedIndexChanged(object sender, EventArgs e)
@@ -122,14 +126,14 @@ public partial class StandEntryData : ContentPage
         }
         else
         {
-            if (BafPicker.SelectedItem != null && double.TryParse(BafPicker.SelectedItem.ToString(), out double parsedBaf) && parsedBaf > 0)
+            if (double.TryParse(BafEntry.Text?.Trim(), out double parsedBaf) && parsedBaf > 0)
             {
-                DataService.CurrentStand.plotSize = parsedBaf; // e.g. 20.0
+                DataService.CurrentStand.plotSize = parsedBaf;   // e.g. 20 or 12.5
             }
             else
             {
-                await DisplayAlert("Missing BAF", "Please select a Basal Area Factor (BAF) for variable-radius sampling.", "OK");
-                BafPicker.Focus();
+                await DisplayAlert("Missing BAF", "Please enter a Basal Area Factor greater than 0 (for example 20 or 12.5).", "OK");
+                BafEntry.Focus();
                 return;
             }
         }
@@ -140,7 +144,65 @@ public partial class StandEntryData : ContentPage
             DataService.CurrentPlot = new Plot();
         }
 
+        // record the actual design on the stand's untallied plots; the plan stays in planned_*
+        if (_cruise != null && DataService.CurrentStand.StandId > 0)
+        {
+            int standId = DataService.CurrentStand.StandId;
+            bool wantFixed = DataService.CurrentStand.IsFixedPlot;
+            double wantSize = DataService.CurrentStand.plotSize;
+
+            var untallied = await _database.GetUntalliedPlotsForStandAsync(standId);
+            var changing = untallied.Where(p => p.IsFixedPlot != wantFixed || Math.Abs(p.size - wantSize) > 0.0001).ToList();
+
+            if (changing.Count > 0)
+            {
+                bool offPlan = wantFixed != _cruise.IsFixedPlot || Math.Abs(wantSize - _cruise.PlotSize) > 0.0001;
+                if (offPlan)
+                {
+                    bool ok = await DisplayAlert("Change Plot Size?",
+                        $"The cruise planned {PlanText(_cruise.IsFixedPlot, _cruise.PlotSize)}. " +
+                        $"Use {PlanText(wantFixed, wantSize)} for {changing.Count} plot(s) in this stand? The plan stays recorded.",
+                        "Change", "Cancel");
+                    if (!ok) return;
+                }
+                await _database.ApplyPlotDesignAsync(standId, wantFixed, wantSize, changing.Select(p => p.Id));
+            }
+        }
+
         // 4. Navigate forward to plot coordinate selection
         await Shell.Current.GoToAsync("PlotCoordinateSet");
+        
     }
+    private void ShowCruiseBanner()
+    {
+        CruiseBanner.IsVisible = _cruise != null;
+        if (_cruise == null) return;
+
+        CruiseBanner.Text = $"Cruise: {_cruise.CruiseName}\nPlanned: {PlanText(_cruise.IsFixedPlot, _cruise.PlotSize)}"
+            + (string.IsNullOrWhiteSpace(_cruise.Notes) ? "" : $"\n{_cruise.Notes}");
+        FixedSizeLabel.Text = "Plot Radius (feet):";
+    }
+
+    private static string PlanText(bool isFixed, double size) =>
+        isFixed ? $"{size:0.####} ft radius" : $"BAF {size:0.####}";
+
+    private async Task PrefillSamplingAsync(stand_data stand)
+    {
+        if (_cruise == null) return;     // no cruise: manual entry, as before
+
+        // start from what this stand is currently set to: its first plot without a tally,
+        // else its first plot; the cruise's plan only if the plots carry no size
+        var untallied = await _database.GetUntalliedPlotsForStandAsync(stand.Id);
+        var reference = untallied.OrderBy(p => p.PlotNumber).FirstOrDefault()
+                        ?? (await _database.GetPlotsForStandAsync(stand.Id)).OrderBy(p => p.PlotNumber).FirstOrDefault();
+
+        bool hasSize = reference != null && reference.size > 0;
+        double size = hasSize ? reference!.size : _cruise.PlotSize;
+        bool isFixed = hasSize ? stand.IsFixedPlot : _cruise.IsFixedPlot;
+
+        SamplingTypePicker.SelectedIndex = isFixed ? 0 : 1;
+        if (isFixed) RadiusEntry.Text = size.ToString("0.####");
+        else BafEntry.Text = size.ToString("0.####");
+    }
+
 }

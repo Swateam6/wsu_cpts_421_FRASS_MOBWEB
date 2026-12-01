@@ -61,8 +61,15 @@ namespace MOBWEB_TEST.sqllite
         [Column("planned_longitude")]
         public double PlannedLongitude { get; set; }
 
-        public double size { get; set; }
+        [Column("plot_size")]
+        public double size { get; set; } //baf or radius
 
+        [Column("is_fixed_plot")]
+        public bool IsFixedPlot { get; set; }              // actual
+        [Column("planned_size")] 
+        public double PlannedSize { get; set; }             // as sent by the cruise
+        [Column("planned_is_fixed_plot")] 
+        public bool PlannedIsFixedPlot { get; set; }
 
     }
 }
