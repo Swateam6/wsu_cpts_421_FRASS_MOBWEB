@@ -450,6 +450,7 @@ namespace MOBWEB_TEST.sqllite
                                 existingPlot.Longitude = (float)plot.Longitude;
                                 existingPlot.plotTop = plot.topoGraphicPosition;
                                 existingPlot.prep = plot.plotPrep;
+                                existingPlot.elevation = plot.Elevation;
 
                                 tran.Update(existingPlot);
                                 plotId = existingPlot.Id;
