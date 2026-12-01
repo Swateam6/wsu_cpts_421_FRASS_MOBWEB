@@ -101,13 +101,23 @@ public partial class TreeHeightEntryPage : ContentPage
             return;
         }
 
+        // Clear angle entries when switching trees so previous values do not carry over
+        DistanceEntry.Text = string.Empty;
+        TopAngleEntry.Text = string.Empty;
+        CrownAngleEntry.Text = string.Empty;
+        BottomAngleEntry.Text = string.Empty;
+        StumpHeightEntry.Text = string.Empty;
+
         var selected = _plotTrees[index];
 
         if (selected.IsIn && selected.InTree != null)
         {
-            // IN tree: show height/crown/defect section and pre-fill existing values
             DataService.CurrentTree = selected.InTree;
-            DbhEntry.Text = selected.InTree.Dbh > 0 ? selected.InTree.Dbh.ToString("F1") : string.Empty;
+            bool hasSavedDbh = selected.InTree.Dbh > 0;
+
+            DbhEntry.Text = hasSavedDbh ? selected.InTree.Dbh.ToString("F1") : string.Empty;
+            DbhEntry.IsEnabled = !hasSavedDbh;
+            SaveDbhOnlyButton.IsVisible = !hasSavedDbh;
 
             calculatedHeight = selected.InTree.Height;
             crownHeight = selected.InTree.LiveCrownHeight;
@@ -120,15 +130,16 @@ public partial class TreeHeightEntryPage : ContentPage
                 ? $"Live Crown: {crownHeight:F1} ft, Ratio: {selected.InTree.CrownRatioPercent:F0}%"
                 : "Live Crown: -- ft (-- %)";
 
-            HeightAndDefectSection.IsVisible = true;
-            SaveDbhOnlyButton.IsVisible = false; // IN trees use "Log DBH, Height & Crown"
+            HeightAndDefectSection.IsVisible = hasSavedDbh;
         }
         else if (!selected.IsIn && selected.OutTree != null)
         {
-            // OUT tree: hide all height/crown/defect controls, keep only DBH
-            DbhEntry.Text = selected.OutTree.Dbh > 0 ? selected.OutTree.Dbh.ToString("F1") : string.Empty;
+            bool hasSavedDbh = selected.OutTree.Dbh > 0;
+
+            DbhEntry.Text = hasSavedDbh ? selected.OutTree.Dbh.ToString("F1") : string.Empty;
+            DbhEntry.IsEnabled = !hasSavedDbh;
+            SaveDbhOnlyButton.IsVisible = !hasSavedDbh;
             HeightAndDefectSection.IsVisible = false;
-            SaveDbhOnlyButton.IsVisible = true;
         }
     }
 
@@ -151,12 +162,24 @@ public partial class TreeHeightEntryPage : ContentPage
         var selected = _plotTrees[index];
         if (selected.IsIn && selected.InTree != null)
         {
+            if (selected.InTree.Dbh > 0)
+                return;
+
             selected.InTree.Dbh = dbh;
+            DbhEntry.IsEnabled = false;
+            SaveDbhOnlyButton.IsVisible = false;
+            HeightAndDefectSection.IsVisible = true;
             await DisplayAlert("Saved", $"DBH of {dbh:F1}\" assigned to Tree #{selected.SortId} [IN].", "OK");
         }
         else if (!selected.IsIn && selected.OutTree != null)
         {
+            if (selected.OutTree.Dbh > 0)
+                return;
+
             selected.OutTree.Dbh = dbh;
+            DbhEntry.IsEnabled = false;
+            SaveDbhOnlyButton.IsVisible = false;
+            HeightAndDefectSection.IsVisible = false;
             await DisplayAlert("Saved", $"DBH of {dbh:F1}\" assigned to Tree #{selected.SortId} [OUT].", "OK");
         }
 
@@ -213,21 +236,19 @@ public partial class TreeHeightEntryPage : ContentPage
             return;
         }
 
-        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
+        var selectedTree = _plotTrees[index].InTree;
+        if (selectedTree.Dbh <= 0)
         {
-            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
-            DbhEntry.Focus();
+            await DisplayAlert("Missing DBH", "Please save a valid DBH first.", "OK");
             return;
         }
 
-        var selectedTree = _plotTrees[index].InTree;
-        selectedTree.Dbh = dbh;
         selectedTree.Height = calculatedHeight;
         selectedTree.LiveCrownHeight = crownHeight;
         selectedTree.CrownRatioPercent = crownRatio * 100;
         selectedTree.IsComplete = true;
 
-        await DisplayAlert("Saved", $"DBH ({dbh:F1}\") and Height ({calculatedHeight:F1}') assigned to Tree #{_plotTrees[index].SortId}.", "OK");
+        await DisplayAlert("Saved", $"Height ({calculatedHeight:F1}') and Crown assigned to Tree #{_plotTrees[index].SortId}.", "OK");
         PopulatePicker(index);
     }
 
@@ -242,29 +263,5 @@ public partial class TreeHeightEntryPage : ContentPage
         await Shell.Current.GoToAsync("DefectScreen");
     }
 
-
-    private async void OnCheckLimitingDistClicked(object sender, EventArgs e)
-    {
-        int index = TreeNumberPicker.SelectedIndex;
-        if (index < 0 || index >= _plotTrees.Count)
-        {
-            await DisplayAlert("Select Tree", "Please select a tree first.", "OK");
-            return;
-        }
-
-        if (!double.TryParse(DbhEntry.Text?.Trim(), out double dbh) || dbh <= 0)
-        {
-            await DisplayAlert("Invalid DBH", "Please enter a valid DBH greater than 0.", "OK");
-            DbhEntry.Focus();
-            return;
-        }
-
-        var selected = _plotTrees[index];
-        if (selected.IsIn && selected.InTree != null)
-            selected.InTree.Dbh = dbh;
-        else if (!selected.IsIn && selected.OutTree != null)
-            selected.OutTree.Dbh = dbh;
-
-        await Shell.Current.GoToAsync("TreeOutCheck");
-    }
+   
 }

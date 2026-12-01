@@ -54,12 +54,8 @@
                 </Picker.ItemsSource>
             </Picker>
 
-           
-
-           
-
             <Grid ColumnDefinitions="*, *"
-                  RowDefinitions="Auto, Auto, Auto"
+                  RowDefinitions="Auto, Auto, Auto, Auto"
                   RowSpacing="12"
                   ColumnSpacing="15"
                   Margin="0,15,0,0">
@@ -91,8 +87,22 @@
                         CornerRadius="8"
                         HeightRequest="48"/>
 
-                <!-- Row 1: Workflow Hint Label -->
-                <Label Grid.Row="1"
+                <!-- Row 1: Borderline Limiting Distance Check -->
+                <Button x:Name="TreeOutCheckButton"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Text="Borderline Tree? (Check Limiting Distance)"
+                        Clicked="OnTreeOutCheckClicked"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="{StaticResource White}"
+                        FontFamily="OpenSansRegular"
+                        FontSize="15"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="48"/>
+
+                <!-- Row 2: Workflow Hint Label -->
+                <Label Grid.Row="2"
                        Grid.ColumnSpan="2"
                        Text="Only proceed once all plot trees have been tallied:"
                        FontSize="12"
@@ -100,9 +110,9 @@
                        HorizontalOptions="Center"
                        Margin="0,8,0,0"/>
 
-                <!-- Row 2: Secondary Height Transition -->
+                <!-- Row 3: Secondary Height Transition -->
                 <Button x:Name="LogHeightButton"
-                        Grid.Row="2"
+                        Grid.Row="3"
                         Grid.ColumnSpan="2"
                         Text="Log Tree Heights (Plot Complete)"
                         Clicked="OnHeightClicked"

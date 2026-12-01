@@ -144,6 +144,18 @@ public partial class DatabaseTestScreen : ContentPage
         };
         await _db.AddStandDataAsync(stand);
 
+
+        var stand2 = new stand_data
+        {
+            ParcelID = parcel.Id,
+            Date = DateTime.Now.AddDays(-10),
+            FvsVariant = "PN2",
+            SiteIndex = "85",
+            HabitatType = "whatever",
+            Acres = 12.5f
+        };
+        await _db.AddStandDataAsync(stand2);
+
         // 4. Plot (Linked to Stand)
         var plot1 = new plot_data
         {
@@ -165,7 +177,7 @@ public partial class DatabaseTestScreen : ContentPage
         await _db.AddPlotDataAsync(plot2);
         var plot3 = new plot_data
         {
-            ParentStandId = stand.Id,
+            ParentStandId = stand2.Id,
             Date = DateTime.Now.AddDays(-10),
             Latitude = 46.72818426202383f,
             Longitude = -117.16629304219533f,

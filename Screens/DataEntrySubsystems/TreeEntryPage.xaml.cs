@@ -92,6 +92,11 @@ public partial class TreeEntryPage : ContentPage
 
     }
 
+    private async void OnTreeOutCheckClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("TreeOutCheck");
+    }
+
     private async void OnHeightClicked(object sender, EventArgs e)
     {
         // Warning confirmation check

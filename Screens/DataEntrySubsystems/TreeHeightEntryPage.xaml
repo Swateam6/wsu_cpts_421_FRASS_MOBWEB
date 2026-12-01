@@ -2,109 +2,114 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.TreeHeightEntryPage"
-             Title="Tree Measurement"
-             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
+             Title="Tree Height Measurement"
+             BackgroundColor="{StaticResource Primary}">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
             <Label Text="FRASS - Tree Measurements"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource Primary}"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
 
             <!-- Tree Selector (All IN & OUT trees in plot) -->
             <Label Text="Select Tree Number:"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold" />
             <Picker x:Name="TreeNumberPicker"
                     Title="Select a tree"
+                    TextColor="{StaticResource White}"
+                    TitleColor="{StaticResource Gray300}"
                     SelectedIndexChanged="OnTreeNumberSelected" />
 
             <!-- DBH Entry (Always visible for both IN and OUT trees) -->
             <Label Text="DBH (Inches):"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold" />
             <Entry x:Name="DbhEntry"
                    Placeholder="e.g. 14.5"
                    Keyboard="Numeric"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                   TextColor="{StaticResource White}"
+                   PlaceholderColor="{StaticResource Gray300}"
                    ClearButtonVisibility="WhileEditing" />
 
             <Button x:Name="SaveDbhOnlyButton"
                     Text="Save DBH"
                     Clicked="OnSaveDbhClicked"
-                    BackgroundColor="{StaticResource Primary}"
+                    BackgroundColor="{StaticResource MidnightBlue}"
                     TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
                     CornerRadius="8" />
 
-            <Button x:Name="CheckLimitingDistButton"
-                    Text="Borderline Tree? (Check Limiting Distance)"
-                    Clicked="OnCheckLimitingDistClicked"
-                    BackgroundColor="{StaticResource Gray600}"
-                    TextColor="{StaticResource White}"
-                    FontFamily="OpenSansRegular"
-                    FontSize="14"
-                    FontAttributes="Bold"
-                    CornerRadius="8"
-                    HeightRequest="46" />
 
-            <!-- Height, Crown & Defects (Visible ONLY when an IN tree is selected) -->
+            <!-- Height & Crown (Visible ONLY when an IN tree is selected AND DBH is saved) -->
             <VerticalStackLayout x:Name="HeightAndDefectSection"
                                  Spacing="16"
                                  IsVisible="False">
 
                 <Label Text="Distance to Tree (Feet):"
+                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="DistanceEntry"
                        Placeholder="e.g. 66.0"
                        Keyboard="Numeric"
                        FontFamily="OpenSansRegular"
-                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       TextColor="{StaticResource White}"
+                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Top Angle (Degrees):"
+                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="TopAngleEntry"
                        Placeholder="e.g. 35.0"
                        Keyboard="Numeric"
                        FontFamily="OpenSansRegular"
-                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       TextColor="{StaticResource White}"
+                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Crown Base Angle (Degrees):"
+                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="CrownAngleEntry"
                        Placeholder="e.g. 15.0"
                        Keyboard="Numeric"
                        FontFamily="OpenSansRegular"
-                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       TextColor="{StaticResource White}"
+                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Bottom Angle (Degrees):"
+                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="BottomAngleEntry"
                        Placeholder="e.g. -4.0 (negative below eye level)"
                        Keyboard="Numeric"
                        FontFamily="OpenSansRegular"
-                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       TextColor="{StaticResource White}"
+                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Stump Height (Feet):"
+                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="StumpHeightEntry"
                        Placeholder="e.g. 1.0"
                        Keyboard="Numeric"
                        FontFamily="OpenSansRegular"
-                       TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                       TextColor="{StaticResource White}"
+                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Border StrokeThickness="1"
-                        Stroke="{StaticResource Primary}"
+                        Stroke="{StaticResource White}"
                         Padding="12"
                         Margin="0,5,0,5">
                     <Border.StrokeShape>
@@ -115,13 +120,13 @@
                                Text="Total Height: -- ft"
                                FontSize="18"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource Primary}"
+                               TextColor="{StaticResource White}"
                                HorizontalOptions="Center" />
 
                         <Label x:Name="CalculatedCrownLabel"
                                Text="Live Crown: -- ft (-- %)"
                                FontSize="16"
-                               TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                               TextColor="{StaticResource White}"
                                HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </Border>
@@ -137,25 +142,27 @@
                         CornerRadius="8"/>
 
                 <Button x:Name="SaveHeightButton"
-                        Text="Log DBH, Height &amp; Crown"
+                        Text="Height &amp; Crown"
                         Clicked="OnSaveHeightClicked"
-                        BackgroundColor="{StaticResource Primary}"
+                        BackgroundColor="{StaticResource MidnightBlue}"
                         TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="16"
                         FontAttributes="Bold"
                         CornerRadius="8"/>
 
-                <Button x:Name="DefectButton"
-                        Text="Go to measure some defects"
-                        Clicked="OnDefectClickClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
-                        FontFamily="OpenSansRegular"
-                        FontSize="16"
-                        FontAttributes="Bold"
-                        CornerRadius="8"/>
             </VerticalStackLayout>
+
+            <!-- Always visible for both IN and OUT trees -->
+            <Button x:Name="DefectButton"
+                    Text="Go to measure some defects"
+                    Clicked="OnDefectClickClicked"
+                    BackgroundColor="{StaticResource MidnightBlue}"
+                    TextColor="{StaticResource White}"
+                    FontFamily="OpenSansRegular"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="8"/>
 
         </VerticalStackLayout>
     </ScrollView>
