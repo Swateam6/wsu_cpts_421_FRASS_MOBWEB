@@ -28,13 +28,6 @@
                    Placeholder="Enter defect code/type"
                    ClearButtonVisibility="WhileEditing" />
 
-            <!-- Distance to Defect / Tree -->
-            <Label Text="Distance (Feet):" FontAttributes="Bold" />
-            <Entry x:Name="DistanceEntry"
-                   Placeholder="e.g. 66.0"
-                   Keyboard="Numeric"
-                   ClearButtonVisibility="WhileEditing" />
-
             <!-- Angle Inputs (Top & Bottom of defect for height calculation) -->
             <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
                 <VerticalStackLayout Grid.Column="0" Spacing="4">

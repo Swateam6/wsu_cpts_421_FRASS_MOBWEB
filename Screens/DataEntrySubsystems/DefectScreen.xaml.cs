@@ -81,7 +81,6 @@ public partial class DefectScreen : ContentPage
             return;
         }
 
-        double.TryParse(DistanceEntry.Text?.Trim(), out double distance);
         double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle);
         double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle);
 
@@ -107,9 +106,8 @@ public partial class DefectScreen : ContentPage
         DefectTypeEntry.Text = string.Empty;
         TopAngleEntry.Text = string.Empty;
         BottomAngleEntry.Text = string.Empty;
-        DistanceEntry.Text = string.Empty;
         DataService.CurrentDefect.RotationNumber = DataService.CurrentTree.RotationNumber;
-        DataService.CurrentDefect.CalculatedHeight = (distance * Math.Tan(topAngle)) - (distance * Math.Tan(bottomAngle));
+        DataService.CurrentDefect.CalculatedHeight = (DataService.CurrentTree.distance * Math.Tan(topAngle)) - (DataService.CurrentTree.distance * Math.Tan(bottomAngle));
     }
 
     private async void OnDoneRecordingClicked(object sender, EventArgs e)

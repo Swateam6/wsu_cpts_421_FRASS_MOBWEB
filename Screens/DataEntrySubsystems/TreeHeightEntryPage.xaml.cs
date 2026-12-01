@@ -216,6 +216,7 @@ public partial class TreeHeightEntryPage : ContentPage
         double topRad = TopAngle * (Math.PI / 180.0);
         double bottomRad = bottomAngle * (Math.PI / 180.0);
         crownRad = crownTopAngle * (Math.PI / 180.0);
+        DataService.CurrentTree.distance = distance;
 
         calculatedHeight = distance * (Math.Tan(topRad) - Math.Tan(bottomRad));
         crownHeight = distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));

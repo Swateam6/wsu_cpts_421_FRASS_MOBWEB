@@ -96,7 +96,7 @@ public partial class FormerOutTreeMeasurements : ContentPage
             CrownAngleEntry.Focus();
             return;
         }
-
+        DataService.CurrentTree.distance = distance;
         double topRad = TopAngle * (Math.PI / 180.0);
         double bottomRad = bottomAngle * (Math.PI / 180.0);
         crownRad = crownTopAngle * (Math.PI / 180.0);

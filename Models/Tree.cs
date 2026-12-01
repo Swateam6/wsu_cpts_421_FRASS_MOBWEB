@@ -30,7 +30,8 @@ public class Tree
     public string DisplaySummary => $"{Species} - {Dbh}\" DBH, {Height}' Tall";
     public bool IsComplete = false;
     public bool IsFormerOutTree { get; set; } = false;
-
+    
+    public double distance { get; set; }
     public int RotationNumber { get; set; }
     public ObservableCollection<Defects> DefectList { get; set; } = new();
 
