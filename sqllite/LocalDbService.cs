@@ -612,7 +612,7 @@ namespace MOBWEB_TEST.sqllite
                                 existingPlot.Longitude = (float)plot.Longitude;
                                 existingPlot.plotTop = plot.topoGraphicPosition;
                                 existingPlot.prep = plot.plotPrep;
-                                existingPlot.elevation = plot.Elevation;
+                                existingPlot.Elevation = plot.Elevation;
 
                                 tran.Update(existingPlot);
                                 plotId = existingPlot.Id;
@@ -626,8 +626,13 @@ namespace MOBWEB_TEST.sqllite
                                     Slope = plot.Slope,
                                     Aspect = plot.Aspect,
                                     Date = DateTime.Now,
-                                    
-                                    
+                                    Latitude = (float)plot.Latitude,
+                                    Longitude = (float)plot.Longitude,
+                                    plotTop = plot.topoGraphicPosition,
+                                    prep = plot.plotPrep,
+                                    Elevation = plot.Elevation
+
+
                                 };
                                 plotId = plotRow.Id;
                                 tran.Insert(plotRow);
