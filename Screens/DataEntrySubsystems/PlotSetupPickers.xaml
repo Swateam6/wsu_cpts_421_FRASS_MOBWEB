@@ -87,8 +87,8 @@
                 </Border>
             </VerticalStackLayout>
 
-            <Button Text="Go To Photos"
-                    Clicked="OnTakePhotosClicked"
+            <Button Text="Gather plot data"
+                    Clicked="OnGatherPlotDataClicked"
                     BackgroundColor="{StaticResource Primary}"
                     TextColor="{StaticResource White}"
                     FontAttributes="Bold"

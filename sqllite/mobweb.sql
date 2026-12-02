@@ -50,7 +50,6 @@ CREATE TABLE [plot_data] (
     [plot_longitude] REAL NOT NULL,
     [plot_aspect(degrees)] INTEGER NOT NULL,
     [plot_slope(degrees)] INTEGER NOT NULL,
-    [plot_elevation(ft)] INTEGER NOT NULL,
     [plot_image_filepath] TEXT,
     [most_mesic_tree_species] TEXT,
     [most_mesic_bush_species] TEXT,

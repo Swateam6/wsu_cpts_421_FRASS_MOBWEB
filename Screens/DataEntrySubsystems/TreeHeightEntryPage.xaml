@@ -31,7 +31,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="DbhEntry"
                    Placeholder="e.g. 14.5"
-                   Keyboard="Text"
+                   Keyboard="Numeric"
                    FontFamily="OpenSansRegular"
                    TextColor="{StaticResource White}"
                    PlaceholderColor="{StaticResource Gray300}"
