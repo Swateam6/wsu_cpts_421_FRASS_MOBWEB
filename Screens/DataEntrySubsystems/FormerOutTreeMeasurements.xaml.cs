@@ -120,11 +120,31 @@ public partial class FormerOutTreeMeasurements : ContentPage
             return;
         }
 
+        // Parse Stump Height (entered in feet -> converted to inches for stump_height(in))
+        double stumpHeightInches = 0.0;
+        if (!string.IsNullOrWhiteSpace(StumpHeightEntry.Text))
+        {
+            if (!double.TryParse(StumpHeightEntry.Text.Trim(), out double stumpFeet) || stumpFeet < 0)
+            {
+                await DisplayAlert("Validation", "Please enter a valid stump height in feet.", "OK");
+                StumpHeightEntry.Focus();
+                return;
+            }
+            stumpHeightInches = stumpFeet * 12.0;
+        }
+
         int actualTreeIndex = incompleteTreeIndices[pickerIndex];
         var selectedTree = DataService.CurrentPlot.TreeList[actualTreeIndex];
 
+        // Base of live crown (ft) = distance * (tan(crownBaseAngle) - tan(bottomAngle))
+        double bottomRad = bottomAngle * (Math.PI / 180.0);
+        double baseOfLiveCrownFt = selectedTree.distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));
+        if (baseOfLiveCrownFt < 0) baseOfLiveCrownFt = 0;
+
         // Update tree metrics
         selectedTree.Height = calculatedHeight;
+        selectedTree.StumpHeight = stumpHeightInches;
+        selectedTree.BaseLiveCrown = baseOfLiveCrownFt;
         selectedTree.LiveCrownHeight = crownHeight;
         selectedTree.CrownRatioPercent = crownRatio * 100;
         selectedTree.IsComplete = true;

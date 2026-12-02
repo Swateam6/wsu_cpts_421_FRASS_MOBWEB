@@ -106,25 +106,47 @@ public partial class FormerOutTreeDefects : ContentPage
             return;
         }
 
-        double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle);
-        double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle);
+        if (!double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle))
+        {
+            await DisplayAlert("Validation", "Please enter a valid top angle in degrees.", "OK");
+            TopAngleEntry.Focus();
+            return;
+        }
+
+        if (!double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle))
+        {
+            await DisplayAlert("Validation", "Please enter a valid bottom angle in degrees.", "OK");
+            BottomAngleEntry.Focus();
+            return;
+        }
 
         var selectedTree = _formerOutTrees[index];
         if (selectedTree == null) return;
 
+        if (selectedTree.distance <= 0)
+        {
+            await DisplayAlert("Missing Distance", "Please log height and distance for this converted tree first.", "OK");
+            return;
+        }
+
         double topRad = topAngle * Math.PI / 180.0;
         double botRad = bottomAngle * Math.PI / 180.0;
-        double calcHeight = (selectedTree.distance * Math.Tan(topRad))
-                          - (selectedTree.distance * Math.Tan(botRad));
+
+        double botFromEye = selectedTree.distance * Math.Tan(botRad);
+        double topFromEye = selectedTree.distance * Math.Tan(topRad);
+        double calcHeight = Math.Max(0, topFromEye - botFromEye);
 
         var newDefect = new Defects
         {
+            treeID = selectedTree.Id,
             ID = selectedTree.Id,
             Description = defectType,
             TopAngle = topAngle,
             BaseAngle = bottomAngle,
             RotationNumber = selectedTree.RotationNumber,
-            CalculatedHeight = calcHeight
+            CalculatedHeight = calcHeight,
+            bottomHeight = botFromEye,
+            topHeight = topFromEye
         };
 
         if (selectedTree.DefectList == null)

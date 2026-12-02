@@ -45,6 +45,13 @@ public partial class DefectScreen : ContentPage
 
     private void OnTreeSelected(object sender, EventArgs e)
     {
+        int index = TreeNumberPicker.SelectedIndex;
+        var list = DataService.CurrentPlot?.TreeList;
+        if (index >= 0 && list != null && index < list.Count)
+        {
+            DataService.CurrentTree = list[index];
+        }
+
         RefreshCurrentTreeDefects();
     }
 
@@ -86,25 +93,47 @@ public partial class DefectScreen : ContentPage
             return;
         }
 
-        double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle);
-        double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle);
+        if (!double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle))
+        {
+            await DisplayAlert("Validation", "Please enter a valid top angle in degrees.", "OK");
+            TopAngleEntry.Focus();
+            return;
+        }
+
+        if (!double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle))
+        {
+            await DisplayAlert("Validation", "Please enter a valid bottom angle in degrees.", "OK");
+            BottomAngleEntry.Focus();
+            return;
+        }
 
         var selectedTree = DataService.CurrentPlot.TreeList[index];
         if (selectedTree == null) return;
 
+        if (selectedTree.distance <= 0)
+        {
+            await DisplayAlert("Missing Distance", "Please calculate tree height first so distance to the tree is recorded.", "OK");
+            return;
+        }
+
         double topRad = topAngle * Math.PI / 180.0;
         double botRad = bottomAngle * Math.PI / 180.0;
-        double calcHeight = (selectedTree.distance * Math.Tan(topRad))
-                          - (selectedTree.distance * Math.Tan(botRad));
+
+        double botFromEye = selectedTree.distance * Math.Tan(botRad);
+        double topFromEye = selectedTree.distance * Math.Tan(topRad);
+        double calcHeight = Math.Max(0, topFromEye - botFromEye);
 
         var newDefect = new Defects
         {
+            treeID = selectedTree.Id,
             ID = selectedTree.Id,
             Description = defectType,
             TopAngle = topAngle,
             BaseAngle = bottomAngle,
             RotationNumber = selectedTree.RotationNumber,
-            CalculatedHeight = calcHeight
+            CalculatedHeight = calcHeight,
+            bottomHeight = botFromEye,
+            topHeight = topFromEye
         };
 
         if (selectedTree.DefectList == null)

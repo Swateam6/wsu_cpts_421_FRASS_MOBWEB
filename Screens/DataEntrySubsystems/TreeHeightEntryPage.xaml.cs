@@ -228,6 +228,18 @@ public partial class TreeHeightEntryPage : ContentPage
         CalculatedCrownLabel.Text = $"Live Crown: {crownHeight:F1} ft, Ratio: {crownRatio * 100:F0}%";
     }
 
+    
+    private async void OnDefectClickClicked(object sender, EventArgs e)
+    {
+        int index = TreeNumberPicker.SelectedIndex;
+        if (index >= 0 && index < _plotTrees.Count && _plotTrees[index].IsIn)
+        {
+            DataService.CurrentTree = _plotTrees[index].InTree;
+        }
+
+        await Shell.Current.GoToAsync("DefectScreen");
+    }
+
     private async void OnSaveHeightClicked(object sender, EventArgs e)
     {
         int index = TreeNumberPicker.SelectedIndex;
@@ -244,7 +256,27 @@ public partial class TreeHeightEntryPage : ContentPage
             return;
         }
 
+        // Parse Stump Height (entered in feet -> converted to inches for stump_height(in))
+        double stumpHeightInches = 0.0;
+        if (!string.IsNullOrWhiteSpace(StumpHeightEntry.Text))
+        {
+            if (!double.TryParse(StumpHeightEntry.Text.Trim(), out double stumpFeet) || stumpFeet < 0)
+            {
+                await DisplayAlert("Validation", "Please enter a valid stump height in feet.", "OK");
+                StumpHeightEntry.Focus();
+                return;
+            }
+            stumpHeightInches = stumpFeet * 12.0;
+        }
+
+        // Base of live crown (ft) = distance * (tan(crownBaseAngle) - tan(bottomAngle))
+        double bottomRad = bottomAngle * (Math.PI / 180.0);
+        double baseOfLiveCrownFt = selectedTree.distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));
+        if (baseOfLiveCrownFt < 0) baseOfLiveCrownFt = 0;
+
         selectedTree.Height = calculatedHeight;
+        selectedTree.StumpHeight = stumpHeightInches;
+        selectedTree.BaseLiveCrown = baseOfLiveCrownFt;
         selectedTree.LiveCrownHeight = crownHeight;
         selectedTree.CrownRatioPercent = crownRatio * 100;
         selectedTree.IsComplete = true;
@@ -253,16 +285,5 @@ public partial class TreeHeightEntryPage : ContentPage
         PopulatePicker(index);
     }
 
-    private async void OnDefectClickClicked(object sender, EventArgs e)
-    {
-        int index = TreeNumberPicker.SelectedIndex;
-        if (index >= 0 && index < _plotTrees.Count && _plotTrees[index].IsIn)
-        {
-            DataService.CurrentTree = _plotTrees[index].InTree;
-        }
 
-        await Shell.Current.GoToAsync("DefectScreen");
-    }
-
-   
 }
