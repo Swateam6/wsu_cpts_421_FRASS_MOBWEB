@@ -14,7 +14,7 @@ public partial class DefectScreen : ContentPage
     public DefectScreen()
     {
         InitializeComponent();
-        DefectsCollectionView.ItemsSource = _currentTreeDefects;
+        BindableLayout.SetItemsSource(DefectsListLayout, _currentTreeDefects);
     }
 
     protected override void OnAppearing()
@@ -39,6 +39,8 @@ public partial class DefectScreen : ContentPage
         {
             TreeNumberPicker.Title = "No trees found in plot";
         }
+
+        RefreshCurrentTreeDefects();
     }
 
     private void OnTreeSelected(object sender, EventArgs e)
@@ -51,17 +53,20 @@ public partial class DefectScreen : ContentPage
         _currentTreeDefects.Clear();
 
         int index = TreeNumberPicker.SelectedIndex;
-        if (index < 0 || DataService.CurrentPlot?.TreeList == null || index >= DataService.CurrentPlot.TreeList.Count)
-            return;
-
-        var selectedTree = DataService.CurrentPlot.TreeList[index];
-        if (selectedTree?.DefectList != null)
+        var list = DataService.CurrentPlot?.TreeList;
+        if (index >= 0 && list != null && index < list.Count)
         {
-            foreach (var defect in selectedTree.DefectList)
+            var selectedTree = list[index];
+            if (selectedTree?.DefectList != null)
             {
-                _currentTreeDefects.Add(defect);
+                foreach (var defect in selectedTree.DefectList)
+                {
+                    _currentTreeDefects.Add(defect);
+                }
             }
         }
+
+        EmptyDefectsLabel.IsVisible = _currentTreeDefects.Count == 0;
     }
 
     private async void OnAddDefectClicked(object sender, EventArgs e)
@@ -73,7 +78,7 @@ public partial class DefectScreen : ContentPage
             return;
         }
 
-        string defectType = DefectTypeEntry.Text?.Trim();
+        string? defectType = DefectTypeEntry.Text?.Trim();
         if (string.IsNullOrWhiteSpace(defectType))
         {
             await DisplayAlert("Validation", "Please enter a defect type.", "OK");
@@ -85,13 +90,21 @@ public partial class DefectScreen : ContentPage
         double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle);
 
         var selectedTree = DataService.CurrentPlot.TreeList[index];
+        if (selectedTree == null) return;
+
+        double topRad = topAngle * Math.PI / 180.0;
+        double botRad = bottomAngle * Math.PI / 180.0;
+        double calcHeight = (selectedTree.distance * Math.Tan(topRad))
+                          - (selectedTree.distance * Math.Tan(botRad));
 
         var newDefect = new Defects
         {
             ID = selectedTree.Id,
             Description = defectType,
             TopAngle = topAngle,
-            bottomHeight = bottomAngle
+            BaseAngle = bottomAngle,
+            RotationNumber = selectedTree.RotationNumber,
+            CalculatedHeight = calcHeight
         };
 
         if (selectedTree.DefectList == null)
@@ -100,14 +113,11 @@ public partial class DefectScreen : ContentPage
         }
 
         selectedTree.DefectList.Add(newDefect);
-
         RefreshCurrentTreeDefects();
 
         DefectTypeEntry.Text = string.Empty;
         TopAngleEntry.Text = string.Empty;
         BottomAngleEntry.Text = string.Empty;
-        DataService.CurrentDefect.RotationNumber = DataService.CurrentTree.RotationNumber;
-        DataService.CurrentDefect.CalculatedHeight = (DataService.CurrentTree.distance * Math.Tan(topAngle)) - (DataService.CurrentTree.distance * Math.Tan(bottomAngle));
     }
 
     private async void OnDoneRecordingClicked(object sender, EventArgs e)

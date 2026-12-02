@@ -47,7 +47,6 @@
                 </VerticalStackLayout>
             </Grid>
 
-
             <!-- Add Defect Button -->
             <Button Text="+ Add Defect to Tree"
                     Clicked="OnAddDefectClicked"
@@ -62,32 +61,39 @@
                    FontAttributes="Bold"
                    Margin="0,10,0,0" />
 
-            <Border StrokeThickness="1" Stroke="{StaticResource Primary}" Padding="10">
+            <Border StrokeThickness="1" Stroke="{StaticResource Primary}" Padding="10" MinimumHeightRequest="80">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="8" />
                 </Border.StrokeShape>
-                <CollectionView x:Name="DefectsCollectionView" HeightRequest="140">
-                    <CollectionView.EmptyView>
-                        <Label Text="No defects added for this tree yet."
-                               TextColor="{StaticResource Gray500}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-                    </CollectionView.EmptyView>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Grid ColumnDefinitions="*, Auto, Auto" Padding="0,4">
-                                <Label Grid.Column="0"
-                                       Text="{Binding DisplayText}"
-                                       VerticalOptions="Center" />
-                                <Label Grid.Column="1"
-                                       Text="{Binding LengthText}"
-                                       TextColor="{StaticResource Gray500}"
-                                       Margin="8,0"
-                                       VerticalOptions="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                <VerticalStackLayout Spacing="6">
+                    <Label x:Name="EmptyDefectsLabel"
+                           Text="No defects added for this tree yet."
+                           TextColor="{StaticResource Gray500}"
+                           HorizontalOptions="Center"
+                           Margin="0,12" />
+
+                    <VerticalStackLayout x:Name="DefectsListLayout" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*, Auto, Auto" Padding="0,4">
+                                    <Label Grid.Column="0"
+                                           Text="{Binding Description}"
+                                           TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding TopAngle, StringFormat='Top: {0:F1}°'}"
+                                           TextColor="{StaticResource Gray500}"
+                                           Margin="8,0"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="2"
+                                           Text="{Binding BaseAngle, StringFormat='Bot: {0:F1}°'}"
+                                           TextColor="{StaticResource Gray500}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
             </Border>
 
             <!-- Done Button -->

@@ -16,7 +16,7 @@ public partial class FormerOutTreeDefects : ContentPage
     public FormerOutTreeDefects()
     {
         InitializeComponent();
-        DefectsCollectionView.ItemsSource = _currentTreeDefects;
+        BindableLayout.SetItemsSource(DefectsListLayout, _currentTreeDefects);
     }
 
     protected override void OnAppearing()
@@ -53,8 +53,9 @@ public partial class FormerOutTreeDefects : ContentPage
         else
         {
             TreeNumberPicker.Title = "No former OUT trees in plot";
-            _currentTreeDefects.Clear();
         }
+
+        RefreshCurrentTreeDefects();
     }
 
     private void OnTreeSelected(object sender, EventArgs e)
@@ -73,17 +74,19 @@ public partial class FormerOutTreeDefects : ContentPage
         _currentTreeDefects.Clear();
 
         int index = TreeNumberPicker.SelectedIndex;
-        if (index < 0 || index >= _formerOutTrees.Count)
-            return;
-
-        var selectedTree = _formerOutTrees[index];
-        if (selectedTree?.DefectList != null)
+        if (index >= 0 && index < _formerOutTrees.Count)
         {
-            foreach (var defect in selectedTree.DefectList)
+            var selectedTree = _formerOutTrees[index];
+            if (selectedTree?.DefectList != null)
             {
-                _currentTreeDefects.Add(defect);
+                foreach (var defect in selectedTree.DefectList)
+                {
+                    _currentTreeDefects.Add(defect);
+                }
             }
         }
+
+        EmptyDefectsLabel.IsVisible = _currentTreeDefects.Count == 0;
     }
 
     private async void OnAddDefectClicked(object sender, EventArgs e)
@@ -95,7 +98,7 @@ public partial class FormerOutTreeDefects : ContentPage
             return;
         }
 
-        string defectType = DefectTypeEntry.Text?.Trim();
+        string? defectType = DefectTypeEntry.Text?.Trim();
         if (string.IsNullOrWhiteSpace(defectType))
         {
             await DisplayAlert("Validation", "Please enter a defect type.", "OK");
@@ -103,18 +106,25 @@ public partial class FormerOutTreeDefects : ContentPage
             return;
         }
 
-        
         double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle);
         double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle);
 
         var selectedTree = _formerOutTrees[index];
+        if (selectedTree == null) return;
+
+        double topRad = topAngle * Math.PI / 180.0;
+        double botRad = bottomAngle * Math.PI / 180.0;
+        double calcHeight = (selectedTree.distance * Math.Tan(topRad))
+                          - (selectedTree.distance * Math.Tan(botRad));
 
         var newDefect = new Defects
         {
             ID = selectedTree.Id,
             Description = defectType,
             TopAngle = topAngle,
-            bottomHeight = bottomAngle
+            BaseAngle = bottomAngle,
+            RotationNumber = selectedTree.RotationNumber,
+            CalculatedHeight = calcHeight
         };
 
         if (selectedTree.DefectList == null)
@@ -128,8 +138,6 @@ public partial class FormerOutTreeDefects : ContentPage
         DefectTypeEntry.Text = string.Empty;
         TopAngleEntry.Text = string.Empty;
         BottomAngleEntry.Text = string.Empty;
-        DataService.CurrentDefect.RotationNumber = DataService.CurrentTree.RotationNumber;
-        DataService.CurrentDefect.CalculatedHeight = (DataService.CurrentTree.distance * Math.Tan(topAngle)) - (DataService.CurrentTree.distance * Math.Tan(bottomAngle));
     }
 
     private async void OnDoneRecordingClicked(object sender, EventArgs e)
