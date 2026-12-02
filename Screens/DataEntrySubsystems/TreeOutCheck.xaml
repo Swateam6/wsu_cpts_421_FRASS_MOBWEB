@@ -55,7 +55,7 @@
                        FontSize="14"
                        TextColor="{StaticResource White}" />
                 <Entry x:Name="DbhEntry"
-                       Keyboard="Numeric"
+                       Keyboard="Text"
                        Placeholder="e.g. 14.5"
                        BackgroundColor="{StaticResource White}"
                        TextColor="{StaticResource Black}"
@@ -69,7 +69,7 @@
                        FontSize="14"
                        TextColor="{StaticResource White}" />
                 <Entry x:Name="SlopeEntry"
-                       Keyboard="Numeric"
+                       Keyboard="Text"
                        Placeholder="e.g. 25 (uses plot slope if left blank)"
                        BackgroundColor="{StaticResource White}"
                        TextColor="{StaticResource Black}"

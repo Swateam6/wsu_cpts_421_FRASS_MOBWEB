@@ -43,7 +43,7 @@
 
             <Entry x:Name="AcresEntry"
                    Placeholder="0.0"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
@@ -75,7 +75,7 @@
                 <Entry x:Name="RadiusEntry"
                        Placeholder="0.10"
                        Text="0.10"
-                       Keyboard="Numeric"
+                       Keyboard="Text"
                        BackgroundColor="{StaticResource White}"
                        TextColor="{StaticResource Black}" />
             </VerticalStackLayout>
@@ -88,7 +88,7 @@
                        TextColor="{StaticResource White}" />
                 <Entry x:Name="BafEntry"
                        Placeholder="e.g. 20 or 12.5"
-                       Keyboard="Numeric"
+                       Keyboard="Text"
                        BackgroundColor="{StaticResource White}"
                        TextColor="{StaticResource Black}" />
             </VerticalStackLayout>
