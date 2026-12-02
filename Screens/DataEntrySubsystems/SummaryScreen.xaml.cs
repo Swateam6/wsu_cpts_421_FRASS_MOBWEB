@@ -121,6 +121,23 @@ public partial class SummaryScreen : ContentPage
             if (!proceedAnyway) return;
         }
 
+        if (!await IsStandHabitatConfirmedAsync(DataService.CurrentStand))
+        {
+            bool saveAnyway = await DisplayAlert(
+                "Stand Habitat Type Not Confirmed",
+                "The stand habitat type hasn't been confirmed. Save anyway?",
+                "Save Anyway",
+                "Review Habitat"
+            );
+
+            if (!saveAnyway)
+            {
+                // TODO: update the route once the habitat summary screen leaves the side menu.
+                await Shell.Current.GoToAsync("///HabitatTypeSummaryScreen");
+                return;
+            }
+        }
+
         // Ensure CurrentPlot is attached to Stand.PlotList before batching
         if (DataService.CurrentStand.PlotList == null)
         {
@@ -147,6 +164,21 @@ public partial class SummaryScreen : ContentPage
         {
             await DisplayAlert("Database Error", "Failed to commit stand records to SQLite.", "OK");
         }
+    }
+
+    /// <summary>
+    /// True when the stand habitat type was confirmed this session, or in an earlier session
+    /// and already saved to SQLite.
+    /// </summary>
+    private async Task<bool> IsStandHabitatConfirmedAsync(Stand stand)
+    {
+        if (stand.HabitatSelection != null) return true;
+        if (stand.StandId <= 0) return false;
+
+        // Adds the habitat columns on installs that predate them before reading.
+        await _localDbService.InitAsync();
+        var savedStand = await _localDbService.GetStandDataByIdAsync(stand.StandId);
+        return savedStand?.ConfirmedHabitatFvsCode != null;
     }
 
     private async void OnFinishedPlotClicked(object sender, System.EventArgs e)
