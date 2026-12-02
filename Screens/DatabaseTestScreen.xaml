@@ -13,12 +13,15 @@
                                HorizontalOptions="Center"/>
                         <Button Text="Print Database Contents"
                                 Clicked="OnPrintContentsClicked"
+                                TextColor="{StaticResource White}"
                                 HorizontalOptions="Fill"/>
                         <Button Text="Clear Database"
                                 Clicked="OnClearDatabaseClicked"
+                                TextColor="{StaticResource White}"
                                 HorizontalOptions="Fill"/>
                         <Button Text="Download Database"
                                 Clicked="OnDownloadDatabaseClicked"
+                                TextColor="{StaticResource White}"
                                 HorizontalOptions="Fill"/>
 
                         <Border BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray950}}"
@@ -35,6 +38,7 @@
 
                         <Button Text="Back to Home"
                                 Clicked="OnBackClicked"
+                                TextColor="{StaticResource White}"
                                 HorizontalOptions="Fill"/>
 
                 </VerticalStackLayout>
