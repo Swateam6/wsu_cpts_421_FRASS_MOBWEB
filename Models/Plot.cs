@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Collections.ObjectModel;
+using FRASS.HabitatTyping.FieldWorkflow;
 namespace MOBWEB_TEST.Models;
 using System.Collections.ObjectModel;
 public class Plot
@@ -42,6 +43,9 @@ public class Plot
 
     public double Elevation { get; set; }
 
+
+    // Cruiser-confirmed plot habitat type; null until confirmed.
+    public PlotHabitatRecord? HabitatRecord { get; set; }
 
     public int topoGraphicPosition;
     public int plotPrep;

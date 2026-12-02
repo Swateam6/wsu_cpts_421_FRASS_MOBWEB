@@ -15,84 +15,121 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="24,12,24,24"
                                  Spacing="16">
+                <Label x:Name="HelpTextLabel"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+
+                <!-- Plot habitat types across the stand (information only) -->
                 <Border Padding="16"
                         StrokeShape="RoundRectangle 12">
                     <VerticalStackLayout Spacing="14">
-                        <Label Text="Current classification"
+                        <Label Text="Plot habitat types"
                                FontSize="20"
                                FontAttributes="Bold" />
 
-                        <Grid ColumnDefinitions="*,Auto"
+                        <Grid ColumnDefinitions="Auto,*"
                               RowDefinitions="Auto,Auto,Auto"
                               RowSpacing="12"
                               ColumnSpacing="12">
                             <Label Grid.Row="0"
-                                   Text="Most-mesic tree species"
-                                   VerticalOptions="Center" />
-                            <Label Grid.Row="0"
+                                   Text="Most prevalent" />
+                            <Label x:Name="MostPrevalentLabel"
+                                   Grid.Row="0"
                                    Grid.Column="1"
-                                   Text="Awaiting backend data"
                                    HorizontalTextAlignment="End"
                                    TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
                             <Label Grid.Row="1"
-                                   Text="Most-mesic underbrush species"
-                                   VerticalOptions="Center" />
-                            <Label Grid.Row="1"
+                                   Text="Highest FVS code" />
+                            <Label x:Name="HighestCodeLabel"
+                                   Grid.Row="1"
                                    Grid.Column="1"
-                                   Text="Awaiting backend data"
                                    HorizontalTextAlignment="End"
                                    TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
-                            <BoxView Grid.Row="2"
-                                     Grid.ColumnSpan="2"
-                                     HeightRequest="1"
-                                     Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+                            <Label Grid.Row="2"
+                                   Text="Plots" />
+                            <Label x:Name="PlotCountsLabel"
+                                   Grid.Row="2"
+                                   Grid.Column="1"
+                                   HorizontalTextAlignment="End"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
                         </Grid>
 
+                        <BoxView HeightRequest="1"
+                                 Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Preliminary habitat type"
+                            <Label Text="Distribution"
                                    FontAttributes="Bold" />
-                            <Border Padding="12"
-                                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
-                                    StrokeShape="RoundRectangle 8">
-                                <Label Text="Awaiting backend data"
-                                       FontSize="20"
-                                       FontAttributes="Bold"
-                                       HorizontalOptions="Center" />
-                            </Border>
+                            <Label x:Name="DistributionLabel"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Cruiser-confirmed stand habitat type -->
                 <Border Padding="16"
                         StrokeShape="RoundRectangle 12">
                     <VerticalStackLayout Spacing="14">
-                        <Label Text="Next-most-mesic species"
+                        <Label Text="Stand habitat type"
                                FontSize="20"
                                FontAttributes="Bold" />
-                        <Label Text="These fields will be populated by the backend."
+
+                        <Picker x:Name="HabitatTypePicker"
+                                Title="Select the stand habitat type"
+                                ItemDisplayBinding="{Binding DisplayName}"
+                                SelectedIndexChanged="OnHabitatTypeSelectedIndexChanged" />
+                        <Border x:Name="HabitatTypeImageContainer"
+                                Padding="8"
+                                IsVisible="False"
+                                StrokeShape="RoundRectangle 8">
+                            <Image x:Name="HabitatTypeImage"
+                                   Aspect="AspectFit"
+                                   HeightRequest="280">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnHabitatTypeImageTapped" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </Border>
+
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Indicator species"
+                                   FontAttributes="Bold" />
+                            <Label x:Name="IndicatorSpeciesLabel"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                            <Border x:Name="PlantImageContainer"
+                                    Padding="8"
+                                    IsVisible="False"
+                                    StrokeShape="RoundRectangle 8">
+                                <Image x:Name="PlantImage"
+                                       Aspect="AspectFit"
+                                       HeightRequest="280">
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnPlantImageTapped" />
+                                    </Image.GestureRecognizers>
+                                </Image>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Field notes"
+                                   FontAttributes="Bold" />
+                            <Editor x:Name="FieldNotesEditor"
+                                    Placeholder="Required: site evidence supporting this choice"
+                                    AutoSize="TextChanges"
+                                    TextChanged="OnFieldNotesTextChanged" />
+                        </VerticalStackLayout>
+
+                        <Button x:Name="ConfirmButton"
+                                Text="Confirm stand habitat type"
+                                IsEnabled="False"
+                                Clicked="OnConfirmClicked" />
+                        <Label x:Name="ConfirmedLabel"
+                               HorizontalOptions="Center"
                                TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
 
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Next-most-mesic tree species"
-                                   FontAttributes="Bold" />
-                            <Border Padding="12"
-                                    StrokeShape="RoundRectangle 8">
-                                <Label Text="Awaiting backend data"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
-                            </Border>
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="Next-most-mesic underbrush species"
-                                   FontAttributes="Bold" />
-                            <Border Padding="12"
-                                    StrokeShape="RoundRectangle 8">
-                                <Label Text="Awaiting backend data"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
-                            </Border>
-                        </VerticalStackLayout>
+                        <Button Text="Add habitat photos"
+                                Clicked="OnAddHabitatPhotosClicked" />
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>

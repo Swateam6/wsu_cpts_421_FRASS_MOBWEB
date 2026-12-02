@@ -89,6 +89,11 @@
         Title="Habitat Type Summary"
         ContentTemplate="{DataTemplate local:Screens.HabitatTypeSummaryScreen}"
         Route="HabitatTypeSummaryScreen" />
+
+    <ShellContent
+        Title="Plot Habitat Type"
+        ContentTemplate="{DataTemplate local:Screens.PlotHabitatTypeScreen}"
+        Route="PlotHabitatTypeScreen" />
 </Shell>
 
        

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MOBWEB_TEST.Screens.PlotHabitatTypeScreen"
+             Title="Plot Habitat Type">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20"
+                             Spacing="16">
+            <Label x:Name="HelpTextLabel"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+
+            <Picker x:Name="PlotPicker"
+                    Title="Select a plot"
+                    SelectedIndexChanged="OnPlotSelectedIndexChanged" />
+
+            <Border x:Name="PlotDetailsContainer"
+                    Padding="16"
+                    StrokeShape="RoundRectangle 12"
+                    IsVisible="False">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Overstory species"
+                               FontAttributes="Bold" />
+                        <Label x:Name="OverstorySpeciesLabel"
+                               Text="No species recorded"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Habitat type"
+                               FontAttributes="Bold" />
+                        <Picker x:Name="HabitatTypePicker"
+                                Title="Select a habitat type"
+                                ItemDisplayBinding="{Binding DisplayName}"
+                                SelectedIndexChanged="OnHabitatTypeSelectedIndexChanged" />
+                        <Label x:Name="NoHabitatTypesLabel"
+                               Text="No habitat types match the species in this plot."
+                               TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"
+                               IsVisible="False" />
+                        <Border x:Name="HabitatTypeImageContainer"
+                                Padding="8"
+                                IsVisible="False"
+                                StrokeShape="RoundRectangle 8">
+                            <Image x:Name="HabitatTypeImage"
+                                   Aspect="AspectFit"
+                                   HeightRequest="280">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnHabitatTypeImageTapped" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout x:Name="IndicatorContainer"
+                                         Spacing="8"
+                                         IsVisible="False">
+                        <Label Text="Indicator species"
+                               FontAttributes="Bold" />
+                        <Label x:Name="IndicatorSpeciesLabel"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                        <Border x:Name="PlantImageContainer"
+                                Padding="8"
+                                IsVisible="False"
+                                StrokeShape="RoundRectangle 8">
+                            <Image x:Name="PlantImage"
+                                   Aspect="AspectFit"
+                                   HeightRequest="280">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnPlantImageTapped" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Plot photos"
+                               FontAttributes="Bold" />
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="8">
+                                <Label Text="Overstory"
+                                       HorizontalOptions="Center" />
+                                <Border HeightRequest="150"
+                                        WidthRequest="150"
+                                        HorizontalOptions="Center"
+                                        Padding="0"
+                                        StrokeShape="RoundRectangle 12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnOverstoryPhotoTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Grid>
+                                        <Image x:Name="OverstoryPhoto"
+                                               Aspect="AspectFill"
+                                               IsVisible="False" />
+                                        <Label x:Name="OverstoryPhotoPlaceholder"
+                                               Text="Tap to take a photo"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalTextAlignment="Center"
+                                               Padding="12" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="8">
+                                <Label Text="Understory"
+                                       HorizontalOptions="Center" />
+                                <Border HeightRequest="150"
+                                        WidthRequest="150"
+                                        HorizontalOptions="Center"
+                                        Padding="0"
+                                        StrokeShape="RoundRectangle 12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnUnderstoryPhotoTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Grid>
+                                        <Image x:Name="UnderstoryPhoto"
+                                               Aspect="AspectFill"
+                                               IsVisible="False" />
+                                        <Label x:Name="UnderstoryPhotoPlaceholder"
+                                               Text="Tap to take a photo"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalTextAlignment="Center"
+                                               Padding="12" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Field notes"
+                               FontAttributes="Bold" />
+                        <Editor x:Name="FieldNotesEditor"
+                                Placeholder="Optional site evidence for this plot"
+                                AutoSize="TextChanges" />
+                    </VerticalStackLayout>
+
+                    <Button x:Name="ConfirmButton"
+                            Text="Confirm"
+                            IsEnabled="False"
+                            Clicked="OnConfirmClicked" />
+                    <Label x:Name="RecordedHabitatLabel"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

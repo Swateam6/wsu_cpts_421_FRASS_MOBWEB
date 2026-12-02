@@ -30,6 +30,8 @@
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location is used for parcel navigation and sensor calibration.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access is used to capture overstory and understory habitat photos.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>TemporaryFullAccuracyUsageDescription</key>
