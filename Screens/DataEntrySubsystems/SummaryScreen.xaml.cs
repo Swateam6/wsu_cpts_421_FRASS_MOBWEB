@@ -188,6 +188,24 @@ public partial class SummaryScreen : ContentPage
 
     private async void OnFinishedPlotClicked(object sender, System.EventArgs e)
     {
+        // Checks memory only: a plot confirmed in an earlier session warns again (see docs/habitat-type-navigation-plan.md).
+        var plot = DataService.CurrentPlot;
+        if (plot != null && plot.HabitatRecord == null)
+        {
+            bool continueAnyway = await DisplayAlert(
+                "Plot Habitat Type Not Recorded",
+                $"No habitat type has been recorded for plot {plot.PlotNumber}. Continue anyway?",
+                "Continue Anyway",
+                "Set Habitat Type"
+            );
+
+            if (!continueAnyway)
+            {
+                await Shell.Current.GoToAsync("PlotHabitatType");
+                return;
+            }
+        }
+
         await Shell.Current.GoToAsync("PlotCoordinateSet");
     }
 
