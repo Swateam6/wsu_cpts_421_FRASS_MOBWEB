@@ -85,6 +85,7 @@ public partial class StandEntryData : ContentPage
 
         if (FixedSection != null) FixedSection.IsVisible = isFixed;
         if (VariableSection != null) VariableSection.IsVisible = !isFixed;
+      
     }
 
     private async void OnStartPlottingClicked(object sender, EventArgs e)
@@ -109,7 +110,7 @@ public partial class StandEntryData : ContentPage
 
         // 2. Validate Cruise Sampling Parameters
         bool isFixed = SamplingTypePicker.SelectedIndex == 0;
-        DataService.CurrentStand.IsFixedPlot = isFixed;
+        DataService.CurrentStand.isFixed = isFixed;
 
         if (isFixed)
         {
@@ -148,7 +149,7 @@ public partial class StandEntryData : ContentPage
         if (_cruise != null && DataService.CurrentStand.StandId > 0)
         {
             int standId = DataService.CurrentStand.StandId;
-            bool wantFixed = DataService.CurrentStand.IsFixedPlot;
+            bool wantFixed = DataService.CurrentStand.isFixed;
             double wantSize = DataService.CurrentStand.plotSize;
 
             var untallied = await _database.GetUntalliedPlotsForStandAsync(standId);

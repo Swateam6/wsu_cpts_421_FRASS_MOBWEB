@@ -11,7 +11,6 @@ public class Stand
     public int StandId { get; set; }
     public double? Acres { get; set; }
     public bool isFixed { get; set; }
-    public bool IsFixedPlot { get; set; }
 
     public DateTime CruiseDate { get; set; }
 
