@@ -55,15 +55,12 @@ public static class HabitatTypeFieldWorkflow
 
     /// <summary>
     /// Records the stand habitat type the cruiser confirmed. It may differ from both the most
-    /// prevalent and the highest-code plot types. Field notes are required.
+    /// prevalent and the highest-code plot types. Field notes are optional.
     /// </summary>
-    public static StandHabitatSelection ConfirmStand(FvsHabitatType habitatType, string fieldNotes)
+    public static StandHabitatSelection ConfirmStand(FvsHabitatType habitatType, string? fieldNotes)
     {
         RequireCatalogType(habitatType, nameof(habitatType));
-        if (string.IsNullOrWhiteSpace(fieldNotes))
-            throw new ArgumentException("Cruiser confirmation and supporting field notes required.", nameof(fieldNotes));
-
-        return new StandHabitatSelection(habitatType, fieldNotes);
+        return new StandHabitatSelection(habitatType, fieldNotes ?? "");
     }
 
     private static void RequireCatalogType(FvsHabitatType habitatType, string paramName)

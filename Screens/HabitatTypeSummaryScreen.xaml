@@ -115,9 +115,8 @@
                             <Label Text="Field notes"
                                    FontAttributes="Bold" />
                             <Editor x:Name="FieldNotesEditor"
-                                    Placeholder="Required: site evidence supporting this choice"
-                                    AutoSize="TextChanges"
-                                    TextChanged="OnFieldNotesTextChanged" />
+                                    Placeholder="Optional: site evidence supporting this choice"
+                                    AutoSize="TextChanges" />
                         </VerticalStackLayout>
 
                         <Button x:Name="ConfirmButton"
