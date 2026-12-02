@@ -31,6 +31,10 @@ public partial class PlotHabitatTypeScreen : ContentPage
             .ToList();
 
         ClearPlotDetails();
+
+        // Open on the plot being cruised; raises SelectedIndexChanged, which loads its details.
+        // -1 (no selection) when the current plot is not in the stand's list.
+        PlotPicker.SelectedIndex = _plots.IndexOf(DataService.CurrentPlot);
     }
 
     private void OnPlotSelectedIndexChanged(object? sender, EventArgs e)

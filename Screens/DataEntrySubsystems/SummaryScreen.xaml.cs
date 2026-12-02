@@ -181,6 +181,11 @@ public partial class SummaryScreen : ContentPage
         return savedStand?.ConfirmedHabitatFvsCode != null;
     }
 
+    private async void OnPlotHabitatClicked(object sender, System.EventArgs e)
+    {
+        await Shell.Current.GoToAsync("PlotHabitatType");
+    }
+
     private async void OnFinishedPlotClicked(object sender, System.EventArgs e)
     {
         await Shell.Current.GoToAsync("PlotCoordinateSet");
