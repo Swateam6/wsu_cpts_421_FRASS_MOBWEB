@@ -132,8 +132,7 @@ public partial class SummaryScreen : ContentPage
 
             if (!saveAnyway)
             {
-                // TODO: update the route once the habitat summary screen leaves the side menu.
-                await Shell.Current.GoToAsync("///HabitatTypeSummaryScreen");
+                await Shell.Current.GoToAsync("HabitatTypeSummary");
                 return;
             }
         }
@@ -179,6 +178,11 @@ public partial class SummaryScreen : ContentPage
         await _localDbService.InitAsync();
         var savedStand = await _localDbService.GetStandDataByIdAsync(stand.StandId);
         return savedStand?.ConfirmedHabitatFvsCode != null;
+    }
+
+    private async void OnReviewHabitatClicked(object sender, System.EventArgs e)
+    {
+        await Shell.Current.GoToAsync("HabitatTypeSummary");
     }
 
     private async void OnPlotHabitatClicked(object sender, System.EventArgs e)
