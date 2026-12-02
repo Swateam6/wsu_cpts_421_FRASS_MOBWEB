@@ -7,9 +7,6 @@ namespace MOBWEB_TEST.Screens;
 
 public partial class PlotHabitatTypeScreen : ContentPage
 {
-    // Habitat images are bundled as MauiAssets with this logical-name prefix (see MOBWEB_TEST.csproj).
-    private const string HabitatAssetPrefix = "habitat_";
-
     private const string OverstorySlot = "Overstory";
     private const string UnderstorySlot = "Understory";
 
@@ -91,8 +88,8 @@ public partial class PlotHabitatTypeScreen : ContentPage
         IndicatorContainer.IsVisible = true;
 
         // Not every catalog code has bundled images; hide the frame when the file is missing.
-        var habitatImage = await ExistingImageOrNull(habitatType.HabitatImage);
-        var plantImage = await ExistingImageOrNull(habitatType.PlantImage);
+        var habitatImage = await HabitatImageAssets.FindAsync(habitatType.HabitatImage);
+        var plantImage = await HabitatImageAssets.FindAsync(habitatType.PlantImage);
 
         // Ignore a stale result if the selection changed while checking assets.
         if (!ReferenceEquals(HabitatTypePicker.SelectedItem, habitatType))
@@ -124,15 +121,11 @@ public partial class PlotHabitatTypeScreen : ContentPage
             : $"Recorded: {record.HabitatType.DisplayName}";
     }
 
-    private async void OnHabitatTypeImageTapped(object? sender, TappedEventArgs e)
-    {
-        await OpenImageExternallyAsync(_habitatTypeImageSource);
-    }
+    private async void OnHabitatTypeImageTapped(object? sender, TappedEventArgs e) =>
+        await HabitatImageAssets.OpenExternallyAsync(_habitatTypeImageSource, this);
 
-    private async void OnPlantImageTapped(object? sender, TappedEventArgs e)
-    {
-        await OpenImageExternallyAsync(_plantImageSource);
-    }
+    private async void OnPlantImageTapped(object? sender, TappedEventArgs e) =>
+        await HabitatImageAssets.OpenExternallyAsync(_plantImageSource, this);
 
     private void ClearPlotDetails()
     {
@@ -290,49 +283,5 @@ public partial class PlotHabitatTypeScreen : ContentPage
         _plantImageSource = null;
         PlantImage.Source = null;
         PlantImageContainer.IsVisible = false;
-    }
-
-    private static async Task<string?> ExistingImageOrNull(string imageName)
-    {
-        try
-        {
-            return await FileSystem.AppPackageFileExistsAsync(HabitatAssetPrefix + imageName)
-                ? imageName
-                : null;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
-    }
-
-    private async Task OpenImageExternallyAsync(string? imageSource)
-    {
-        if (string.IsNullOrWhiteSpace(imageSource))
-            return;
-
-        try
-        {
-            var cachedImagePath = Path.Combine(FileSystem.CacheDirectory, imageSource);
-
-            if (!File.Exists(cachedImagePath))
-            {
-                await using var source = await FileSystem.OpenAppPackageFileAsync(
-                    HabitatAssetPrefix + imageSource);
-                await using var destination = File.Create(cachedImagePath);
-                await source.CopyToAsync(destination);
-            }
-
-            await Launcher.Default.OpenAsync(new OpenFileRequest(
-                "Open habitat image",
-                new ReadOnlyFile(cachedImagePath)));
-        }
-        catch (Exception exception) when (exception is IOException or FeatureNotSupportedException)
-        {
-            await DisplayAlert(
-                "Unable to open image",
-                $"The habitat image could not be opened: {exception.Message}",
-                "OK");
-        }
     }
 }
