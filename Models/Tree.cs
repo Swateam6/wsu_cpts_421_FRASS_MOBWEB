@@ -21,6 +21,8 @@ public class Tree
     public double StumpHeight { get; set; }
     public double CFV_Target { get; set; }
 
+
+
     public double BaseLiveCrown { get; set; }
 
     public double BaseAngle { get; set; }

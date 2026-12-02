@@ -667,11 +667,15 @@ namespace MOBWEB_TEST.sqllite
                                     var treeRow = new tree_data
                                     {
                                         Id = 0,
-                                        parentPlotId =plotId, // Passes -1 through to the SQLite table
+                                        parentPlotId = plotId,
+                                        Date = DateTime.Now,
                                         Species = tree.Species,
                                         DiameterBreastHeight = (float)tree.Dbh,
-                                        rotationNumber= rot,
+                                        rotationNumber = rot,
                                         Height = tree.Height,
+                                        StumpHeight = (float)tree.StumpHeight,
+                                        BaseOfLiveCrown = (float)tree.BaseLiveCrown,
+                                        CrownRatio = (float)tree.CrownRatioPercent,
                                     };
                                     tran.Insert(treeRow);
 
