@@ -7,6 +7,9 @@
     <ScrollView>
         <VerticalStackLayout Padding="20"
                              Spacing="16">
+            <Label x:Name="HelpTextLabel"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
+
             <Picker x:Name="PlotPicker"
                     Title="Select a plot"
                     SelectedIndexChanged="OnPlotSelectedIndexChanged" />
@@ -133,10 +136,21 @@
                         </Grid>
                     </VerticalStackLayout>
 
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Field notes"
+                               FontAttributes="Bold" />
+                        <Editor x:Name="FieldNotesEditor"
+                                Placeholder="Optional site evidence for this plot"
+                                AutoSize="TextChanges" />
+                    </VerticalStackLayout>
+
                     <Button x:Name="ConfirmButton"
                             Text="Confirm"
                             IsEnabled="False"
                             Clicked="OnConfirmClicked" />
+                    <Label x:Name="RecordedHabitatLabel"
+                           HorizontalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

@@ -1,159 +1,174 @@
-using MOBWEB_TEST.Services;
 using FRASS.HabitatTyping.Catalog;
+using FRASS.HabitatTyping.FieldWorkflow;
+using MOBWEB_TEST.Services;
 
 namespace MOBWEB_TEST.Screens;
 
+/// <summary>
+/// Stand closeout: summarizes the plot habitat types and records the
+/// cruiser-confirmed stand habitat type, which may be any catalog type.
+/// </summary>
 public partial class HabitatTypeSummaryScreen : ContentPage
 {
-    private static readonly IReadOnlyDictionary<string, string> HabitatTypeImages =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["PIPO/AGSP"] = "pipo_agsp_130_habtyp.webp",
-            ["PIPO/FEID"] = "pipo_feid_140_habtyp.webp",
-            ["PIPO/PHMA"] = "pipo_phma_190_habtyp.webp",
-            ["PIPO/PITR"] = "pipo_pitr_160_habtyp.webp",
-            ["PIPO/PRVI"] = "pipo_prvi_180_habtyp.webp",
-            ["PIPO/PUTR"] = "pipo_putr_160_habtyp.webp",
-            ["PIPO/SYAL"] = "pipo_syal_170_habtyp.webp",
-            ["PSME/PHMA"] = "psme_phma_260_habtyp.webp",
-            ["PSME/SYAL"] = "psme_syal_310_habtyp.webp",
-            ["PSME/CARU"] = "psme_caru_320_habtyp.webp",
-            ["PSME/CELE"] = "psme_ceve_270_habtyp.webp",
-            ["PSME/ARUV"] = "psme_aruv_350_habtyp.webp",
-            ["ABGR/PHMA"] = "abgr_phma_506_habtyp.webp",
-            ["ABGR/CLUN"] = "abgr_clun_520_habtyp.webp",
-            ["ABGR/XETE"] = "abgr_xete_510_habtyp.webp",
-            ["TSHE/CLUN"] = "tshe_502_habtyp.webp",
-            ["THPL/CLUN"] = "thpl_501_habtyp.webp"
-        };
+    // Habitat images are bundled as MauiAssets with this logical-name prefix (see MOBWEB_TEST.csproj).
+    private const string HabitatAssetPrefix = "habitat_";
 
-    private static readonly IReadOnlyDictionary<string, string> HabitatTypePlantImages =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["PIPO/AGSP"] = "pipo_agsp_130_plant.webp",
-            ["PIPO/FEID"] = "pipo_feid_140_plant.webp",
-            ["PIPO/PHMA"] = "pipo_phma_190_plant.webp",
-            ["PIPO/PITR"] = "pipo_pitr_160_plant.webp",
-            ["PIPO/PRVI"] = "pipo_prvi_180_plant.webp",
-            ["PIPO/PUTR"] = "pipo_putr_160_plant.webp",
-            ["PIPO/SYAL"] = "pipo_syal_170_plant.webp",
-            ["PSME/PHMA"] = "psme_phma_260_plant.webp",
-            ["PSME/SYAL"] = "psme_syal_310_plant.webp",
-            ["PSME/CARU"] = "psme_caru_320_plant.webp",
-            ["PSME/ARUV"] = "psme_aruv_350_plant.webp",
-            ["ABGR/PHMA"] = "abgr_phma_506_plant.webp",
-            ["ABGR/CLUN"] = "abgr_clun_520_plant.webp",
-            ["ABGR/XETE"] = "abgr_xete_510_plant.webp",
-            ["TSHE/CLUN"] = "tshe_502_plant.webp",
-            ["THPL/CLUN"] = "thpl_501_plant.webp"
-        };
-
-    private string? habitatTypeImageSource;
-    private string? habitatTypePlantImageSource;
+    private string? _habitatTypeImageSource;
+    private string? _plantImageSource;
 
     public HabitatTypeSummaryScreen()
     {
         InitializeComponent();
+        HelpTextLabel.Text = HabitatTypeHelpText.StandCloseout;
+        HabitatTypePicker.ItemsSource = FvsHabitatCatalog_IE.All.ToList();
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await RefreshHabitatSummaryAsync();
+        await RefreshAsync();
     }
 
-    private async Task RefreshHabitatSummaryAsync()
+    private async Task RefreshAsync()
     {
-        var seenSpecies = HabitatTypeService.SeenSpecies;
-        var possibleTypes = HabitatTypeService.PossibleHabitatTypes;
+        var stand = DataService.CurrentStand;
+        var plots = stand.PlotList;
 
-        ObservedSpeciesLabel.Text = seenSpecies.Count > 0
-            ? string.Join(", ", seenSpecies.OrderBy(species => species))
-            : "No species recorded";
-
-        CandidateTypesLabel.Text = possibleTypes.Count > 0
-            ? string.Join(", ", possibleTypes.Select(type => type.Code))
-            : "None";
-
-        HabitatTypePicker.ItemsSource = possibleTypes
-            .OrderBy(type => type.Code)
-            .ToList();
-
+        StandHabitatSummary summary;
         try
         {
-            HabitatTypePicker.SelectedItem = HabitatTypeService.GetCurrentHabitatType();
+            summary = HabitatTypeFieldWorkflow.SummarizeStand(
+                plots.Select(plot => plot.HabitatRecord).OfType<PlotHabitatRecord>(),
+                plots.Count);
         }
-        catch (InvalidOperationException)
+        catch (ArgumentException exception)
         {
-            HabitatTypePicker.SelectedItem = null;
-            ClearHabitatTypeSelection();
-            await DisplayAlert(
-                "No Habitat Type Found",
-                "No possible habitat type matches the observed species.",
-                "OK");
+            await DisplayAlert("Unable to summarize plots", exception.Message, "OK");
+            return;
         }
-    }
 
-    private void OnHabitatTypeSelectedIndexChanged(object? sender, EventArgs e)
-    {
-        if (HabitatTypePicker.SelectedItem is FvsHabitatType habitatType)
-            DisplayHabitatType(habitatType);
-        else
+        DisplaySummary(summary);
+
+        // Preselect the confirmed stand type, else the most prevalent plot type when there is no tie.
+        var selection = stand.HabitatSelection;
+        FieldNotesEditor.Text = selection?.FieldNotes ?? string.Empty;
+        DisplayConfirmedSelection(selection);
+
+        HabitatTypePicker.SelectedItem = selection?.HabitatType
+            ?? (summary.MostPrevalent.Count == 1 ? summary.MostPrevalent[0].HabitatType : null);
+        if (HabitatTypePicker.SelectedItem is null)
             ClearHabitatTypeSelection();
     }
 
-    private void DisplayHabitatType(FvsHabitatType habitatType)
+    private void DisplaySummary(StandHabitatSummary summary)
     {
-        HabitatTypeLabel.Text = habitatType.Code;
-        IndicatorSpeciesLabel.Text =
-            $"{habitatType.IndicatorCommon} ({habitatType.IndicatorLatin})";
-        habitatTypeImageSource = FindHabitatTypeImage(habitatType.Code);
-        HabitatTypeImage.Source = habitatTypeImageSource;
-        HabitatTypeImageContainer.IsVisible = habitatTypeImageSource is not null;
-        habitatTypePlantImageSource = FindHabitatTypePlantImage(habitatType.Code);
-        HabitatTypePlantImage.Source = habitatTypePlantImageSource;
-        HabitatTypePlantImageContainer.IsVisible = habitatTypePlantImageSource is not null;
+        MostPrevalentLabel.Text = summary.MostPrevalent.Count > 0
+            ? string.Join(Environment.NewLine, summary.MostPrevalent.Select(Describe))
+            : "None";
+        HighestCodeLabel.Text = summary.HighestFvsCode is { } highest ? Describe(highest) : "None";
+        PlotCountsLabel.Text = $"{summary.ClassifiedPlots} classified, {summary.UnclassifiedPlots} unclassified";
+        DistributionLabel.Text = summary.Distribution.Count > 0
+            ? string.Join(Environment.NewLine, summary.Distribution.Select(Describe))
+            : "No plot habitat types recorded yet.";
+    }
+
+    private static string Describe(HabitatTypePlotCount count) =>
+        $"{count.HabitatType.DisplayName}: {count.PlotCount} plot{(count.PlotCount == 1 ? "" : "s")}";
+
+    private async void OnHabitatTypeSelectedIndexChanged(object? sender, EventArgs e)
+    {
+        UpdateConfirmButton();
+
+        if (HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
+        {
+            ClearHabitatTypeSelection();
+            return;
+        }
+
+        IndicatorSpeciesLabel.Text = $"{habitatType.IndicatorCommon} ({habitatType.IndicatorLatin})";
+
+        // Not every catalog code has bundled images; hide the frame when the file is missing.
+        var habitatImage = await ExistingImageOrNull(habitatType.HabitatImage);
+        var plantImage = await ExistingImageOrNull(habitatType.PlantImage);
+
+        // Ignore a stale result if the selection changed while checking assets.
+        if (!ReferenceEquals(HabitatTypePicker.SelectedItem, habitatType))
+            return;
+
+        _habitatTypeImageSource = habitatImage;
+        HabitatTypeImage.Source = habitatImage;
+        HabitatTypeImageContainer.IsVisible = habitatImage is not null;
+
+        _plantImageSource = plantImage;
+        PlantImage.Source = plantImage;
+        PlantImageContainer.IsVisible = plantImage is not null;
+    }
+
+    private void OnFieldNotesTextChanged(object? sender, TextChangedEventArgs e) => UpdateConfirmButton();
+
+    // Field notes are required to confirm a stand type (enforced by HabitatTypeFieldWorkflow.ConfirmStand).
+    private void UpdateConfirmButton() =>
+        ConfirmButton.IsEnabled = HabitatTypePicker.SelectedItem is FvsHabitatType
+            && !string.IsNullOrWhiteSpace(FieldNotesEditor.Text);
+
+    private void OnConfirmClicked(object? sender, EventArgs e)
+    {
+        if (HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
+            return;
+
+        // Stored on the in-memory stand; SQLite sync is not yet implemented.
+        var selection = HabitatTypeFieldWorkflow.ConfirmStand(habitatType, FieldNotesEditor.Text);
+        DataService.CurrentStand.HabitatSelection = selection;
+        DisplayConfirmedSelection(selection);
+    }
+
+    private void DisplayConfirmedSelection(StandHabitatSelection? selection)
+    {
+        ConfirmedLabel.Text = selection is null
+            ? "Stand habitat type not yet confirmed."
+            : $"Confirmed: {selection.HabitatType.DisplayName}";
     }
 
     private void ClearHabitatTypeSelection()
     {
-        HabitatTypeLabel.Text = "No matching habitat type";
-        IndicatorSpeciesLabel.Text = "Add a tree species from the selected habitat variant.";
-        habitatTypeImageSource = null;
+        IndicatorSpeciesLabel.Text = "No habitat type selected";
+
+        _habitatTypeImageSource = null;
         HabitatTypeImage.Source = null;
         HabitatTypeImageContainer.IsVisible = false;
-        habitatTypePlantImageSource = null;
-        HabitatTypePlantImage.Source = null;
-        HabitatTypePlantImageContainer.IsVisible = false;
-    }
 
-    private static string? FindHabitatTypeImage(string habitatTypeCode)
-    {
-        return HabitatTypeImages.TryGetValue(habitatTypeCode, out var imageName)
-            ? imageName
-            : null;
-    }
-
-    private static string? FindHabitatTypePlantImage(string habitatTypeCode)
-    {
-        return HabitatTypePlantImages.TryGetValue(habitatTypeCode, out var imageName)
-            ? imageName
-            : null;
+        _plantImageSource = null;
+        PlantImage.Source = null;
+        PlantImageContainer.IsVisible = false;
     }
 
     private async void OnHabitatTypeImageTapped(object? sender, TappedEventArgs e)
     {
-        await OpenImageExternallyAsync(habitatTypeImageSource);
+        await OpenImageExternallyAsync(_habitatTypeImageSource);
     }
 
-    private async void OnHabitatTypePlantImageTapped(object? sender, TappedEventArgs e)
+    private async void OnPlantImageTapped(object? sender, TappedEventArgs e)
     {
-        await OpenImageExternallyAsync(habitatTypePlantImageSource);
+        await OpenImageExternallyAsync(_plantImageSource);
     }
 
     private async void OnAddHabitatPhotosClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("HabitatTypeOverrideScreen");
+    }
+
+    private static async Task<string?> ExistingImageOrNull(string imageName)
+    {
+        try
+        {
+            return await FileSystem.AppPackageFileExistsAsync(HabitatAssetPrefix + imageName)
+                ? imageName
+                : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private async Task OpenImageExternallyAsync(string? imageSource)
@@ -163,14 +178,12 @@ public partial class HabitatTypeSummaryScreen : ContentPage
 
         try
         {
-            var cachedImagePath = Path.Combine(
-                FileSystem.CacheDirectory,
-                imageSource);
+            var cachedImagePath = Path.Combine(FileSystem.CacheDirectory, imageSource);
 
             if (!File.Exists(cachedImagePath))
             {
                 await using var source = await FileSystem.OpenAppPackageFileAsync(
-                    $"habitat_{imageSource}");
+                    HabitatAssetPrefix + imageSource);
                 await using var destination = File.Create(cachedImagePath);
                 await source.CopyToAsync(destination);
             }
@@ -179,14 +192,7 @@ public partial class HabitatTypeSummaryScreen : ContentPage
                 "Open habitat image",
                 new ReadOnlyFile(cachedImagePath)));
         }
-        catch (IOException exception)
-        {
-            await DisplayAlert(
-                "Unable to open image",
-                $"The habitat image could not be opened: {exception.Message}",
-                "OK");
-        }
-        catch (FeatureNotSupportedException exception)
+        catch (Exception exception) when (exception is IOException or FeatureNotSupportedException)
         {
             await DisplayAlert(
                 "Unable to open image",

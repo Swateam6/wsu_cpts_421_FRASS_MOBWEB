@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using FRASS.HabitatTyping.FieldWorkflow;
 namespace MOBWEB_TEST.Models;
 using System.Collections.ObjectModel;
 public class Stand
@@ -19,5 +20,8 @@ public class Stand
 
     // Holds all the plots you cruise within this stand
     public ObservableCollection<Plot> PlotList { get; set; } = new();
-    
+
+    // Cruiser-confirmed stand habitat type from closeout; null until confirmed.
+    public StandHabitatSelection? HabitatSelection { get; set; }
+
 }

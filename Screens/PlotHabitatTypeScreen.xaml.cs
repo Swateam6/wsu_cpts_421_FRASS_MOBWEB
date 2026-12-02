@@ -1,5 +1,6 @@
 using MOBWEB_TEST.Models;
 using FRASS.HabitatTyping.Catalog;
+using FRASS.HabitatTyping.FieldWorkflow;
 using MOBWEB_TEST.Services;
 
 namespace MOBWEB_TEST.Screens;
@@ -19,6 +20,7 @@ public partial class PlotHabitatTypeScreen : ContentPage
     public PlotHabitatTypeScreen()
     {
         InitializeComponent();
+        HelpTextLabel.Text = HabitatTypeHelpText.PlotSelection;
     }
 
     protected override void OnAppearing()
@@ -63,9 +65,15 @@ public partial class PlotHabitatTypeScreen : ContentPage
         PlotDetailsContainer.IsVisible = true;
         LoadPlotPhotos();
 
-        // Default to the pure overstory (series base) type, e.g. ABGR (500).
+        var record = _plots[index].HabitatRecord;
+        FieldNotesEditor.Text = record?.FieldNotes ?? string.Empty;
+        DisplayRecordedHabitat(record);
+
+        // Preselect the plot's recorded type, else the pure overstory (series base) type, e.g. ABGR (500).
         // Setting SelectedItem raises SelectedIndexChanged, which shows the details.
-        HabitatTypePicker.SelectedItem = habitatTypes.FirstOrDefault(type => type.IsSeriesBase);
+        HabitatTypePicker.SelectedItem =
+            habitatTypes.FirstOrDefault(type => type == record?.HabitatType)
+            ?? habitatTypes.FirstOrDefault(type => type.IsSeriesBase);
         if (HabitatTypePicker.SelectedItem is null)
             ClearHabitatTypeSelection();
     }
@@ -101,7 +109,19 @@ public partial class PlotHabitatTypeScreen : ContentPage
 
     private void OnConfirmClicked(object? sender, EventArgs e)
     {
-        // Not yet connected: saving the selected plot habitat type is a later step.
+        if (SelectedPlot is not Plot plot || HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
+            return;
+
+        // Stored on the in-memory plot; SQLite sync is not yet implemented.
+        plot.HabitatRecord = HabitatTypeFieldWorkflow.ConfirmPlot(plot.PlotNumber, habitatType, FieldNotesEditor.Text);
+        DisplayRecordedHabitat(plot.HabitatRecord);
+    }
+
+    private void DisplayRecordedHabitat(PlotHabitatRecord? record)
+    {
+        RecordedHabitatLabel.Text = record is null
+            ? "No habitat type recorded for this plot."
+            : $"Recorded: {record.HabitatType.DisplayName}";
     }
 
     private async void OnHabitatTypeImageTapped(object? sender, TappedEventArgs e)
@@ -121,6 +141,8 @@ public partial class PlotHabitatTypeScreen : ContentPage
         HabitatTypePicker.ItemsSource = null;
         HabitatTypePicker.SelectedItem = null;
         NoHabitatTypesLabel.IsVisible = false;
+        FieldNotesEditor.Text = string.Empty;
+        RecordedHabitatLabel.Text = string.Empty;
         ClearHabitatTypeSelection();
         LoadPhoto(null, OverstoryPhoto, OverstoryPhotoPlaceholder);
         LoadPhoto(null, UnderstoryPhoto, UnderstoryPhotoPlaceholder);
