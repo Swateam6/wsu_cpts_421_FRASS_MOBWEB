@@ -46,11 +46,6 @@ public partial class TreeEntryPage : ContentPage
 
         await DisplayAlert("Saved", $"Tree #{assignedRotationId} saved to plot (IN).", "OK");
         DataService.StartNewTree();
-        SpeciesPicker.SelectedIndex = -1;
-
-        // 3. Clear inputs for next stem
-
-
 
     }
 
