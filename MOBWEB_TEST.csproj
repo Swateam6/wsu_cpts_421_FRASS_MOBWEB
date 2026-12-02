@@ -20,6 +20,9 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 
+		<!-- Library projects live under the app folder; keep their files out of the app's default globs. -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);HabitatTyping\**;HabitatTyping.Tests\**</DefaultItemExcludes>
+
 		<!-- Display name -->
 		<ApplicationTitle>FlexCruiser</ApplicationTitle>
 
@@ -201,6 +204,10 @@
 	  <MauiXaml Update="Screens\ProfileScreen.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="HabitatTyping\FRASS.HabitatTyping.csproj" />
 	</ItemGroup>
 
 </Project>

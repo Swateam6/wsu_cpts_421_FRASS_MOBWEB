@@ -1,4 +1,4 @@
-namespace MOBWEB_TEST.Models.Habitats.Fvs;
+namespace FRASS.HabitatTyping.Catalog;
 
 /// <summary>
 /// A forest series and its FVS habitat types. Series are ranked by the FVS code of their

@@ -1,4 +1,4 @@
-namespace MOBWEB_TEST.Models.Habitats.Fvs;
+namespace FRASS.HabitatTyping.Catalog;
 
 /// <summary>
 /// One Inland Empire FVS habitat type, identified by its numeric FVS code.

@@ -14,7 +14,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-namespace MOBWEB_TEST.Models.Habitats.Fvs;
+namespace FRASS.HabitatTyping.Catalog;
 
 public static class FvsHabitatCatalog_IE
 {
