@@ -616,6 +616,7 @@ namespace MOBWEB_TEST.sqllite
                                 existingPlot.plotTop = plot.topoGraphicPosition;
                                 existingPlot.prep = plot.plotPrep;
                                 existingPlot.elevation = plot.Elevation;
+                                ApplyPlotHabitat(existingPlot, plot.HabitatRecord);
 
                                 tran.Update(existingPlot);
                                 plotId = existingPlot.Id;
@@ -637,6 +638,7 @@ namespace MOBWEB_TEST.sqllite
 
 
                                 };
+                                ApplyPlotHabitat(plotRow, plot.HabitatRecord);
                                 plotId = plotRow.Id;
                                 tran.Insert(plotRow);
                                 
@@ -716,6 +718,18 @@ namespace MOBWEB_TEST.sqllite
 
             row.ConfirmedHabitatFvsCode = selection.HabitatType.FvsCode;
             row.HabitatNotes = selection.FieldNotes;
+        }
+
+        /// <summary>
+        /// Copies the cruiser-confirmed plot habitat type onto its row. Leaves the row unchanged
+        /// when the plot was not confirmed this session, so an earlier confirmation is kept.
+        /// </summary>
+        private static void ApplyPlotHabitat(plot_data row, PlotHabitatRecord? record)
+        {
+            if (record is null) return;
+
+            row.HabitatFvsCode = record.HabitatType.FvsCode;
+            row.HabitatNotes = record.FieldNotes;
         }
 
 
