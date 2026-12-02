@@ -32,18 +32,21 @@
                 Text="Data Upload/Download"
                 SemanticProperties.Hint="Requires Log-In To Existing FRASS Account"
                 Clicked="OnEntryClicked"
+                TextColor="{StaticResource White}"
                 HorizontalOptions="Fill"/>
             <Button
                 x:Name="DataEntry"
                 Text="Begin Cruise"
                 SemanticProperties.Hint="Record new cruise data to your device"
                 Clicked="OnDataEntryClicked"
+                TextColor="{StaticResource White}"
                 HorizontalOptions="Fill"/>
             <Button
                 x:Name="DatabaseTest"
                 Text="Cruise Data Overview"
                 SemanticProperties.Hint="View Cruise Data"
                 Clicked="OnDatabaseTestClicked"
+                TextColor="{StaticResource White}"
                 HorizontalOptions="Fill"/>
         </VerticalStackLayout>
     </ScrollView>

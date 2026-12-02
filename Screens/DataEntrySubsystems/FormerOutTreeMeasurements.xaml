@@ -27,7 +27,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="DistanceEntry"
                    Placeholder="e.g. 66.0"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
@@ -37,7 +37,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="TopAngleEntry"
                    Placeholder="e.g. 35.0"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
@@ -47,7 +47,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="CrownAngleEntry"
                    Placeholder="e.g. 15.0"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
@@ -57,7 +57,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="BottomAngleEntry"
                    Placeholder="e.g. -4.0 (negative below eye level)"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
@@ -67,7 +67,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="StumpHeightEntry"
                    Placeholder="e.g. 1.0"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />

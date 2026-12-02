@@ -34,7 +34,7 @@
                     <Label Text="Top Angle (°):" FontAttributes="Bold" />
                     <Entry x:Name="TopAngleEntry"
                            Placeholder="e.g. 24.5"
-                           Keyboard="Numeric"
+                           Keyboard="Text"
                            ClearButtonVisibility="WhileEditing" />
                 </VerticalStackLayout>
 
@@ -42,7 +42,7 @@
                     <Label Text="Bottom Angle (°):" FontAttributes="Bold" />
                     <Entry x:Name="BottomAngleEntry"
                            Placeholder="e.g. 18.0"
-                           Keyboard="Numeric"
+                           Keyboard="Text"
                            ClearButtonVisibility="WhileEditing" />
                 </VerticalStackLayout>
             </Grid>

@@ -25,7 +25,7 @@
 
             <Entry x:Name="SlopeAngleEntry"
                    Placeholder="e.g. 12.5"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing"

@@ -13,7 +13,7 @@
                    FontAttributes="Bold" />
             <Entry x:Name="AspectEntry"
                    Placeholder="e.g., 180"
-                   Keyboard="Numeric"
+                   Keyboard="Text"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
