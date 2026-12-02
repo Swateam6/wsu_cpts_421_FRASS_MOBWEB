@@ -101,12 +101,8 @@ public partial class HabitatTypeSummaryScreen : ContentPage
         PlantImageContainer.IsVisible = plantImage is not null;
     }
 
-    private void OnFieldNotesTextChanged(object? sender, TextChangedEventArgs e) => UpdateConfirmButton();
-
-    // Field notes are required to confirm a stand type (enforced by HabitatTypeFieldWorkflow.ConfirmStand).
     private void UpdateConfirmButton() =>
-        ConfirmButton.IsEnabled = HabitatTypePicker.SelectedItem is FvsHabitatType
-            && !string.IsNullOrWhiteSpace(FieldNotesEditor.Text);
+        ConfirmButton.IsEnabled = HabitatTypePicker.SelectedItem is FvsHabitatType;
 
     private void OnConfirmClicked(object? sender, EventArgs e)
     {
