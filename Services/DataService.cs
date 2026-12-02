@@ -228,8 +228,8 @@ namespace MOBWEB_TEST.Services
         /// Records the cruiser-confirmed habitat type for the current stand.
         /// Held in memory; written to SQLite at stand closeout.
         /// </summary>
-        /// <exception cref="ArgumentException">The habitat type is not in the IE catalog, or field notes are empty.</exception>
-        public static StandHabitatSelection SetStandHabitat(FvsHabitatType habitatType, string fieldNotes)
+        /// <exception cref="ArgumentException">The habitat type is not in the IE catalog.</exception>
+        public static StandHabitatSelection SetStandHabitat(FvsHabitatType habitatType, string? fieldNotes)
         {
             CurrentStand.HabitatSelection = HabitatTypeFieldWorkflow.ConfirmStand(habitatType, fieldNotes);
             return CurrentStand.HabitatSelection;
