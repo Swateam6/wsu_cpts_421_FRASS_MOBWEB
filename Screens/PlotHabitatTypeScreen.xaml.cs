@@ -109,9 +109,9 @@ public partial class PlotHabitatTypeScreen : ContentPage
         if (SelectedPlot is not Plot plot || HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
             return;
 
-        // Stored on the in-memory plot; SQLite sync is not yet implemented.
-        plot.HabitatRecord = HabitatTypeFieldWorkflow.ConfirmPlot(plot.PlotNumber, habitatType, FieldNotesEditor.Text);
-        DisplayRecordedHabitat(plot.HabitatRecord);
+        // Held in DataService; written to SQLite at stand closeout.
+        var record = DataService.SetPlotHabitat(plot, habitatType, FieldNotesEditor.Text);
+        DisplayRecordedHabitat(record);
     }
 
     private void DisplayRecordedHabitat(PlotHabitatRecord? record)

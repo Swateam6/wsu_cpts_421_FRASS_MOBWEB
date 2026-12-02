@@ -113,9 +113,8 @@ public partial class HabitatTypeSummaryScreen : ContentPage
         if (HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
             return;
 
-        // Stored on the in-memory stand; SQLite sync is not yet implemented.
-        var selection = HabitatTypeFieldWorkflow.ConfirmStand(habitatType, FieldNotesEditor.Text);
-        DataService.CurrentStand.HabitatSelection = selection;
+        // Held in DataService; written to SQLite at stand closeout.
+        var selection = DataService.SetStandHabitat(habitatType, FieldNotesEditor.Text);
         DisplayConfirmedSelection(selection);
     }
 

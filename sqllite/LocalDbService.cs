@@ -1,4 +1,5 @@
-﻿using MOBWEB_TEST.Models;
+﻿using FRASS.HabitatTyping.FieldWorkflow;
+using MOBWEB_TEST.Models;
 using SQLite;
 using System;
 using System.Collections.Generic;
@@ -576,6 +577,7 @@ namespace MOBWEB_TEST.sqllite
                         {
                             existingStand.Acres = (float)stand.Acres;
                             existingStand.Date = DateTime.Now;
+                            ApplyStandHabitat(existingStand, stand.HabitatSelection);
                             tran.Update(existingStand);
                         }
                     }
@@ -586,6 +588,7 @@ namespace MOBWEB_TEST.sqllite
                             Date = DateTime.Now,
                             Acres = (float)stand.Acres,
                         };
+                        ApplyStandHabitat(standRow, stand.HabitatSelection);
                         tran.Insert(standRow);
                         standId = standRow.Id;
                     }
@@ -701,6 +704,18 @@ namespace MOBWEB_TEST.sqllite
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Copies the cruiser-confirmed stand habitat type onto its row. Leaves the row unchanged
+        /// when the stand was not confirmed this session, so an earlier confirmation is kept.
+        /// </summary>
+        private static void ApplyStandHabitat(stand_data row, StandHabitatSelection? selection)
+        {
+            if (selection is null) return;
+
+            row.ConfirmedHabitatFvsCode = selection.HabitatType.FvsCode;
+            row.HabitatNotes = selection.FieldNotes;
         }
 
 

@@ -1,4 +1,6 @@
-﻿using MOBWEB_TEST.Models;
+﻿using FRASS.HabitatTyping.Catalog;
+using FRASS.HabitatTyping.FieldWorkflow;
+using MOBWEB_TEST.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -201,6 +203,36 @@ namespace MOBWEB_TEST.Services
                     CurrentParcel.Stands.Add(CurrentStand);
                 }
             }
+        }
+
+        /// <summary>
+        /// Records the cruiser-confirmed habitat type for a plot of the current stand.
+        /// Held in memory; written to SQLite at stand closeout.
+        /// </summary>
+        /// <exception cref="ArgumentException">The habitat type is not in the IE catalog.</exception>
+        public static PlotHabitatRecord SetPlotHabitat(Plot plot, FvsHabitatType habitatType, string? fieldNotes)
+        {
+            ArgumentNullException.ThrowIfNull(plot);
+
+            plot.HabitatRecord = HabitatTypeFieldWorkflow.ConfirmPlot(plot.PlotNumber, habitatType, fieldNotes);
+
+            if (!CurrentStand.PlotList.Contains(plot))
+            {
+                CurrentStand.PlotList.Add(plot);
+            }
+
+            return plot.HabitatRecord;
+        }
+
+        /// <summary>
+        /// Records the cruiser-confirmed habitat type for the current stand.
+        /// Held in memory; written to SQLite at stand closeout.
+        /// </summary>
+        /// <exception cref="ArgumentException">The habitat type is not in the IE catalog, or field notes are empty.</exception>
+        public static StandHabitatSelection SetStandHabitat(FvsHabitatType habitatType, string fieldNotes)
+        {
+            CurrentStand.HabitatSelection = HabitatTypeFieldWorkflow.ConfirmStand(habitatType, fieldNotes);
+            return CurrentStand.HabitatSelection;
         }
 
         public static void MarkTreeAsOut(Tree treeToMarkOut)
