@@ -23,8 +23,16 @@ namespace MOBWEB_TEST.sqllite
         [Column("site_index")]
         public string SiteIndex { get; set; } = string.Empty;
 
+        // Planned habitat type as sent in the cruise package.
         [Column("habitat_type")]
         public string HabitatType { get; set; } = string.Empty;
+
+        // Cruiser-confirmed stand habitat type (IE catalog FVS code) from closeout; null until confirmed.
+        [Column("confirmed_habitat_fvs_code")]
+        public int? ConfirmedHabitatFvsCode { get; set; }
+
+        [Column("habitat_notes")]
+        public string HabitatNotes { get; set; } = string.Empty;
 
         [Column("acres")]
         public float Acres { get; set; }

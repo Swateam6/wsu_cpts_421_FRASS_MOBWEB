@@ -29,6 +29,8 @@ CREATE TABLE [stand_data] (
     [fvs_variant] TEXT NULL,
     [site_index] TEXT NULL,
     [habitat_type] TEXT NULL,
+    [confirmed_habitat_fvs_code] INTEGER NULL,
+    [habitat_notes] TEXT NULL,
     [acres] REAL NOT NULL,
     [stand_latitude] REAL NOT NULL,
     [stand_longitude] REAL NOT NULL,
@@ -52,6 +54,8 @@ CREATE TABLE [plot_data] (
     [plot_image_filepath] TEXT,
     [most_mesic_tree_species] TEXT,
     [most_mesic_bush_species] TEXT,
+    [habitat_fvs_code] INTEGER NULL,
+    [habitat_notes] TEXT NULL,
     [size] REAL NOT NULL,
     FOREIGN KEY([parent_stand_id]) REFERENCES [stand_data]([id]) ON DELETE CASCADE
 );

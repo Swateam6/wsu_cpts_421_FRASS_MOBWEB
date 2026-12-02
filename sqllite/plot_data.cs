@@ -40,8 +40,12 @@ namespace MOBWEB_TEST.sqllite
         [Column("most_mesic_bush_species")]
         public string MostMesicBushSpecies { get; set; } = string.Empty;
 
-        [Column("Habitat-Type")]
-        public string HabitatType { get; set; } = string.Empty;
+        // Cruiser-confirmed plot habitat type (IE catalog FVS code); null until confirmed.
+        [Column("habitat_fvs_code")]
+        public int? HabitatFvsCode { get; set; }
+
+        [Column("habitat_notes")]
+        public string HabitatNotes { get; set; } = string.Empty;
 
         [Column("plot_top")]
         public int plotTop { get; set; }
