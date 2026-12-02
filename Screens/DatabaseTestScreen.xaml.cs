@@ -210,7 +210,7 @@ public partial class DatabaseTestScreen : ContentPage
         output += $"\n── defect_data ({defects.Count} records) ──\n";
         foreach (var d in defects)
         {
-            output += $"  PlotID {d.PlotId} | Tree Rotation Number {d.TreeRotationNumber} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
+            output += $"  PlotID {d.PlotId} | Tree Rotation Number {d.TreeRotationNumber} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft)\n";
         }
 
         output += $"\n── Out Trees: ({outs.Count} records) ──\n";

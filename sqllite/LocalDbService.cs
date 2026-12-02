@@ -689,11 +689,7 @@ namespace MOBWEB_TEST.sqllite
                                                 PlotId = plotId,
                                                 parentTreeId = treeRow.Id,
                                                 Description = defect.Description,
-                                                BaseAngle = (float)defect.BaseAngle,
-                                                TopAngle = (float)defect.TopAngle,
                                                 CalculatedHeight = (float)defect.CalculatedHeight,
-                                                topHeight = (float)defect.topHeight,
-                                                bottomHeight = (float)defect.bottomHeight,
                                                 TreeRotationNumber = rot,
 
                                             };

@@ -50,6 +50,7 @@ CREATE TABLE [plot_data] (
     [plot_longitude] REAL NOT NULL,
     [plot_aspect(degrees)] INTEGER NOT NULL,
     [plot_slope(degrees)] INTEGER NOT NULL,
+    [habitat_fvs_code] INTEGER NULL,
     [habitat_notes] TEXT NULL,
     [size] REAL NOT NULL,
     FOREIGN KEY([parent_stand_id]) REFERENCES [stand_data]([id]) ON DELETE CASCADE
@@ -89,11 +90,7 @@ CREATE TABLE [defect_data] (
     [plot_id] INTEGER NOT NULL,
     [tree_rotation_number] INTEGER NOT NULL DEFAULT 0,
     [description] TEXT,
-    [base_angle] REAL NOT NULL DEFAULT 0.0,
-    [top_angle] REAL NOT NULL DEFAULT 0.0,
     [calculated_height] REAL NOT NULL DEFAULT 0.0,
-    [top_height] REAL NOT NULL DEFAULT 0.0,
-    [bottom_height] REAL NOT NULL DEFAULT 0.0,
     CONSTRAINT [FK_defect_tree] FOREIGN KEY ([parent_tree_id]) REFERENCES [tree_data]([id]) ON DELETE CASCADE,
     CONSTRAINT [FK_defect_plot] FOREIGN KEY ([plot_id]) REFERENCES [plot_data]([id]) ON DELETE CASCADE
 );

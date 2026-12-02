@@ -128,12 +128,8 @@ public partial class DefectScreen : ContentPage
             treeID = selectedTree.Id,
             ID = selectedTree.Id,
             Description = defectType,
-            TopAngle = topAngle,
-            BaseAngle = bottomAngle,
             RotationNumber = selectedTree.RotationNumber,
             CalculatedHeight = calcHeight,
-            bottomHeight = botFromEye,
-            topHeight = topFromEye
         };
 
         if (selectedTree.DefectList == null)

@@ -141,12 +141,8 @@ public partial class FormerOutTreeDefects : ContentPage
             treeID = selectedTree.Id,
             ID = selectedTree.Id,
             Description = defectType,
-            TopAngle = topAngle,
-            BaseAngle = bottomAngle,
             RotationNumber = selectedTree.RotationNumber,
             CalculatedHeight = calcHeight,
-            bottomHeight = botFromEye,
-            topHeight = topFromEye
         };
 
         if (selectedTree.DefectList == null)

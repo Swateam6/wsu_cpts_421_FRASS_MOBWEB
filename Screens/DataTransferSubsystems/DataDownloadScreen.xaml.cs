@@ -142,7 +142,7 @@ public partial class DataDownloadScreen : ContentPage
             output += $"\n── defect_data ({defects.Count} records) ──\n";
             foreach (var d in defects)
             {
-                output += $"  ID:{d.Id} | TreeFK:{d.parentTreeId} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft | (B:{d.BaseAngle}°, T:{d.TopAngle}°)\n";
+                output += $"  ID:{d.Id} | TreeFK:{d.parentTreeId} | {d.Description} | Ht:{d.CalculatedHeight:F1}ft\n";
             }
 
             OutputLabel.Text = output;

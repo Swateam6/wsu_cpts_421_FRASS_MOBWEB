@@ -23,15 +23,10 @@ namespace MOBWEB_TEST.sqllite
         public int TreeRotationNumber { get; set; }
         public string? Description { get; set; }
 
-        // Raw gyro angles for the math
-        public double BaseAngle { get; set; }
-        public double TopAngle { get; set; }
 
         // The final result (no raw distance stored here)
         public double CalculatedHeight { get; set; }
 
-        public double topHeight { get; set; }
-        public double bottomHeight { get; set; }
 
     }
 }
