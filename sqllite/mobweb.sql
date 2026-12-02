@@ -50,10 +50,6 @@ CREATE TABLE [plot_data] (
     [plot_longitude] REAL NOT NULL,
     [plot_aspect(degrees)] INTEGER NOT NULL,
     [plot_slope(degrees)] INTEGER NOT NULL,
-    [plot_image_filepath] TEXT,
-    [most_mesic_tree_species] TEXT,
-    [most_mesic_bush_species] TEXT,
-    [habitat_fvs_code] INTEGER NULL,
     [habitat_notes] TEXT NULL,
     [size] REAL NOT NULL,
     FOREIGN KEY([parent_stand_id]) REFERENCES [stand_data]([id]) ON DELETE CASCADE
