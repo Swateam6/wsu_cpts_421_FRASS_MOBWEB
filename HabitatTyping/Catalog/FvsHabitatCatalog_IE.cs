@@ -25,7 +25,7 @@ public static class FvsHabitatCatalog_IE
     [
         new FvsHabitatSeries(
             Code: "PIPO",
-            OverstorySpecies: ["PP", "PIPO"],
+            OverstorySpecies: ["PP", "PIPO", "ponderosa pine"],
             Types:
             [
                 new(100, "PIPO", "PIPO", "Ponderosa pine", "Pinus ponderosa"),
@@ -39,7 +39,7 @@ public static class FvsHabitatCatalog_IE
             ]),
         new FvsHabitatSeries(
             Code: "PSME",
-            OverstorySpecies: ["DF", "PSME"],
+            OverstorySpecies: ["DF", "PSME", "Douglas-fir"],
             Types:
             [
                 new(200, "PSME", "PSME", "Douglas-fir", "Pseudotsuga menziesii"),
@@ -61,7 +61,7 @@ public static class FvsHabitatCatalog_IE
             ]),
         new FvsHabitatSeries(
             Code: "ABGR",
-            OverstorySpecies: ["GF", "ABGR"],
+            OverstorySpecies: ["GF", "ABGR", "grand fir"],
             Types:
             [
                 new(500, "ABGR", "ABGR", "Grand fir", "Abies grandis"),

@@ -5,7 +5,7 @@ namespace FRASS.HabitatTyping.Catalog;
 /// base type (ABGR 500 &gt; PSME 200 &gt; PIPO 100), which replaces the former moisture rank.
 /// </summary>
 /// <param name="Code">Series code (PIPO, PSME or ABGR).</param>
-/// <param name="OverstorySpecies">Tree species codes that place a stand in this series (2- and 4-letter forms).</param>
+/// <param name="OverstorySpecies">Tree species that place a stand in this series: 2- and 4-letter codes plus the common name used by the tree entry species picker. Matched case-insensitively.</param>
 /// <param name="Types">Habitat types in this series, ordered by FVS code.</param>
 public sealed record FvsHabitatSeries(
     string Code,
