@@ -7,9 +7,6 @@ namespace MOBWEB_TEST.Screens;
 
 public partial class PlotHabitatTypeScreen : ContentPage
 {
-    private const string OverstorySlot = "Overstory";
-    private const string UnderstorySlot = "Understory";
-
     private List<Plot> _plots = [];
     private string? _habitatTypeImageSource;
     private string? _plantImageSource;
@@ -141,11 +138,11 @@ public partial class PlotHabitatTypeScreen : ContentPage
         FieldNotesEditor.Text = string.Empty;
         RecordedHabitatLabel.Text = string.Empty;
         ClearHabitatTypeSelection();
-        LoadPhoto(null, OverstoryPhoto, OverstoryPhotoPlaceholder);
-        LoadPhoto(null, UnderstoryPhoto, UnderstoryPhotoPlaceholder);
+        HabitatPhotos.LoadPhoto(null, OverstoryPhoto, OverstoryPhotoPlaceholder);
+        HabitatPhotos.LoadPhoto(null, UnderstoryPhoto, UnderstoryPhotoPlaceholder);
     }
 
-    // ---- Plot photos (ported from HabitatTypeOverrideScreen, stored per plot) ----
+    // ---- Plot photos (stored per plot; see HabitatPhotos) ----
 
     private Plot? SelectedPlot =>
         PlotPicker.SelectedIndex >= 0 && PlotPicker.SelectedIndex < _plots.Count
@@ -155,18 +152,18 @@ public partial class PlotHabitatTypeScreen : ContentPage
     private void LoadPlotPhotos()
     {
         var plot = SelectedPlot;
-        LoadPhoto(plot is null ? null : GetPhotoPath(plot, OverstorySlot), OverstoryPhoto, OverstoryPhotoPlaceholder);
-        LoadPhoto(plot is null ? null : GetPhotoPath(plot, UnderstorySlot), UnderstoryPhoto, UnderstoryPhotoPlaceholder);
+        HabitatPhotos.LoadPhoto(plot is null ? null : GetPhotoPath(plot, HabitatPhotos.OverstorySlot), OverstoryPhoto, OverstoryPhotoPlaceholder);
+        HabitatPhotos.LoadPhoto(plot is null ? null : GetPhotoPath(plot, HabitatPhotos.UnderstorySlot), UnderstoryPhoto, UnderstoryPhotoPlaceholder);
     }
 
     private async void OnOverstoryPhotoTapped(object? sender, TappedEventArgs e)
     {
-        await HandlePhotoSlotTappedAsync(OverstorySlot, OverstoryPhoto, OverstoryPhotoPlaceholder);
+        await HandlePhotoSlotTappedAsync(HabitatPhotos.OverstorySlot, OverstoryPhoto, OverstoryPhotoPlaceholder);
     }
 
     private async void OnUnderstoryPhotoTapped(object? sender, TappedEventArgs e)
     {
-        await HandlePhotoSlotTappedAsync(UnderstorySlot, UnderstoryPhoto, UnderstoryPhotoPlaceholder);
+        await HandlePhotoSlotTappedAsync(HabitatPhotos.UnderstorySlot, UnderstoryPhoto, UnderstoryPhotoPlaceholder);
     }
 
     private async Task HandlePhotoSlotTappedAsync(string slotName, Image image, Label placeholder)
@@ -174,105 +171,11 @@ public partial class PlotHabitatTypeScreen : ContentPage
         if (SelectedPlot is not Plot plot)
             return;
 
-        var photoPath = GetPhotoPath(plot, slotName);
-
-        // An existing photo opens the viewer, which supports retake and discard.
-        if (File.Exists(photoPath))
-        {
-            await Navigation.PushModalAsync(new HabitatTypePhotoViewerScreen(
-                slotName,
-                photoPath,
-                updatedPhotoPath => CommitPhotoChangeAsync(photoPath, updatedPhotoPath, image, placeholder)));
-            return;
-        }
-
-        if (!MediaPicker.Default.IsCaptureSupported)
-        {
-            await DisplayAlert("Camera unavailable", "This device does not support taking photos.", "OK");
-            return;
-        }
-
-        try
-        {
-            var photo = await MediaPicker.Default.CapturePhotoAsync();
-            if (photo is null)
-                return;
-
-            await using (var source = await photo.OpenReadAsync())
-            await using (var destination = File.Create(photoPath))
-            {
-                await source.CopyToAsync(destination);
-            }
-
-            LoadPhoto(photoPath, image, placeholder);
-        }
-        catch (PermissionException exception)
-        {
-            await DisplayAlert(
-                "Camera permission required",
-                $"Camera access is required to capture the {slotName.ToLowerInvariant()} photo: {exception.Message}",
-                "OK");
-        }
-        catch (FeatureNotSupportedException exception)
-        {
-            await DisplayAlert(
-                "Camera unavailable",
-                $"The {slotName.ToLowerInvariant()} photo could not be captured: {exception.Message}",
-                "OK");
-        }
-        catch (IOException exception)
-        {
-            await DisplayAlert(
-                "Unable to save photo",
-                $"The {slotName.ToLowerInvariant()} photo could not be saved: {exception.Message}",
-                "OK");
-        }
-    }
-
-    private static Task CommitPhotoChangeAsync(
-        string currentPhotoPath,
-        string? updatedPhotoPath,
-        Image image,
-        Label placeholder)
-    {
-        if (updatedPhotoPath is null)
-        {
-            // Discarded in the viewer.
-            if (File.Exists(currentPhotoPath))
-                File.Delete(currentPhotoPath);
-        }
-        else if (!PathsEqual(updatedPhotoPath, currentPhotoPath))
-        {
-            // Retaken in the viewer: the new photo replaces the old one.
-            File.Move(updatedPhotoPath, currentPhotoPath, overwrite: true);
-        }
-
-        LoadPhoto(currentPhotoPath, image, placeholder);
-        return Task.CompletedTask;
-    }
-
-    private static void LoadPhoto(string? photoPath, Image image, Label placeholder)
-    {
-        var hasPhoto = photoPath is not null && File.Exists(photoPath);
-
-        // Load from a stream so a replaced file at the same path is not served from the image cache.
-        image.Source = hasPhoto
-            ? ImageSource.FromStream(() => File.OpenRead(photoPath!))
-            : null;
-        image.IsVisible = hasPhoto;
-        placeholder.IsVisible = !hasPhoto;
+        await HabitatPhotos.HandleSlotTappedAsync(this, slotName, GetPhotoPath(plot, slotName), image, placeholder);
     }
 
     private static string GetPhotoPath(Plot plot, string slotName) =>
-        Path.Combine(
-            FileSystem.AppDataDirectory,
-            $"habitat-stand{plot.standNumber}-plot{plot.PlotNumber}-{slotName.ToLowerInvariant()}.jpg");
-
-    private static bool PathsEqual(string firstPath, string secondPath) =>
-        string.Equals(
-            Path.GetFullPath(firstPath),
-            Path.GetFullPath(secondPath),
-            StringComparison.OrdinalIgnoreCase);
+        HabitatPhotos.GetPlotPhotoPath(plot.standNumber, plot.PlotNumber, slotName);
 
     private void ClearHabitatTypeSelection()
     {

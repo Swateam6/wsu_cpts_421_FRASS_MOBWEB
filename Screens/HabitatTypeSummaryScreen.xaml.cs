@@ -6,12 +6,14 @@ namespace MOBWEB_TEST.Screens;
 
 /// <summary>
 /// Stand closeout: summarizes the plot habitat types and records the
-/// cruiser-confirmed stand habitat type, which may be any catalog type.
+/// cruiser-confirmed stand habitat type, which may be any catalog type,
+/// with overstory and understory photos of the stand.
 /// </summary>
 public partial class HabitatTypeSummaryScreen : ContentPage
 {
     private string? _habitatTypeImageSource;
     private string? _plantImageSource;
+    private bool _selectionLoaded;
 
     public HabitatTypeSummaryScreen()
     {
@@ -45,6 +47,13 @@ public partial class HabitatTypeSummaryScreen : ContentPage
         }
 
         DisplaySummary(summary);
+        LoadStandPhotos();
+
+        // Seed the selection once: appearing again (e.g. after the photo viewer closes)
+        // must not discard an unconfirmed choice or field notes.
+        if (_selectionLoaded)
+            return;
+        _selectionLoaded = true;
 
         // Preselect the confirmed stand type, else the most prevalent plot type when there is no tie.
         var selection = stand.HabitatSelection;
@@ -74,15 +83,15 @@ public partial class HabitatTypeSummaryScreen : ContentPage
 
     private async void OnHabitatTypeSelectedIndexChanged(object? sender, EventArgs e)
     {
-        UpdateConfirmButton();
-
         if (HabitatTypePicker.SelectedItem is not FvsHabitatType habitatType)
         {
             ClearHabitatTypeSelection();
             return;
         }
 
+        ConfirmButton.IsEnabled = true;
         IndicatorSpeciesLabel.Text = $"{habitatType.IndicatorCommon} ({habitatType.IndicatorLatin})";
+        IndicatorContainer.IsVisible = true;
 
         // Not every catalog code has bundled images; hide the frame when the file is missing.
         var habitatImage = await HabitatImageAssets.FindAsync(habitatType.HabitatImage);
@@ -100,9 +109,6 @@ public partial class HabitatTypeSummaryScreen : ContentPage
         PlantImage.Source = plantImage;
         PlantImageContainer.IsVisible = plantImage is not null;
     }
-
-    private void UpdateConfirmButton() =>
-        ConfirmButton.IsEnabled = HabitatTypePicker.SelectedItem is FvsHabitatType;
 
     private void OnConfirmClicked(object? sender, EventArgs e)
     {
@@ -123,7 +129,9 @@ public partial class HabitatTypeSummaryScreen : ContentPage
 
     private void ClearHabitatTypeSelection()
     {
-        IndicatorSpeciesLabel.Text = "No habitat type selected";
+        ConfirmButton.IsEnabled = false;
+        IndicatorContainer.IsVisible = false;
+        IndicatorSpeciesLabel.Text = string.Empty;
 
         _habitatTypeImageSource = null;
         HabitatTypeImage.Source = null;
@@ -140,8 +148,22 @@ public partial class HabitatTypeSummaryScreen : ContentPage
     private async void OnPlantImageTapped(object? sender, TappedEventArgs e) =>
         await HabitatImageAssets.OpenExternallyAsync(_plantImageSource, this);
 
-    private async void OnAddHabitatPhotosClicked(object? sender, EventArgs e)
+    // ---- Stand photos (stored per stand; see HabitatPhotos) ----
+
+    private void LoadStandPhotos()
     {
-        await Shell.Current.GoToAsync("HabitatTypeOverrideScreen");
+        HabitatPhotos.LoadPhoto(GetPhotoPath(HabitatPhotos.OverstorySlot), OverstoryPhoto, OverstoryPhotoPlaceholder);
+        HabitatPhotos.LoadPhoto(GetPhotoPath(HabitatPhotos.UnderstorySlot), UnderstoryPhoto, UnderstoryPhotoPlaceholder);
     }
+
+    private async void OnOverstoryPhotoTapped(object? sender, TappedEventArgs e) =>
+        await HabitatPhotos.HandleSlotTappedAsync(
+            this, HabitatPhotos.OverstorySlot, GetPhotoPath(HabitatPhotos.OverstorySlot), OverstoryPhoto, OverstoryPhotoPlaceholder);
+
+    private async void OnUnderstoryPhotoTapped(object? sender, TappedEventArgs e) =>
+        await HabitatPhotos.HandleSlotTappedAsync(
+            this, HabitatPhotos.UnderstorySlot, GetPhotoPath(HabitatPhotos.UnderstorySlot), UnderstoryPhoto, UnderstoryPhotoPlaceholder);
+
+    private static string GetPhotoPath(string slotName) =>
+        HabitatPhotos.GetStandPhotoPath(DataService.CurrentStand.StandId, slotName);
 }

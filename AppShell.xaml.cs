@@ -28,7 +28,6 @@ namespace MOBWEB_TEST
             Routing.RegisterRoute("FormerTreeOutDefects", typeof(Screens.DataEntrySubsystems.FormerOutTreeDefects));
             Routing.RegisterRoute("ChangeInOutTree", typeof(Screens.DataEntrySubsystems.ChangeInOutTree));
             Routing.RegisterRoute("PlotSetupPickers", typeof(Screens.DataEntrySubsystems.PlotSetupPickers));
-            Routing.RegisterRoute("HabitatTypeOverrideScreen", typeof(Screens.HabitatTypeOverrideScreen));
             // Habitat type screens, pushed from the summary screen.
             Routing.RegisterRoute("PlotHabitatType", typeof(Screens.PlotHabitatTypeScreen));
             Routing.RegisterRoute("HabitatTypeSummary", typeof(Screens.HabitatTypeSummaryScreen));
