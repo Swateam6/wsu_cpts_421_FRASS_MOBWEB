@@ -11,7 +11,7 @@
             <Label Text="FRASS - Tree Defects"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource Primary}"
+                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,5"/>

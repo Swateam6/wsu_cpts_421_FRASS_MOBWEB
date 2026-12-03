@@ -44,6 +44,7 @@
             <Entry x:Name="AcresEntry"
                    Placeholder="0.0"
                    Keyboard="Text"
+                   BackgroundColor="{StaticResource White}"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
