@@ -81,13 +81,9 @@
                                            TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
                                            VerticalOptions="Center" />
                                     <Label Grid.Column="1"
-                                           Text="{Binding TopAngle, StringFormat='Top: {0:F1}°'}"
+                                           Text="{Binding CalculatedHeight, StringFormat='Top: {0:F1}°'}"
                                            TextColor="{StaticResource Gray500}"
                                            Margin="8,0"
-                                           VerticalOptions="Center" />
-                                    <Label Grid.Column="2"
-                                           Text="{Binding BaseAngle, StringFormat='Bot: {0:F1}°'}"
-                                           TextColor="{StaticResource Gray500}"
                                            VerticalOptions="Center" />
                                 </Grid>
                             </DataTemplate>

@@ -10,6 +10,7 @@ using System.Linq;
 public partial class DefectScreen : ContentPage
 {
     private readonly ObservableCollection<Defects> _currentTreeDefects = new();
+    private bool _isAddingDefect = false;
 
     public DefectScreen()
     {
@@ -33,14 +34,13 @@ public partial class DefectScreen : ContentPage
             {
                 TreeNumberPicker.Items.Add($"Tree #{tree.Id} ({tree.Species})");
             }
-            TreeNumberPicker.SelectedIndex = 0;
+            TreeNumberPicker.SelectedIndex = 0; // triggers OnTreeSelected -> RefreshCurrentTreeDefects
         }
         else
         {
             TreeNumberPicker.Title = "No trees found in plot";
+            RefreshCurrentTreeDefects();
         }
-
-        RefreshCurrentTreeDefects();
     }
 
     private void OnTreeSelected(object sender, EventArgs e)
@@ -78,71 +78,85 @@ public partial class DefectScreen : ContentPage
 
     private async void OnAddDefectClicked(object sender, EventArgs e)
     {
-        int index = TreeNumberPicker.SelectedIndex;
-        if (index < 0 || DataService.CurrentPlot?.TreeList == null || index >= DataService.CurrentPlot.TreeList.Count)
+        if (_isAddingDefect) return;
+        _isAddingDefect = true;
+
+        try
         {
-            await DisplayAlert("Validation", "Please select a tree.", "OK");
-            return;
+            int index = TreeNumberPicker.SelectedIndex;
+            if (index < 0 || DataService.CurrentPlot?.TreeList == null || index >= DataService.CurrentPlot.TreeList.Count)
+            {
+                await DisplayAlert("Validation", "Please select a tree.", "OK");
+                return;
+            }
+
+            string? defectType = DefectTypeEntry.Text?.Trim();
+            if (string.IsNullOrWhiteSpace(defectType))
+            {
+                await DisplayAlert("Validation", "Please enter a defect type.", "OK");
+                DefectTypeEntry.Focus();
+                return;
+            }
+
+            if (!double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle))
+            {
+                await DisplayAlert("Validation", "Please enter a valid top angle in degrees.", "OK");
+                TopAngleEntry.Focus();
+                return;
+            }
+
+            if (!double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle))
+            {
+                await DisplayAlert("Validation", "Please enter a valid bottom angle in degrees.", "OK");
+                BottomAngleEntry.Focus();
+                return;
+            }
+
+            var selectedTree = DataService.CurrentPlot.TreeList[index];
+            if (selectedTree == null) return;
+
+            if (selectedTree.distance <= 0)
+            {
+                await DisplayAlert("Missing Distance", "Please calculate tree height first so distance to the tree is recorded.", "OK");
+                return;
+            }
+
+            if (selectedTree.DefectList == null)
+            {
+                selectedTree.DefectList = new ObservableCollection<Defects>();
+            }
+
+            // Block duplicate entries if button fires twice
+            bool isDuplicate = selectedTree.DefectList.Any(d =>
+                string.Equals(d.Description, defectType, StringComparison.OrdinalIgnoreCase) &&
+                Math.Abs(d.CalculatedHeight - Math.Max(0, (selectedTree.distance * Math.Tan(topAngle * Math.PI / 180.0)) - (selectedTree.distance * Math.Tan(bottomAngle * Math.PI / 180.0)))) < 0.01);
+
+            if (isDuplicate) return;
+
+            double topRad = topAngle * Math.PI / 180.0;
+            double botRad = bottomAngle * Math.PI / 180.0;
+            double calcHeight = Math.Max(0, (selectedTree.distance * Math.Tan(topRad)) - (selectedTree.distance * Math.Tan(botRad)));
+
+            var newDefect = new Defects
+            {
+                treeID = selectedTree.Id,
+                ID = selectedTree.Id,
+                Description = defectType,
+                RotationNumber = selectedTree.RotationNumber,
+                CalculatedHeight = calcHeight,
+            };
+
+            selectedTree.DefectList.Add(newDefect);
+            RefreshCurrentTreeDefects();
+
+            DefectTypeEntry.Text = string.Empty;
+            TopAngleEntry.Text = string.Empty;
+            BottomAngleEntry.Text = string.Empty;
         }
-
-        string? defectType = DefectTypeEntry.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(defectType))
+        finally
         {
-            await DisplayAlert("Validation", "Please enter a defect type.", "OK");
-            DefectTypeEntry.Focus();
-            return;
+            _isAddingDefect = false;
         }
-
-        if (!double.TryParse(TopAngleEntry.Text?.Trim(), out double topAngle))
-        {
-            await DisplayAlert("Validation", "Please enter a valid top angle in degrees.", "OK");
-            TopAngleEntry.Focus();
-            return;
-        }
-
-        if (!double.TryParse(BottomAngleEntry.Text?.Trim(), out double bottomAngle))
-        {
-            await DisplayAlert("Validation", "Please enter a valid bottom angle in degrees.", "OK");
-            BottomAngleEntry.Focus();
-            return;
-        }
-
-        var selectedTree = DataService.CurrentPlot.TreeList[index];
-        if (selectedTree == null) return;
-
-        if (selectedTree.distance <= 0)
-        {
-            await DisplayAlert("Missing Distance", "Please calculate tree height first so distance to the tree is recorded.", "OK");
-            return;
-        }
-
-        double topRad = topAngle * Math.PI / 180.0;
-        double botRad = bottomAngle * Math.PI / 180.0;
-
-        double botFromEye = selectedTree.distance * Math.Tan(botRad);
-        double topFromEye = selectedTree.distance * Math.Tan(topRad);
-        double calcHeight = Math.Max(0, topFromEye - botFromEye);
-
-        var newDefect = new Defects
-        {
-            treeID = selectedTree.Id,
-            ID = selectedTree.Id,
-            Description = defectType,
-            RotationNumber = selectedTree.RotationNumber,
-            CalculatedHeight = calcHeight,
-        };
-
-        if (selectedTree.DefectList == null)
-        {
-            selectedTree.DefectList = new ObservableCollection<Defects>();
-        }
-
-        selectedTree.DefectList.Add(newDefect);
-        RefreshCurrentTreeDefects();
-
-        DefectTypeEntry.Text = string.Empty;
-        TopAngleEntry.Text = string.Empty;
-        BottomAngleEntry.Text = string.Empty;
     }
 
     private async void OnDoneRecordingClicked(object sender, EventArgs e)

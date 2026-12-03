@@ -36,6 +36,7 @@ namespace MOBWEB_TEST.Services
             return target;
         }
     }
+
     public static class DataService
     {
         public static Parcel CurrentParcel { get; set; } = new Parcel();
@@ -45,48 +46,50 @@ namespace MOBWEB_TEST.Services
         public static Defects CurrentDefect { get; set; } = new Defects();
         public static outtree CurrentOut { get; set; } = new outtree();
 
-        /// <summary>
-        /// Saves or updates CurrentTree in CurrentPlot.TreeList without resetting it to a new object.
-        /// </summary>
-        /// 
-
-
         public static void SetActivePlot(int plotNumber)
         {
-            // Find the pre-planned plot among your 174 centers
             var existingPlot = CurrentStand.PlotList.FirstOrDefault(p => p.PlotNumber == plotNumber);
 
             if (existingPlot != null)
             {
                 CurrentPlot = existingPlot;
-
-                // Ensure TreeList is instantiated so trees can be added
-                if (CurrentPlot.TreeList == null)
+            }
+            else
+            {
+                CurrentPlot = new Plot
                 {
-                    CurrentPlot.TreeList = new ObservableCollection<Tree>();
-                }
+                    PlotNumber = plotNumber,
+                    TreeList = new ObservableCollection<Tree>(),
+                    outList = new ObservableCollection<outtree>()
+                };
+                CurrentStand.PlotList.Add(CurrentPlot);
+            }
+
+            if (CurrentPlot.TreeList == null)
+            {
+                CurrentPlot.TreeList = new ObservableCollection<Tree>();
+            }
+
+            if (CurrentPlot.outList == null)
+            {
+                CurrentPlot.outList = new ObservableCollection<outtree>();
             }
 
             StartNewTree();
+            newOut();
         }
+
         public static void SaveTreeToPlot()
         {
             if (CurrentTree.Dbh > 0 || !string.IsNullOrEmpty(CurrentTree.Species) || CurrentTree.DefectList.Count > 0)
             {
-                // If it is not already in the plot list, add it
                 if (!CurrentPlot.TreeList.Contains(CurrentTree))
                 {
                     CurrentPlot.TreeList.Add(CurrentTree);
                 }
-                // If it IS already in CurrentPlot.TreeList, changes made to CurrentTree
-                // are already updated by reference!
             }
-            // DO NOT call CurrentTree = new Tree() here so you can keep editing it!
         }
 
-        /// <summary>
-        /// Points CurrentTree directly to an existing tree in the list for editing.
-        /// </summary>
         public static void SelectTreeForEditing(Tree tree)
         {
             if (tree != null)
@@ -95,9 +98,6 @@ namespace MOBWEB_TEST.Services
             }
         }
 
-        /// <summary>
-        /// Selects an existing tree by its 0-based index in CurrentPlot.TreeList.
-        /// </summary>
         public static void SelectTreeByIndex(int index)
         {
             if (CurrentPlot.TreeList != null && index >= 0 && index < CurrentPlot.TreeList.Count)
@@ -106,17 +106,11 @@ namespace MOBWEB_TEST.Services
             }
         }
 
-        /// <summary>
-        /// Selects an existing tree by its 0-based index in CurrentPlot.TreeList as well as tracking incomplete status.
-        /// </summary>
-
         public static void SelectTreeByCompletionIndex(int index)
         {
             if (CurrentPlot?.TreeList != null && index >= 0 && index < CurrentPlot.TreeList.Count)
             {
                 var targetTree = CurrentPlot.TreeList[index];
-
-                // Ensure we switch to a tree that still needs measurements completed
                 if (!targetTree.IsComplete)
                 {
                     CurrentTree = targetTree;
@@ -128,21 +122,16 @@ namespace MOBWEB_TEST.Services
         {
             if (CurrentPlot?.TreeList == null) return;
 
-            // Filter to the list shown in the picker
             var formerOutTrees = CurrentPlot.TreeList
-                .Where(t => t.IsFormerOutTree && !t.IsComplete)
+                .Where(t => t.IsFormerOutTree)
                 .ToList();
 
-            // Safely index into the filtered former out trees
             if (pickerIndex >= 0 && pickerIndex < formerOutTrees.Count)
             {
                 CurrentTree = formerOutTrees[pickerIndex];
             }
         }
 
-        /// <summary>
-        /// Explicitly resets CurrentTree only when the cruiser decides to start a brand new tree.
-        /// </summary>
         public static void StartNewTree()
         {
             CurrentTree = new Tree
@@ -160,21 +149,29 @@ namespace MOBWEB_TEST.Services
                     CurrentStand.PlotList.Add(CurrentPlot);
                 }
             }
-            // DO NOT reset CurrentPlot until moving to a brand new plot
         }
 
         public static void StartNewPlot()
         {
             CurrentPlot = new Plot
             {
-                PlotNumber = (CurrentStand.PlotList?.Count ?? 0) + 1
+                PlotNumber = (CurrentStand.PlotList?.Count ?? 0) + 1,
+                TreeList = new ObservableCollection<Tree>(),
+                outList = new ObservableCollection<outtree>()
             };
             StartNewTree();
+            newOut();
         }
+
         public static void SaveOutToPlot()
         {
+            if (CurrentPlot.outList == null)
+            {
+                CurrentPlot.outList = new ObservableCollection<outtree>();
+            }
             CurrentPlot.outList.Add(CurrentOut);
         }
+
         public static void newOut()
         {
             CurrentOut = new outtree
@@ -182,6 +179,7 @@ namespace MOBWEB_TEST.Services
                 Id = (CurrentPlot.outList?.Count ?? 0) + 1
             };
         }
+
         public static void SaveDefectToTree()
         {
             if (!string.IsNullOrEmpty(CurrentDefect.Description) || CurrentDefect.BaseAngle != 0 || CurrentDefect.TopAngle != 0)
@@ -205,11 +203,6 @@ namespace MOBWEB_TEST.Services
             }
         }
 
-        /// <summary>
-        /// Records the cruiser-confirmed habitat type for a plot of the current stand.
-        /// Held in memory; written to SQLite at stand closeout.
-        /// </summary>
-        /// <exception cref="ArgumentException">The habitat type is not in the IE catalog.</exception>
         public static PlotHabitatRecord SetPlotHabitat(Plot plot, FvsHabitatType habitatType, string? fieldNotes)
         {
             ArgumentNullException.ThrowIfNull(plot);
@@ -224,11 +217,6 @@ namespace MOBWEB_TEST.Services
             return plot.HabitatRecord;
         }
 
-        /// <summary>
-        /// Records the cruiser-confirmed habitat type for the current stand.
-        /// Held in memory; written to SQLite at stand closeout.
-        /// </summary>
-        /// <exception cref="ArgumentException">The habitat type is not in the IE catalog.</exception>
         public static StandHabitatSelection SetStandHabitat(FvsHabitatType habitatType, string? fieldNotes)
         {
             CurrentStand.HabitatSelection = HabitatTypeFieldWorkflow.ConfirmStand(habitatType, fieldNotes);
@@ -239,16 +227,11 @@ namespace MOBWEB_TEST.Services
         {
             if (CurrentPlot?.TreeList == null || CurrentPlot?.outList == null || treeToMarkOut == null) return;
 
-            // 1. Remove from active IN list
             CurrentPlot.TreeList.Remove(treeToMarkOut);
 
-            // 2. Map properties to outtree model
             var outRecord = treeToMarkOut.CopyMatchingProperties<outtree>();
-
-            // Reset or decouple the primary key so SQLite auto-increments cleanly in outtree_data
             outRecord.Id = 0;
 
-            // 3. Add directly to outList and maintain sort order
             CurrentPlot.outList.Add(outRecord);
             var sortedOut = CurrentPlot.outList.OrderBy(t => t.Id).ToList();
             CurrentPlot.outList.Clear();
@@ -270,7 +253,6 @@ namespace MOBWEB_TEST.Services
                 ? CurrentPlot.outList.Max(o => o.RotationNumber)
                 : 0;
 
-            // Next chronological sweep position across all stems in the current plot
             return Math.Max(maxIn, maxOut) + 1;
         }
 
@@ -278,27 +260,21 @@ namespace MOBWEB_TEST.Services
         {
             if (CurrentPlot?.TreeList == null || CurrentPlot?.outList == null || treeToMarkIn == null) return;
 
-            // 1. Capture the original sweep rotation number before removal
             int originalRotation = treeToMarkIn.RotationNumber > 0
                 ? treeToMarkIn.RotationNumber
                 : treeToMarkIn.Id;
 
-            // 2. Remove from OUT list
             CurrentPlot.outList.Remove(treeToMarkIn);
 
-            // 3. Map properties to Tree model
             var inRecord = treeToMarkIn.CopyMatchingProperties<Tree>();
-            inRecord.Id = 0; // Let SQLite assign a fresh primary key in tree_data
-            inRecord.IsComplete = false; // Mark incomplete so height/measurements are required
-            inRecord.IsFormerOutTree = true; // Enables filtering for FormerOutTree screens
-
-            // 4. Retain its true position in the 360° sweep
+            inRecord.Id = 0;
+            inRecord.plotID = CurrentPlot.PlotNumber;
+            inRecord.IsComplete = false;
+            inRecord.IsFormerOutTree = true;
             inRecord.RotationNumber = originalRotation;
 
-            // 5. Append to IN list
             CurrentPlot.TreeList.Add(inRecord);
 
-            // 6. Select the newly added tree directly for height entry
             int targetIndex = CurrentPlot.TreeList.IndexOf(inRecord);
             SelectTreeByCompletionIndex(targetIndex);
         }

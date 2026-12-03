@@ -11,8 +11,8 @@ public partial class FormerOutTreeMeasurements : ContentPage
     private double crownRad;
     private double crownHeight;
     private double crownRatio;
+    private int _loadedPlotNumber = -1;
 
-    // Maps the Picker index to the actual index inside CurrentPlot.TreeList
     private readonly List<int> incompleteTreeIndices = new();
 
     public FormerOutTreeMeasurements()
@@ -23,6 +23,28 @@ public partial class FormerOutTreeMeasurements : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        int currentPlotNumber = DataService.CurrentPlot?.PlotNumber ?? -1;
+        if (currentPlotNumber != _loadedPlotNumber)
+        {
+            _loadedPlotNumber = currentPlotNumber;
+            TopAngle = 0;
+            bottomAngle = 0;
+            crownTopAngle = 0;
+            calculatedHeight = 0;
+            crownRad = 0;
+            crownHeight = 0;
+            crownRatio = 0;
+
+            DistanceEntry.Text = string.Empty;
+            TopAngleEntry.Text = string.Empty;
+            CrownAngleEntry.Text = string.Empty;
+            BottomAngleEntry.Text = string.Empty;
+            StumpHeightEntry.Text = string.Empty;
+            CalculatedHeightLabel.Text = "Total Height: -- ft";
+            CalculatedCrownLabel.Text = "Live Crown: -- ft (-- %)";
+        }
+
         PopulatePicker();
     }
 
@@ -37,14 +59,14 @@ public partial class FormerOutTreeMeasurements : ContentPage
             return;
         }
 
-        // Only include trees that are pending completion (IsComplete == false)
         for (int i = 0; i < DataService.CurrentPlot.TreeList.Count; i++)
         {
             var tree = DataService.CurrentPlot.TreeList[i];
             if (!tree.IsComplete)
             {
                 incompleteTreeIndices.Add(i);
-                TreeNumberPicker.Items.Add($"Tree #{tree.Id} - {tree.Species} ({tree.Dbh}\")");
+                int displayNum = tree.RotationNumber > 0 ? tree.RotationNumber : tree.Id;
+                TreeNumberPicker.Items.Add($"Tree #{displayNum} - {tree.Species} ({tree.Dbh}\")");
             }
         }
 
@@ -54,7 +76,6 @@ public partial class FormerOutTreeMeasurements : ContentPage
             return;
         }
 
-        // Default to the first incomplete tree
         TreeNumberPicker.SelectedIndex = 0;
     }
 
@@ -65,8 +86,6 @@ public partial class FormerOutTreeMeasurements : ContentPage
             return;
 
         int actualTreeIndex = incompleteTreeIndices[pickerIndex];
-
-        // Use the method to set CurrentTree to the selected incomplete tree
         DataService.SelectTreeByCompletionIndex(actualTreeIndex);
     }
 
@@ -96,6 +115,7 @@ public partial class FormerOutTreeMeasurements : ContentPage
             CrownAngleEntry.Focus();
             return;
         }
+
         DataService.CurrentTree.distance = distance;
         double topRad = TopAngle * (Math.PI / 180.0);
         double bottomRad = bottomAngle * (Math.PI / 180.0);
@@ -120,7 +140,6 @@ public partial class FormerOutTreeMeasurements : ContentPage
             return;
         }
 
-        // Parse Stump Height (entered in feet -> converted to inches for stump_height(in))
         double stumpHeightInches = 0.0;
         if (!string.IsNullOrWhiteSpace(StumpHeightEntry.Text))
         {
@@ -136,12 +155,10 @@ public partial class FormerOutTreeMeasurements : ContentPage
         int actualTreeIndex = incompleteTreeIndices[pickerIndex];
         var selectedTree = DataService.CurrentPlot.TreeList[actualTreeIndex];
 
-        // Base of live crown (ft) = distance * (tan(crownBaseAngle) - tan(bottomAngle))
         double bottomRad = bottomAngle * (Math.PI / 180.0);
         double baseOfLiveCrownFt = selectedTree.distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));
         if (baseOfLiveCrownFt < 0) baseOfLiveCrownFt = 0;
 
-        // Update tree metrics
         selectedTree.Height = calculatedHeight;
         selectedTree.StumpHeight = stumpHeightInches;
         selectedTree.BaseLiveCrown = baseOfLiveCrownFt;
@@ -154,9 +171,9 @@ public partial class FormerOutTreeMeasurements : ContentPage
             DataService.CurrentTree.IsComplete = true;
         }
 
-        await DisplayAlert("Saved", $"Height of {calculatedHeight:F1}' assigned to Tree #{selectedTree.Id}.", "OK");
+        int displayNum = selectedTree.RotationNumber > 0 ? selectedTree.RotationNumber : selectedTree.Id;
+        await DisplayAlert("Saved", $"Height of {calculatedHeight:F1}' assigned to Tree #{displayNum}.", "OK");
 
-        // Clear input entries for the next measurement
         DistanceEntry.Text = string.Empty;
         TopAngleEntry.Text = string.Empty;
         CrownAngleEntry.Text = string.Empty;
@@ -165,7 +182,6 @@ public partial class FormerOutTreeMeasurements : ContentPage
         CalculatedHeightLabel.Text = "Total Height: -- ft";
         CalculatedCrownLabel.Text = "Live Crown: -- ft (-- %)";
 
-        // Refresh the picker so the completed tree is removed from the dropdown
         PopulatePicker();
     }
 

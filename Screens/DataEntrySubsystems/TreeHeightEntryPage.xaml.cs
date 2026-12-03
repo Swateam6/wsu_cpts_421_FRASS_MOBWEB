@@ -11,6 +11,7 @@ public partial class TreeHeightEntryPage : ContentPage
     private double crownRad;
     private double crownHeight;
     private double crownRatio;
+    private int _loadedPlotNumber = -1;
 
     private class PlotTreeOption
     {
@@ -31,8 +32,32 @@ public partial class TreeHeightEntryPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        int previousIndex = TreeNumberPicker.SelectedIndex;
-        PopulatePicker(previousIndex);
+
+        int currentPlotNumber = DataService.CurrentPlot?.PlotNumber ?? -1;
+        if (currentPlotNumber != _loadedPlotNumber)
+        {
+            _loadedPlotNumber = currentPlotNumber;
+            TopAngle = 0;
+            bottomAngle = 0;
+            crownTopAngle = 0;
+            calculatedHeight = 0;
+            crownRad = 0;
+            crownHeight = 0;
+            crownRatio = 0;
+
+            DataService.CurrentTree = null;
+            DbhEntry.Text = string.Empty;
+            DbhEntry.IsEnabled = true;
+            SaveDbhOnlyButton.IsVisible = true;
+            HeightAndDefectSection.IsVisible = false;
+
+            PopulatePicker(-1);
+        }
+        else
+        {
+            int previousIndex = TreeNumberPicker.SelectedIndex;
+            PopulatePicker(previousIndex);
+        }
     }
 
     private void PopulatePicker(int preserveIndex = -1)
@@ -101,7 +126,6 @@ public partial class TreeHeightEntryPage : ContentPage
             return;
         }
 
-        // Clear angle entries when switching trees so previous values do not carry over
         DistanceEntry.Text = string.Empty;
         TopAngleEntry.Text = string.Empty;
         CrownAngleEntry.Text = string.Empty;
@@ -118,10 +142,11 @@ public partial class TreeHeightEntryPage : ContentPage
             DbhEntry.Text = hasSavedDbh ? selected.InTree.Dbh.ToString("F1") : string.Empty;
             DbhEntry.IsEnabled = !hasSavedDbh;
             SaveDbhOnlyButton.IsVisible = !hasSavedDbh;
+            HeightAndDefectSection.IsVisible = hasSavedDbh;
 
-            calculatedHeight = selected.InTree.Height;
-            crownHeight = selected.InTree.LiveCrownHeight;
-            crownRatio = selected.InTree.CrownRatioPercent / 100.0;
+            calculatedHeight = hasSavedDbh ? selected.InTree.Height : 0;
+            crownHeight = hasSavedDbh ? selected.InTree.LiveCrownHeight : 0;
+            crownRatio = hasSavedDbh ? (selected.InTree.CrownRatioPercent / 100.0) : 0;
 
             CalculatedHeightLabel.Text = calculatedHeight > 0
                 ? $"Calculated Height: {calculatedHeight:F1} ft"
@@ -129,8 +154,6 @@ public partial class TreeHeightEntryPage : ContentPage
             CalculatedCrownLabel.Text = crownHeight > 0
                 ? $"Live Crown: {crownHeight:F1} ft, Ratio: {selected.InTree.CrownRatioPercent:F0}%"
                 : "Live Crown: -- ft (-- %)";
-
-            HeightAndDefectSection.IsVisible = hasSavedDbh;
         }
         else if (!selected.IsIn && selected.OutTree != null)
         {
@@ -228,7 +251,6 @@ public partial class TreeHeightEntryPage : ContentPage
         CalculatedCrownLabel.Text = $"Live Crown: {crownHeight:F1} ft, Ratio: {crownRatio * 100:F0}%";
     }
 
-    
     private async void OnDefectClickClicked(object sender, EventArgs e)
     {
         int index = TreeNumberPicker.SelectedIndex;
@@ -256,7 +278,6 @@ public partial class TreeHeightEntryPage : ContentPage
             return;
         }
 
-        // Parse Stump Height (entered in feet -> converted to inches for stump_height(in))
         double stumpHeightInches = 0.0;
         if (!string.IsNullOrWhiteSpace(StumpHeightEntry.Text))
         {
@@ -269,7 +290,6 @@ public partial class TreeHeightEntryPage : ContentPage
             stumpHeightInches = stumpFeet * 12.0;
         }
 
-        // Base of live crown (ft) = distance * (tan(crownBaseAngle) - tan(bottomAngle))
         double bottomRad = bottomAngle * (Math.PI / 180.0);
         double baseOfLiveCrownFt = selectedTree.distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));
         if (baseOfLiveCrownFt < 0) baseOfLiveCrownFt = 0;
@@ -284,6 +304,4 @@ public partial class TreeHeightEntryPage : ContentPage
         await DisplayAlert("Saved", $"Height ({calculatedHeight:F1}') and Crown assigned to Tree #{_plotTrees[index].SortId}.", "OK");
         PopulatePicker(index);
     }
-
-
 }
