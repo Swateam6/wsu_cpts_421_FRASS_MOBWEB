@@ -249,6 +249,8 @@ public partial class DatabaseTestScreen : ContentPage
         var allUsers = await _db.GetAllUserDataAsync();
         foreach (var u in allUsers) await _db.DeleteUserDataAsync(u);
         
+        var allCruises = await _db.GetAllCruiseDataAsync();
+        foreach (var c in allCruises) await _db.DeleteCruiseDataAsync(c);
 
         await _db.ResetIncrements();
     }

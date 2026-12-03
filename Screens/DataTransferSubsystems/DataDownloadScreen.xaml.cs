@@ -66,6 +66,13 @@ public partial class DataDownloadScreen : ContentPage
 
         PackageLabel.Text = CruisePackageFormatter.Format(pkg);   // keep the preview
 
+        if (await _dbService.IsPackageLoadedAsync(pkg))
+        {
+            await AuthService.AckCruisePackageAsync(pkg.PackageId);
+            await DisplayAlert("Already Loaded", "This cruise is already on the phone.", "OK");
+            return;
+        }
+
         // pressing Download again shouldn't wipe a cruise that is already loaded
         if (pkg.PackageId == await _dbService.GetCurrentPackageIdAsync())
         {

@@ -97,6 +97,25 @@ namespace MOBWEB_TEST.sqllite
             return (await _connection.Table<cruise_data>().FirstOrDefaultAsync())?.ServerPackageId;
         }
 
+        // True only if this package is recorded AND its stands and plots are actually in the tables
+        // used for checking if user deleted the cruise data after importing it from the website
+        public async Task<bool> IsPackageLoadedAsync(CruisePackage pkg)
+        {
+            await InitAsync();
+
+            var cruise = await _connection.Table<cruise_data>().FirstOrDefaultAsync();
+            if (cruise == null || cruise.ServerPackageId != pkg.PackageId) return false;
+
+            int stands = await _connection.Table<stand_data>().CountAsync();
+            int plots = await _connection.Table<plot_data>().CountAsync();
+
+            // >= rather than ==, in case the cruiser has added rows since the import
+            return stands >= pkg.Stands.Count && plots >= pkg.Stands.Sum(s => s.Plots.Count);
+        }
+        public async Task DeleteCruiseDataAsync(cruise_data data)
+        {
+            await _connection.DeleteAsync(data);
+        }
         public async Task<bool> HasUnsentCruiseDataAsync()
         {
             await InitAsync();
