@@ -111,6 +111,17 @@
                     CornerRadius="8"
                     Margin="0,10,0,0" />
 
+            <Button x:Name="PlotHabitatButton"
+                    Text="Plot Habitat Type"
+                    Clicked="OnPlotHabitatClicked"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="{StaticResource White}"
+                    FontFamily="OpenSansRegular"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    Margin="0,10,0,0" />
+
             <Button x:Name="ReviewHabitatButton"
                     Text="Review Stand Habitat Type"
                     Clicked="OnReviewHabitatClicked"
@@ -126,17 +137,6 @@
             <Button x:Name="SaveStandSqlButton"
                     Text="Save Stand &amp; Upload to Database"
                     Clicked="OnSaveStandSqlClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
-                    FontFamily="OpenSansRegular"
-                    FontSize="16"
-                    FontAttributes="Bold"
-                    CornerRadius="8"
-                    Margin="0,10,0,0" />
-
-            <Button x:Name="PlotHabitatButton"
-                    Text="Plot Habitat Type"
-                    Clicked="OnPlotHabitatClicked"
                     BackgroundColor="{StaticResource Primary}"
                     TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
