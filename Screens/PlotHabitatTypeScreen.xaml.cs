@@ -10,6 +10,7 @@ public partial class PlotHabitatTypeScreen : ContentPage
     private List<Plot> _plots = [];
     private string? _habitatTypeImageSource;
     private string? _plantImageSource;
+    private bool _plotsLoaded;
 
     public PlotHabitatTypeScreen()
     {
@@ -20,6 +21,16 @@ public partial class PlotHabitatTypeScreen : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        // Appearing again (e.g. after the photo viewer closes) must not reset the screen:
+        // re-setting the same SelectedIndex raises no SelectedIndexChanged, so the cleared
+        // details would never reload, and an unconfirmed choice or field notes would be lost.
+        if (_plotsLoaded)
+        {
+            LoadPlotPhotos();
+            return;
+        }
+        _plotsLoaded = true;
 
         // Plots of the stand currently being cruised (in memory, not the SQLite database).
         _plots = DataService.CurrentStand?.PlotList?.ToList() ?? [];
