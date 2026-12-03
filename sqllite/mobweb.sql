@@ -30,6 +30,7 @@ CREATE TABLE [stand_data] (
     [site_index] TEXT NULL,
     [habitat_type] TEXT NULL,
     [confirmed_habitat_fvs_code] INTEGER NULL,
+    [confirmed_habitat_type] TEXT NULL,
     [habitat_notes] TEXT NULL,
     [acres] REAL NOT NULL,
     [stand_latitude] REAL NOT NULL,
@@ -51,6 +52,7 @@ CREATE TABLE [plot_data] (
     [plot_aspect(degrees)] INTEGER NOT NULL,
     [plot_slope(degrees)] INTEGER NOT NULL,
     [habitat_fvs_code] INTEGER NULL,
+    [habitat_type] TEXT NULL,
     [habitat_notes] TEXT NULL,
     [size] REAL NOT NULL,
     FOREIGN KEY([parent_stand_id]) REFERENCES [stand_data]([id]) ON DELETE CASCADE

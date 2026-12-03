@@ -719,6 +719,7 @@ namespace MOBWEB_TEST.sqllite
             if (selection is null) return;
 
             row.ConfirmedHabitatFvsCode = selection.HabitatType.FvsCode;
+            row.ConfirmedHabitatType = selection.HabitatType.Code;
             row.HabitatNotes = selection.FieldNotes;
         }
 
@@ -731,6 +732,7 @@ namespace MOBWEB_TEST.sqllite
             if (record is null) return;
 
             row.HabitatFvsCode = record.HabitatType.FvsCode;
+            row.HabitatType = record.HabitatType.Code;
             row.HabitatNotes = record.FieldNotes;
         }
 

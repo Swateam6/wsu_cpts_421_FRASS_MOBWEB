@@ -31,6 +31,10 @@ namespace MOBWEB_TEST.sqllite
         [Column("confirmed_habitat_fvs_code")]
         public int? ConfirmedHabitatFvsCode { get; set; }
 
+        // Name of the cruiser-confirmed stand habitat type (e.g. PIPO/ABUV); empty until confirmed.
+        [Column("confirmed_habitat_type")]
+        public string ConfirmedHabitatType { get; set; } = string.Empty;
+
         [Column("habitat_notes")]
         public string HabitatNotes { get; set; } = string.Empty;
 
