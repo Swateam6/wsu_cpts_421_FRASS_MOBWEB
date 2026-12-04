@@ -6,7 +6,7 @@ public partial class TreeHeightEntryPage : ContentPage
 {
     private double TopAngle;
     private double bottomAngle;
-    private double crownTopAngle;
+    private double crownBaseAngle;
     private double calculatedHeight;
     private double crownRad;
     private double crownHeight;
@@ -39,7 +39,7 @@ public partial class TreeHeightEntryPage : ContentPage
             _loadedPlotNumber = currentPlotNumber;
             TopAngle = 0;
             bottomAngle = 0;
-            crownTopAngle = 0;
+            crownBaseAngle = 0;
             calculatedHeight = 0;
             crownRad = 0;
             crownHeight = 0;
@@ -229,7 +229,7 @@ public partial class TreeHeightEntryPage : ContentPage
             DistanceEntry.Focus();
             return;
         }
-        if (!double.TryParse(CrownAngleEntry.Text?.Trim(), out crownTopAngle))
+        if (!double.TryParse(CrownAngleEntry.Text?.Trim(), out crownBaseAngle))
         {
             await DisplayAlert("Validation", "Please enter a valid crown base angle.", "OK");
             CrownAngleEntry.Focus();
@@ -238,11 +238,11 @@ public partial class TreeHeightEntryPage : ContentPage
 
         double topRad = TopAngle * (Math.PI / 180.0);
         double bottomRad = bottomAngle * (Math.PI / 180.0);
-        crownRad = crownTopAngle * (Math.PI / 180.0);
+        double crownRad = crownBaseAngle * (Math.PI / 180.0);
         DataService.CurrentTree.distance = distance;
 
         calculatedHeight = distance * (Math.Tan(topRad) - Math.Tan(bottomRad));
-        crownHeight = distance * (Math.Tan(crownRad) - Math.Tan(bottomRad));
+        crownHeight = distance * (Math.Tan(topRad) - Math.Tan(crownRad));
 
         if (calculatedHeight < 0) calculatedHeight = 0;
         crownRatio = calculatedHeight > 0 ? (crownHeight / calculatedHeight) : 0;

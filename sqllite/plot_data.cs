@@ -15,9 +15,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("id")]
         public int Id { get; set; }
 
-        [Column("date_last_entry")]
-        public DateTime Date { get; set; }
-
         [Column("plot_latitude")]
         public float Latitude { get; set; }
 

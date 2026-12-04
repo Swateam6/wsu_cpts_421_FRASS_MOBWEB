@@ -13,9 +13,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("id"),PrimaryKey,AutoIncrement]
         public int Id { get; set; }
 
-        [Column("date_last_entry")]
-        public DateTime Date { get; set; }
-
         [Column("parcel_acres")]
         public float Acres { get; set; }
 

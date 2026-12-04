@@ -17,7 +17,6 @@ CREATE TABLE [user_data] (
 CREATE TABLE [parcel_data] (
     [id] INTEGER PRIMARY KEY,
     [parent_user_id] INTEGER NOT NULL,
-    [date_last_entry] DATETIME,
     [parcel_acres] REAL NOT NULL,
     CONSTRAINT [FK_parcel_user] FOREIGN KEY ([parent_user_id]) REFERENCES [user_data]([id]) ON DELETE CASCADE
 );
@@ -25,7 +24,6 @@ CREATE TABLE [parcel_data] (
 CREATE TABLE [stand_data] (
     [id] INTEGER PRIMARY KEY,
     [parent_parcel_id] INTEGER NOT NULL,
-    [date_last_entry] DATETIME NULL,
     [fvs_variant] TEXT NULL,
     [site_index] TEXT NULL,
     [habitat_type] TEXT NULL,
@@ -46,7 +44,6 @@ CREATE TABLE [stand_data] (
 CREATE TABLE [plot_data] (
     [id] INTEGER PRIMARY KEY ,
     [parent_stand_id] INTEGER NOT NULL,
-    [date_last_entry] DATETIME,
     [plot_latitude] REAL NOT NULL,
     [plot_longitude] REAL NOT NULL,
     [plot_aspect(degrees)] INTEGER NOT NULL,
@@ -62,7 +59,6 @@ CREATE TABLE [plot_data] (
 CREATE TABLE [tree_data] (
     [id] INTEGER PRIMARY KEY,
     [parent_plot_id] INTEGER NOT NULL,
-    [date_last_entry] DATETIME,
     [tree_height(ft)] INTEGER NOT NULL,
     [tree_species] TEXT,
     [diameter_breast_height(in)] REAL NOT NULL,

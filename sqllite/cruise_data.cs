@@ -17,9 +17,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("notes")] 
         public string Notes { get; set; } = "";
 
-        [Column("date_sent")]
-        public DateTime DateSent { get; set; }
-
         [Column("is_fixed_plot")] 
         public bool IsFixedPlot { get; set; }
 

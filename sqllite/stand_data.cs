@@ -14,9 +14,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("id")]
         public int Id { get; set; }
 
-        [Column("date_last_entry")]
-        public DateTime Date { get; set; }
-
         [Column("fvs_variant")]
         public string FvsVariant { get; set; } = string.Empty;
 

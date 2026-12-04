@@ -9,7 +9,6 @@
             <Label Text="Tree Measurements"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   BackgroundColor="{StaticResource Primary}"
                    TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"

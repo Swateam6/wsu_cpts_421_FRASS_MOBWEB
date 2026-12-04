@@ -25,6 +25,7 @@
 
             <!-- 1. Select Existing Stand -->
             <Label Text="Select Existing Stand:"
+                   FontSize="16"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
@@ -37,6 +38,7 @@
 
             <!-- 2. Stand Size / Total Acreage -->
             <Label Text="Total Stand Acres:"
+                   FontSize="16"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
@@ -46,11 +48,12 @@
                    Keyboard="Text"
                    BackgroundColor="{StaticResource White}"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
+                   TextColor="{StaticResource Black}"
                    ClearButtonVisibility="WhileEditing" />
 
             <!-- 3. Sampling Method Selector -->
             <Label Text="Sampling Method:"
+                   FontSize="16"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />

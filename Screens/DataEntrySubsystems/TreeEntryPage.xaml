@@ -11,13 +11,13 @@
             <Label Text="FRASS - Log Tree"
                    FontSize="22"
                    FontFamily="OpenSansRegular"
-                   BackgroundColor="{StaticResource Primary}"
                    TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
 
             <Label Text="Tree Species:"
+                   FontSize="16"
                    FontFamily="OpenSansRegular"
                    TextColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />

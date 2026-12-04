@@ -17,9 +17,6 @@ namespace MOBWEB_TEST.sqllite
         [Column("plot_tree_num")]
         public int rotationNumber { get; set; }
 
-        [Column("date_last_entry")]
-        public DateTime Date { get; set; }
-
         [Column("tree_height(ft)")]
         public double Height { get; set; }
 

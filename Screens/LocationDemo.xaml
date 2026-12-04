@@ -63,6 +63,7 @@
                 <Label Text="Compass"
                    TextColor="{StaticResource White}"
                    BackgroundColor="{StaticResource Primary}"
+                   FontSize="22"
                    HorizontalOptions="Fill"
                    HorizontalTextAlignment="Center"
                    FontAttributes="Bold"
