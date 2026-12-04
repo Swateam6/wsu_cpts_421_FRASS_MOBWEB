@@ -30,8 +30,8 @@
 		<ApplicationId>com.foresteconometrics.flexcruiser</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
-		<ApplicationVersion>3</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+		<ApplicationVersion>4</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -206,6 +206,15 @@
 	  </MauiXaml>
 	</ItemGroup>
 
+	<ItemGroup>
+		<Compile Remove="HabitatTyping\**" />
+		<EmbeddedResource Remove="HabitatTyping\**" />
+		<None Remove="HabitatTyping\**" />
+		<MauiXaml Remove="HabitatTyping\**" />
+		<MauiImage Remove="HabitatTyping\**" />
+		<MauiFont Remove="HabitatTyping\**" />
+		<MauiAsset Remove="HabitatTyping\**" />
+	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="HabitatTyping\FRASS.HabitatTyping.csproj" />
 	</ItemGroup>
