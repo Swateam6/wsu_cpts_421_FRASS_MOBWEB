@@ -6,11 +6,11 @@ The project is an app for recording forestry data and transferring it to the wid
 
 ## Additional Information
 
-The Flex Cruiser mobile app is the resutl a Spring 2026 - Fall 2026 WSU capstone project. As a team of students, we worked closely with D&D larix representative Dr. William Schlosser, culminating in a cross-platform, offline-capable data collection app for forestry.
+The Flex Cruiser mobile app is the result of a Spring 2026 - Fall 2026 WSU capstone project. As a team of students, we worked closely with D&D larix representative Dr. William Schlosser, culminating in a cross-platform, offline-capable data collection app for forestry.
 
 ## Installation
 
-The app can be downloaded for android via the FRASS website, requiring a FRASS account. iOS downloads will be available after the full release.
+The app can be downloaded for android via the FRASS website, requiring a FRASS account. iOS downloads will be available after Apple approval.
 
 For both Android and IOS. You must enable loading of outside apps.
 
@@ -30,16 +30,7 @@ For both Android and IOS. You must enable loading of outside apps.
 
 ### Steps
 
-1. Clone the repository and switch to the `test` branch.
-
-    ```bash
-    git clone git@github.com:Swateam6/wsu_cpts_421_FRASS_MOBWEB.git
-    git checkout test
-    ```
-
-2. Open the solution in your preferred IDE and select a target device.
-
-3. Build and run the project.
+Go to frass.forest-econometrics.com, log in, and install the apk.
 
 #### Helpful documentation
 
@@ -56,8 +47,8 @@ For both Android and IOS. You must enable loading of outside apps.
 
 ## Known Problems
 
-- Limited UI
-- Habitat Type screen not currently connected to backend.
+- Visually mediocre
+- Habitat type images not uploaded to website
 
 ## Contributing
 
