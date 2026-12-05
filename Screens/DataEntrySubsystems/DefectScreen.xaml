@@ -2,8 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.DefectScreen"
-             Title="Tree Defects"
-             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
+             Title="Tree Defects">
 
     <ScrollView>
         <VerticalStackLayout Spacing="14" Padding="20">
@@ -11,7 +10,6 @@
             <Label Text="FRASS - Tree Defects"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,5"/>
@@ -50,8 +48,6 @@
             <!-- Add Defect Button -->
             <Button Text="+ Add Defect to Tree"
                     Clicked="OnAddDefectClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontAttributes="Bold"
                     CornerRadius="8"
                     Margin="0,5,0,0" />
@@ -61,14 +57,13 @@
                    FontAttributes="Bold"
                    Margin="0,10,0,0" />
 
-            <Border StrokeThickness="1" Stroke="{StaticResource Primary}" Padding="10" MinimumHeightRequest="80">
+            <Border StrokeThickness="2" Stroke="{StaticResource Primary}" Padding="10" MinimumHeightRequest="80">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="8" />
                 </Border.StrokeShape>
                 <VerticalStackLayout Spacing="6">
                     <Label x:Name="EmptyDefectsLabel"
                            Text="No defects added for this tree yet."
-                           TextColor="{StaticResource Gray500}"
                            HorizontalOptions="Center"
                            Margin="0,12" />
 
@@ -78,11 +73,9 @@
                                 <Grid ColumnDefinitions="*, Auto, Auto" Padding="0,4">
                                     <Label Grid.Column="0"
                                            Text="{Binding Description}"
-                                           TextColor="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}"
                                            VerticalOptions="Center" />
                                     <Label Grid.Column="1"
                                            Text="{Binding CalculatedHeight, StringFormat='Top: {0:F1}°'}"
-                                           TextColor="{StaticResource Gray500}"
                                            Margin="8,0"
                                            VerticalOptions="Center" />
                                 </Grid>
@@ -95,13 +88,10 @@
             <!-- Done Button -->
             <Button Text="Done Recording Defects"
                     Clicked="OnDoneRecordingClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontAttributes="Bold"
                     FontSize="16"
                     CornerRadius="8"
                     Margin="0,15,0,10" />
-
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

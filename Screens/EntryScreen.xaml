@@ -21,10 +21,12 @@
                     <Label
                         Text="Log In To FRASS Forest Cruiser"
                         Style="{StaticResource Headline}"
+                        TextColor="{StaticResource White}"
                         FontAttributes="Bold"
                         SemanticProperties.HeadingLevel="Level1" />
                     <Label
                         Text="FRASS Log In Is Required For Data Transfer"
+                        TextColor="{StaticResource White}"
                         SemanticProperties.HeadingLevel="Level2" 
                         HorizontalOptions="Center"/>
                 </VerticalStackLayout>

@@ -2,8 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.SummaryScreen"
-             Title="Stand Summary &amp; Review"
-             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
+             Title="Stand Summary &amp; Review">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
@@ -11,14 +10,12 @@
             <Label Text="Stand Complete"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   BackgroundColor="{StaticResource Primary}"
-                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,5" />
 
             <!-- Stand Totals Card -->
-            <Border StrokeThickness="1"
+            <Border StrokeThickness="2"
                     Stroke="{StaticResource Primary}"
                     BackgroundColor="{StaticResource Primary}"
                     Padding="14">
@@ -103,8 +100,6 @@
             <Button x:Name="ChangeBoundaryButton"
                     Text="Review / Convert Boundary Trees (OUT ↔ IN)"
                     Clicked="OnChangeBoundaryClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -114,8 +109,6 @@
             <Button x:Name="PlotHabitatButton"
                     Text="Plot Habitat Type"
                     Clicked="OnPlotHabitatClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -125,8 +118,6 @@
             <Button x:Name="ReviewHabitatButton"
                     Text="Review Stand Habitat Type"
                     Clicked="OnReviewHabitatClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -137,8 +128,6 @@
             <Button x:Name="SaveStandSqlButton"
                     Text="Save Stand &amp; Upload to Database"
                     Clicked="OnSaveStandSqlClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -148,8 +137,6 @@
             <Button x:Name="SavePlotButton"
                     Text="Done With Plot"
                     Clicked="OnFinishedPlotClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"

@@ -2,8 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.TreeEntryPage"
-             Title="Tree Measurement"
-             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
+             Title="Tree Measurement">
 
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="20">
@@ -11,7 +10,6 @@
             <Label Text="FRASS - Log Tree"
                    FontSize="22"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
@@ -19,38 +17,35 @@
             <Label Text="Tree Species:"
                    FontSize="16"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
             <Picker x:Name="SpeciesPicker"
                     Title="Select Species"
-                    FontFamily="OpenSansRegular"
-                    TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
-                    TitleColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Secondary}}">
+                    FontFamily="OpenSansRegular">
                 <Picker.ItemsSource>
                     <x:Array Type="{x:Type x:String}">
-                        <x:String>western white pine</x:String>
-                        <x:String>western larch</x:String>
-                        <x:String>Douglas-fir</x:String>
-                        <x:String>grand fir</x:String>
-                        <x:String>western hemlock</x:String>
-                        <x:String>western redcedar</x:String>
-                        <x:String>lodgepole pine</x:String>
-                        <x:String>Engelmann spruce</x:String>
-                        <x:String>subalpine fir</x:String>
-                        <x:String>ponderosa pine</x:String>
-                        <x:String>mountain hemlock</x:String>
-                        <x:String>whitebark pine</x:String>
-                        <x:String>limber pine</x:String>
-                        <x:String>subalpine larch</x:String>
-                        <x:String>pinyon pine</x:String>
-                        <x:String>Rocky Mountain juniper</x:String>
-                        <x:String>Pacific yew</x:String>
-                        <x:String>quaking aspen</x:String>
                         <x:String>Cottonwood species</x:String>
-                        <x:String>Rocky Mountain maple</x:String>
-                        <x:String>paper birch</x:String>
+                        <x:String>Douglas-fir</x:String>
+                        <x:String>Engelmann spruce</x:String>
+                        <x:String>grand fir</x:String>
+                        <x:String>limber pine</x:String>
+                        <x:String>lodgepole pine</x:String>
+                        <x:String>mountain hemlock</x:String>
                         <x:String>other hardwoods</x:String>
                         <x:String>other softwoods</x:String>
+                        <x:String>Pacific yew</x:String>
+                        <x:String>paper birch</x:String>
+                        <x:String>pinyon pine</x:String>
+                        <x:String>ponderosa pine</x:String>
+                        <x:String>quaking aspen</x:String>
+                        <x:String>Rocky Mountain juniper</x:String>
+                        <x:String>Rocky Mountain maple</x:String>
+                        <x:String>subalpine fir</x:String>
+                        <x:String>subalpine larch</x:String>
+                        <x:String>western hemlock</x:String>
+                        <x:String>western larch</x:String>
+                        <x:String>western redcedar</x:String>
+                        <x:String>western white pine</x:String>
+                        <x:String>whitebark pine</x:String>
                     </x:Array>
                 </Picker.ItemsSource>
             </Picker>
@@ -67,8 +62,6 @@
                         Grid.Column="0"
                         Text="Save IN Tree"
                         Clicked="OnSaveTreeData"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="15"
                         FontAttributes="Bold"
@@ -80,8 +73,6 @@
                         Grid.Column="1"
                         Text="Save OUT Tree"
                         Clicked="OnOutTreeClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="15"
                         FontAttributes="Bold"
@@ -94,8 +85,6 @@
                         Grid.ColumnSpan="2"
                         Text="Borderline Tree? (Check Limiting Distance)"
                         Clicked="OnTreeOutCheckClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="15"
                         FontAttributes="Bold"
@@ -107,7 +96,6 @@
                        Grid.ColumnSpan="2"
                        Text="Only proceed once all plot trees have been tallied:"
                        FontSize="12"
-                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Secondary}}"
                        HorizontalOptions="Center"
                        Margin="0,8,0,0"/>
 
@@ -117,15 +105,12 @@
                         Grid.ColumnSpan="2"
                         Text="Log Tree Heights (Plot Complete)"
                         Clicked="OnHeightClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="15"
                         FontAttributes="Bold"
                         CornerRadius="8"
                         HeightRequest="48"/>
             </Grid>
-
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

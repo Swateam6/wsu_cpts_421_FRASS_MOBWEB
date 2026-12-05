@@ -2,27 +2,22 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MOBWEB_TEST.Screens.DataEntrySubsystems.PlotEntry"
-             Title="Plot Initialization"
-             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource MidnightBlue}}">
+             Title="Plot Initialization">
 
     <ScrollView>
         <VerticalStackLayout Spacing="15" Padding="20">
             <Label Text="Aspect (Degrees 0-360):"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource Secondary}}"
                    FontAttributes="Bold" />
             <Entry x:Name="AspectEntry"
                    Placeholder="e.g., 180"
                    Keyboard="Text"
                    FontFamily="OpenSansRegular"
-                   TextColor="{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}"
                    ClearButtonVisibility="WhileEditing" />
 
             <Button Text="Log Plot Slope"
                     Clicked="ToPlotSlope"
                     Margin="0,20,0,0"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="18"
                     FontAttributes="Bold"

@@ -9,38 +9,30 @@
             <Label Text="Tree Measurements"
                    FontSize="24"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource White}"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10"/>
 
             <!-- Tree Selector (All IN & OUT trees in plot) -->
             <Label Text="Select Tree Number:"
-                   TextColor="{StaticResource White}"
                    FontAttributes="Bold" />
             <Picker x:Name="TreeNumberPicker"
                     Title="Select a tree"
-                    TextColor="{StaticResource White}"
-                    TitleColor="{StaticResource Gray300}"
+
                     SelectedIndexChanged="OnTreeNumberSelected" />
 
             <!-- DBH Entry (Always visible for both IN and OUT trees) -->
             <Label Text="DBH (Inches):"
-                   TextColor="{StaticResource White}"
                    FontAttributes="Bold" />
             <Entry x:Name="DbhEntry"
                    Placeholder="e.g. 14.5"
                    Keyboard="Numeric"
                    FontFamily="OpenSansRegular"
-                   TextColor="{StaticResource White}"
-                   PlaceholderColor="{StaticResource Gray300}"
                    ClearButtonVisibility="WhileEditing" />
 
             <Button x:Name="SaveDbhOnlyButton"
                     Text="Save DBH"
                     Clicked="OnSaveDbhClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
@@ -53,62 +45,47 @@
                                  IsVisible="False">
 
                 <Label Text="Distance to Tree (Feet):"
-                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="DistanceEntry"
                        Placeholder="e.g. 66.0"
                        Keyboard="Text"
                        FontFamily="OpenSansRegular"
-                       TextColor="{StaticResource White}"
-                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Top Angle (Degrees):"
-                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="TopAngleEntry"
                        Placeholder="e.g. 35.0"
                        Keyboard="Text"
                        FontFamily="OpenSansRegular"
-                       TextColor="{StaticResource White}"
-                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Crown Base Angle (Degrees):"
-                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="CrownAngleEntry"
                        Placeholder="e.g. 15.0"
                        Keyboard="Text"
                        FontFamily="OpenSansRegular"
-                       TextColor="{StaticResource White}"
-                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Bottom Angle (Degrees):"
-                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="BottomAngleEntry"
                        Placeholder="e.g. -4.0 (negative below eye level)"
                        Keyboard="Text"
                        FontFamily="OpenSansRegular"
-                       TextColor="{StaticResource White}"
-                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Label Text="Stump Height (Feet):"
-                       TextColor="{StaticResource White}"
                        FontAttributes="Bold" />
                 <Entry x:Name="StumpHeightEntry"
                        Placeholder="e.g. 1.0"
                        Keyboard="Text"
                        FontFamily="OpenSansRegular"
-                       TextColor="{StaticResource White}"
-                       PlaceholderColor="{StaticResource Gray300}"
                        ClearButtonVisibility="WhileEditing" />
 
                 <Border StrokeThickness="1"
-                        Stroke="{StaticResource White}"
+                        Stroke="{AppThemeBinding Light=Black, Dark=White}"
                         Padding="12"
                         Margin="0,5,0,5">
                     <Border.StrokeShape>
@@ -119,13 +96,11 @@
                                Text="Total Height: -- ft"
                                FontSize="18"
                                FontAttributes="Bold"
-                               TextColor="{StaticResource White}"
                                HorizontalOptions="Center" />
 
                         <Label x:Name="CalculatedCrownLabel"
                                Text="Live Crown: -- ft (-- %)"
                                FontSize="16"
-                               TextColor="{StaticResource White}"
                                HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </Border>
@@ -133,8 +108,6 @@
                 <Button x:Name="CalculateHeightButton"
                         Text="Calculate"
                         Clicked="OnCalculateHeightClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="16"
                         FontAttributes="Bold"
@@ -143,8 +116,6 @@
                 <Button x:Name="SaveHeightButton"
                         Text="Height &amp; Crown"
                         Clicked="OnSaveHeightClicked"
-                        BackgroundColor="{StaticResource Primary}"
-                        TextColor="{StaticResource White}"
                         FontFamily="OpenSansRegular"
                         FontSize="16"
                         FontAttributes="Bold"
@@ -156,8 +127,6 @@
             <Button x:Name="DefectButton"
                     Text="Enter Defects"
                     Clicked="OnDefectClickClicked"
-                    BackgroundColor="{StaticResource Primary}"
-                    TextColor="{StaticResource White}"
                     FontFamily="OpenSansRegular"
                     FontSize="16"
                     FontAttributes="Bold"
