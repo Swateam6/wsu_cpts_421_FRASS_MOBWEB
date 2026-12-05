@@ -1,6 +1,7 @@
 # Sprint 6 Report (11/1-12/4)
 
 ## Video Link
+https://youtu.be/xAnrj3OUQVA
 
 ## What's New (User Facing)
  * Voice dictation
